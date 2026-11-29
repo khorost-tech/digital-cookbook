@@ -93,6 +93,7 @@
       "architecture/web-frameworks-across-languages.md"
     ],
     "capstone/shortlinks": [
+      "capstone/capstone-build-and-deploy.md",
       "capstone/capstone-data-and-events.md",
       "capstone/capstone-service-overview-and-code.md"
     ],
