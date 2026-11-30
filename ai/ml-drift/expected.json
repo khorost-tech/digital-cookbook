@@ -1,0 +1,108 @@
+{
+ "written": "2026-10-17, до первого прогона",
+ "checks": {
+  "controls": {
+   "psi_same_distribution_under_0_01": true,
+   "psi_shift_detected": true,
+   "reference_days": [
+    0,
+    74
+   ],
+   "watch_days": [
+    75,
+    119
+   ]
+  },
+  "seasonality": {
+   "daily_false_alarms_present": true,
+   "daily_false_alarms_on_weekends": true,
+   "weekday_reference_false_alarms": 0,
+   "weekday_reference_detects_by_110": true
+  },
+  "proxies": {
+   "input_psi_first_by_110": true,
+   "input_before_score": true,
+   "scheme_alone_invisible_to_inputs": true,
+   "card_testing_recall_below_0_3": true,
+   "takeover_recall_above_0_6": true
+  },
+  "label_lag": {
+   "quality_alarm_10_plus_days_after_105": true,
+   "window_labels_known_by_119_under_60pct": true,
+   "precision_unknowable_before_day_165": true
+  },
+  "evidently": {
+   "clean_weekend_92_drifted": [],
+   "clean_weekday_96_drifted": [],
+   "day_115_drift_found": true,
+   "method": [
+    "Wasserstein distance (normed)"
+   ]
+  },
+  "metrics": {
+   "samples_loaded": true,
+   "promql_first_alarm_matches_python": true
+  }
+ },
+ "notes": {
+  "seasonality": "Порог PSI 0.1 по любому признаку. Суточное окно против всего опорного окна — ложные тревоги по выходным; против того же дня недели — без них.",
+  "proxies": "Новый сегмент меняет входы; новая схема мошенничества (мелкие платежи со своего устройства) — связь признаков и метки, по входам одна она не видна. Модель обучена на захватах аккаунта и проверку карты не ловит.",
+  "label_lag": "Окно — первая неделя новой схемы, дни 105–111; тревога качества — полнота по известной разметке ниже базовой на 0.15 при не менее чем 20 известных случаях.",
+  "metrics": "Метрики по дням загружаются в Prometheus 3.15 через promtool tsdb create-blocks-from openmetrics; первый день тревоги по PromQL сверяется с расчётом."
+ },
+ "revision_after_probe": {
+  "written": "2026-10-17, после пробы, до сессий",
+  "harness": [
+   "Опорное окно дней 0–74 включало прогрев истории: в первые дни у признаков за 30 дней и минут с прошлого платежа пропуски, и корзина пропусков в PSI давала тревогу в каждый из 25 чистых дней — у суточного и недельного детектора. Это дефект постановки, а не сезонность: опорное окно — дни 30–74, окно с прогревом оставлено отдельной проверкой (warmup_reference_alarms_every_clean_day)."
+  ],
+  "observed": [
+   "С чистым опорным окном PSI по децилям на суточных окнах ложных тревог не даёт: недельная сезонность (+15 % к суммам, +25 % к числу платежей) под порог 0.1 не попадает — гипотеза о ложных тревогах PSI неверна.",
+   "Evidently по умолчанию (Wasserstein normed, порог 0.1) в выходной день 92 объявил дрейф amount_ratio; ось сезонности перестроена: Evidently на всех чистых днях против всего опорного окна и против того же дня недели.",
+   "Новая схема мошенничества без нового сегмента по входам видна (PSI 0.18 > 0.1) — гипотеза «по входам не видна» неверна; модель при этом не поймала ни одного платежа проверки карты.",
+   "Методы Evidently: для device_new и foreign (два значения) — Jensen-Shannon, для остальных — Wasserstein.",
+   "Evidently против всего опорного окна — ложные тревоги в 14 из 25 чистых дней: все выходные и часть будних (опорное окно смешивает будни и выходные); против того же дня недели — ни одной. Ключ «только выходные» заменён на «все выходные» и «будни тоже»."
+  ],
+  "checks": {
+   "controls": {
+    "psi_same_distribution_under_0_01": true,
+    "psi_shift_detected": true,
+    "reference_days": [
+     30,
+     74
+    ],
+    "watch_days": [
+     75,
+     119
+    ]
+   },
+   "seasonality": {
+    "warmup_reference_alarms_every_clean_day": true,
+    "psi_daily_false_alarms": 0,
+    "evidently_daily_false_alarms_present": true,
+    "evidently_weekday_reference_false_alarms": 0,
+    "weekday_reference_false_alarms": 0,
+    "weekday_reference_detects_by_110": true,
+    "evidently_flags_every_weekend": true,
+    "evidently_flags_weekdays_too": true
+   },
+   "proxies": {
+    "input_psi_first_by_110": true,
+    "input_before_score": true,
+    "scheme_alone_invisible_to_inputs": false,
+    "card_testing_recall_below_0_3": true,
+    "takeover_recall_above_0_6": true
+   },
+   "evidently": {
+    "clean_weekend_92_drifted": [
+     "amount_ratio"
+    ],
+    "clean_weekday_96_drifted": [],
+    "day_115_drift_found": true,
+    "method": [
+     "Jensen-Shannon distance",
+     "Wasserstein distance (normed)"
+    ]
+   }
+  }
+ }
+}

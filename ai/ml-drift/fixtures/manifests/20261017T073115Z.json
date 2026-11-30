@@ -1,0 +1,363 @@
+{
+ "session": "20261017T073115Z",
+ "published": {
+  "checks": {
+   "controls": {
+    "actual": {
+     "psi_same_distribution_under_0_01": true,
+     "psi_shift_detected": true,
+     "reference_days": [
+      30,
+      74
+     ],
+     "watch_days": [
+      75,
+      119
+     ]
+    },
+    "outcome": "match",
+    "psi_same": 0.000416,
+    "psi_shifted": 0.2441,
+    "total_s~": 30.3,
+    "versions": {
+     "evidently": "0.7.23",
+     "sklearn": "1.9.1"
+    }
+   },
+   "seasonality": {
+    "actual": {
+     "warmup_reference_alarms_every_clean_day": true,
+     "psi_daily_false_alarms": 0,
+     "evidently_daily_false_alarms_present": true,
+     "evidently_flags_every_weekend": true,
+     "evidently_flags_weekdays_too": true,
+     "evidently_weekday_reference_false_alarms": 0,
+     "weekday_reference_false_alarms": 0,
+     "weekday_reference_detects_by_110": true
+    },
+    "outcome": "match",
+    "detectors": {
+     "psi_daily": {
+      "false_alarms": 0,
+      "first_after_100": 104
+     },
+     "psi_weekly": {
+      "false_alarms": 0,
+      "first_after_100": 110
+     },
+     "psi_weekday": {
+      "false_alarms": 0,
+      "first_after_100": 107
+     }
+    },
+    "daily_false_alarm_days": [],
+    "threshold": 0.1,
+    "warmup_reference": {
+     "false_alarms": 25,
+     "worst_feature_days": {
+      "amount_ratio": 11,
+      "minutes_since_prev": 14
+     }
+    },
+    "evidently": {
+     "false_alarm_days": [
+      75,
+      78,
+      79,
+      84,
+      85,
+      86,
+      89,
+      92,
+      93,
+      94,
+      95,
+      97,
+      98,
+      99
+     ],
+     "false_alarms_weekday_ref": 0,
+     "columns": [
+      "amount",
+      "amount_ratio",
+      "tx_count_24h"
+     ],
+     "weekend_days": [
+      78,
+      79,
+      85,
+      86,
+      92,
+      93,
+      99
+     ]
+    }
+   },
+   "proxies": {
+    "actual": {
+     "input_psi_first_by_110": true,
+     "input_before_score": true,
+     "scheme_alone_invisible_to_inputs": false,
+     "card_testing_recall_below_0_3": true,
+     "takeover_recall_above_0_6": true
+    },
+    "outcome": "match",
+    "first_alarm_day": {
+     "input_psi": 107,
+     "score_psi": 117,
+     "flag_rate": 104,
+     "out_of_range": 103
+    },
+    "scheme_only_max_psi": 0.1761,
+    "recall": {
+     "card_testing": 0.0,
+     "takeover_prod": 0.8449
+    }
+   },
+   "label_lag": {
+    "actual": {
+     "quality_alarm_10_plus_days_after_105": true,
+     "window_labels_known_by_119_under_60pct": true,
+     "precision_unknowable_before_day_165": true
+    },
+    "outcome": "match",
+    "base_recall": 0.8287,
+    "quality_alarm_day": 122,
+    "window_fraud": 383,
+    "known_share_day_119": 0.0131,
+    "first_legit_label_day_for_105": 166,
+    "recall_as_of": {
+     "112": {
+      "known": 0,
+      "recall": null
+     },
+     "115": {
+      "known": 0,
+      "recall": null
+     },
+     "119": {
+      "known": 5,
+      "recall": 0.6
+     },
+     "125": {
+      "known": 47,
+      "recall": 0.425531914893617
+     },
+     "135": {
+      "known": 125,
+      "recall": 0.352
+     },
+     "150": {
+      "known": 234,
+      "recall": 0.36752136752136755
+     },
+     "170": {
+      "known": 381,
+      "recall": 0.3543307086614173
+     }
+    }
+   },
+   "evidently": {
+    "actual": {
+     "clean_weekend_92_drifted": [
+      "amount_ratio"
+     ],
+     "clean_weekday_96_drifted": [],
+     "day_115_drift_found": true,
+     "method": [
+      "Jensen-Shannon distance",
+      "Wasserstein distance (normed)"
+     ]
+    },
+    "outcome": "match",
+    "by_day": {
+     "92": {
+      "drifted": [
+       "amount_ratio"
+      ],
+      "columns": {
+       "amount": {
+        "value": 0.0733,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "tx_count_24h": {
+        "value": 0.0404,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "amount_avg_30d": {
+        "value": 0.0273,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "minutes_since_prev": {
+        "value": 0.0303,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "amount_ratio": {
+        "value": 0.1549,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "device_new": {
+        "value": 0.0093,
+        "method": "Jensen-Shannon distance",
+        "threshold": 0.1
+       },
+       "foreign": {
+        "value": 0.0036,
+        "method": "Jensen-Shannon distance",
+        "threshold": 0.1
+       }
+      }
+     },
+     "96": {
+      "drifted": [],
+      "columns": {
+       "amount": {
+        "value": 0.0818,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "tx_count_24h": {
+        "value": 0.093,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "amount_avg_30d": {
+        "value": 0.0412,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "minutes_since_prev": {
+        "value": 0.0473,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "amount_ratio": {
+        "value": 0.0871,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "device_new": {
+        "value": 0.0048,
+        "method": "Jensen-Shannon distance",
+        "threshold": 0.1
+       },
+       "foreign": {
+        "value": 0.0122,
+        "method": "Jensen-Shannon distance",
+        "threshold": 0.1
+       }
+      }
+     },
+     "110": {
+      "drifted": [
+       "amount",
+       "amount_ratio",
+       "foreign",
+       "tx_count_24h"
+      ],
+      "columns": {
+       "amount": {
+        "value": 0.1959,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "tx_count_24h": {
+        "value": 0.2946,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "amount_avg_30d": {
+        "value": 0.0519,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "minutes_since_prev": {
+        "value": 0.0943,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "amount_ratio": {
+        "value": 0.2671,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "device_new": {
+        "value": 0.0011,
+        "method": "Jensen-Shannon distance",
+        "threshold": 0.1
+       },
+       "foreign": {
+        "value": 0.1406,
+        "method": "Jensen-Shannon distance",
+        "threshold": 0.1
+       }
+      }
+     },
+     "115": {
+      "drifted": [
+       "amount",
+       "amount_avg_30d",
+       "amount_ratio",
+       "foreign",
+       "minutes_since_prev",
+       "tx_count_24h"
+      ],
+      "columns": {
+       "amount": {
+        "value": 0.2533,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "tx_count_24h": {
+        "value": 0.4489,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "amount_avg_30d": {
+        "value": 0.1048,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "minutes_since_prev": {
+        "value": 0.1558,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "amount_ratio": {
+        "value": 0.2875,
+        "method": "Wasserstein distance (normed)",
+        "threshold": 0.1
+       },
+       "device_new": {
+        "value": 0.0019,
+        "method": "Jensen-Shannon distance",
+        "threshold": 0.1
+       },
+       "foreign": {
+        "value": 0.1462,
+        "method": "Jensen-Shannon distance",
+        "threshold": 0.1
+       }
+      }
+     }
+    }
+   },
+   "metrics": {
+    "actual": {
+     "samples_loaded": true,
+     "promql_first_alarm_matches_python": true
+    },
+    "outcome": "match",
+    "promql_first_alarm_day": 107,
+    "python_first_alarm_day": 107,
+    "rule": "max(model_feature_psi{model=\"fraud\",reference=\"weekday\"}) > 0.1",
+    "days_loaded": 45
+   }
+  }
+ }
+}

@@ -1,9 +1,13 @@
 {
   "stands": {
     "ai/ml-dataset": [
+      "ai/ml-data-drift-monitoring.md",
       "ai/ml-feature-store-and-skew.md",
       "ai/ml-model-registry-versioning.md",
       "ai/ml-online-inference-serving.md"
+    ],
+    "ai/ml-drift": [
+      "ai/ml-data-drift-monitoring.md"
     ],
     "ai/ml-features": [
       "ai/ml-feature-store-and-skew.md"
