@@ -1,0 +1,10 @@
+{
+ "fixtures": {
+  "quality.jsonl": "0855e08f91986b023bfa488adc8db00e57774a337bd6fb1410094e5533c9bc54",
+  "control.jsonl": "b7ccac4e637d0914e07bb187c30a5bfff28e1e1b70f5a8bd25696a2a08c49c52",
+  "signals.jsonl": "bbf0972152ba97b931dd2f45e687ed86f2d33d61d81693edca1b1163f44e6e7e",
+  "rerank.jsonl": "911a5b860e13477ea1de0f147b92af55599d7afb53fb9840c1b9897a06d37bd0"
+ },
+ "tests": 19,
+ "sabotages": 17
+}

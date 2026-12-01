@@ -1,0 +1,39 @@
+# PostgreSQL + pgvector (FTS и точный векторный перебор) и Weaviate (BM25,
+# flat-индекс, hybrid) — по дайджестам из images.json.
+services:
+  pg:
+    image: pgvector/pgvector:0.8.7-pg17-trixie@sha256:7a7e9f22015b67edb4bef5c59daeebcd7e74bfa570df6ce60ae01237c8648a84
+    environment:
+      POSTGRES_PASSWORD: pg
+      POSTGRES_DB: vdb
+    command: ["postgres", "-c", "shared_buffers=1GB", "-c", "max_parallel_workers_per_gather=4", "-c", "jit=off"]
+    shm_size: 2g
+    mem_limit: 3g
+    cpus: 4
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "vdb"]
+      interval: 2s
+      retries: 30
+
+  weaviate:
+    image: semitechnologies/weaviate:1.39.11@sha256:391088f8cab35270b2bfe68fe573f7e251145f119fcbc83cbdf3c2b8d566dfe9
+    environment:
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: /var/lib/weaviate
+      DEFAULT_VECTORIZER_MODULE: none
+      CLUSTER_HOSTNAME: node1
+      ASYNC_INDEXING: "false"
+    mem_limit: 3g
+    cpus: 4
+    volumes:
+      - weaviate:/var/lib/weaviate
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/v1/.well-known/ready || exit 1"]
+      interval: 2s
+      retries: 60
+
+volumes:
+  pgdata:
+  weaviate:

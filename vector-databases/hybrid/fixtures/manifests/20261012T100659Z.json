@@ -1,0 +1,304 @@
+{
+ "session": "20261012T100659Z",
+ "published": {
+  "quality": {
+   "fiqa": {
+    "tool_cmd": "hbench run -corpus fiqa -method …",
+    "queries": 648,
+    "load~": {
+     "cmd": "load",
+     "corpus": "fiqa",
+     "pg": {
+      "load_s": 4.6,
+      "loaded": true,
+      "rows": 57638
+     },
+     "weaviate": {
+      "load_s": 5.4,
+      "loaded": true,
+      "objects": 57638
+     }
+    },
+    "methods": {
+     "pg-fts": {
+      "ndcg_at_10~": 0.028049,
+      "recall_at_100~": 0.205614,
+      "ms_per_query~": 59.69
+     },
+     "pg-fts-n1": {
+      "ndcg_at_10~": 0.042959,
+      "recall_at_100~": 0.255392,
+      "ms_per_query~": 59.36
+     },
+     "pg-fts-n2": {
+      "ndcg_at_10~": 0.032035,
+      "recall_at_100~": 0.239549,
+      "ms_per_query~": 59.34
+     },
+     "pg-vector": {
+      "ndcg_at_10~": 0.331259,
+      "recall_at_100~": 0.655076,
+      "ms_per_query~": 26.32
+     },
+     "pg-rrf": {
+      "ndcg_at_10~": 0.231156,
+      "recall_at_100~": 0.601812,
+      "ms_per_query~": 200.56
+     },
+     "pg-weighted": {
+      "ndcg_at_10~": 0.274083,
+      "recall_at_100~": 0.6134,
+      "ms_per_query~": 216.78
+     },
+     "wv-bm25": {
+      "ndcg_at_10~": 0.236678,
+      "recall_at_100~": 0.509517,
+      "ms_per_query~": 1.52
+     },
+     "wv-vector": {
+      "ndcg_at_10~": 0.331259,
+      "recall_at_100~": 0.655076,
+      "ms_per_query~": 9.04
+     },
+     "wv-hybrid-rsf": {
+      "ndcg_at_10~": 0.343036,
+      "recall_at_100~": 0.653145,
+      "ms_per_query~": 9.58
+     },
+     "wv-hybrid-rrf": {
+      "ndcg_at_10~": 0.344067,
+      "recall_at_100~": 0.651168,
+      "ms_per_query~": 9.41
+     },
+     "rrf-bm25": {
+      "ndcg_at_10~": 0.344762,
+      "recall_at_100~": 0.651297,
+      "ms_per_query~": null
+     },
+     "rrf-fts-n1": {
+      "ndcg_at_10~": 0.240142,
+      "recall_at_100~": 0.607924,
+      "ms_per_query~": null
+     },
+     "rrf-fts-n2": {
+      "ndcg_at_10~": 0.208539,
+      "recall_at_100~": 0.60352,
+      "ms_per_query~": null
+     }
+    },
+    "vector_beats_lexical": true,
+    "bm25_near_beir": true,
+    "fts_below_bm25": true,
+    "rrf_bm25_above_both": true,
+    "rrf_bm25_recall_near_vector": true,
+    "pg_rrf_below_vector": true,
+    "fts_norm_above_plain": true,
+    "fts_norm_below_bm25": true,
+    "rrf_fts_norm_below_vector": true,
+    "weaviate_hybrid_near_rrf": true,
+    "outcome": "match"
+   },
+   "quora": {
+    "tool_cmd": "hbench run -corpus quora -method …",
+    "queries": 1000,
+    "load~": {
+     "cmd": "load",
+     "corpus": "quora",
+     "pg": {
+      "load_s": 7.3,
+      "loaded": true,
+      "rows": 522931
+     },
+     "weaviate": {
+      "load_s": 17.8,
+      "loaded": true,
+      "objects": 522931
+     }
+    },
+    "methods": {
+     "pg-fts": {
+      "ndcg_at_10~": 0.27992,
+      "recall_at_100~": 0.785466,
+      "ms_per_query~": 50.13
+     },
+     "pg-fts-n1": {
+      "ndcg_at_10~": 0.610272,
+      "recall_at_100~": 0.931355,
+      "ms_per_query~": 42.86
+     },
+     "pg-fts-n2": {
+      "ndcg_at_10~": 0.256208,
+      "recall_at_100~": 0.852197,
+      "ms_per_query~": 42.39
+     },
+     "pg-vector": {
+      "ndcg_at_10~": 0.883027,
+      "recall_at_100~": 0.994428,
+      "ms_per_query~": 80.64
+     },
+     "pg-rrf": {
+      "ndcg_at_10~": 0.729091,
+      "recall_at_100~": 0.990123,
+      "ms_per_query~": 155.93
+     },
+     "pg-weighted": {
+      "ndcg_at_10~": 0.795622,
+      "recall_at_100~": 0.993855,
+      "ms_per_query~": 156.74
+     },
+     "wv-bm25": {
+      "ndcg_at_10~": 0.737005,
+      "recall_at_100~": 0.950739,
+      "ms_per_query~": 1.89
+     },
+     "wv-vector": {
+      "ndcg_at_10~": 0.883396,
+      "recall_at_100~": 0.994428,
+      "ms_per_query~": 72.66
+     },
+     "wv-hybrid-rsf": {
+      "ndcg_at_10~": 0.857157,
+      "recall_at_100~": 0.994509,
+      "ms_per_query~": 70.92
+     },
+     "wv-hybrid-rrf": {
+      "ndcg_at_10~": 0.823605,
+      "recall_at_100~": 0.994677,
+      "ms_per_query~": 70.5
+     },
+     "rrf-bm25": {
+      "ndcg_at_10~": 0.827727,
+      "recall_at_100~": 0.994677,
+      "ms_per_query~": null
+     },
+     "rrf-fts-n1": {
+      "ndcg_at_10~": 0.818185,
+      "recall_at_100~": 0.992457,
+      "ms_per_query~": null
+     },
+     "rrf-fts-n2": {
+      "ndcg_at_10~": 0.72865,
+      "recall_at_100~": 0.991529,
+      "ms_per_query~": null
+     }
+    },
+    "vector_beats_lexical": true,
+    "outcome": "match"
+   }
+  },
+  "control": {
+   "metrics": {
+    "tool_cmd": "evaluate.py /data/fiqa/qrels/test.tsv out/runs/fiqa-*.tsv",
+    "runs": 8,
+    "max_gap": 4.92e-07,
+    "agree": true,
+    "outcome": "match"
+   },
+   "rrf": {
+    "tool_cmd": "hbench fuse -corpus fiqa; java vdb.Rrf …",
+    "queries": 648,
+    "sql_equals_go": 648,
+    "java_equals_go": 648,
+    "identical": true,
+    "outcome": "match"
+   }
+  },
+  "signals": {
+   "terms": {
+    "tool_cmd": "hbench terms -corpus fiqa -lex wv-bm25 -vec pg-vector",
+    "pg_fts~": {
+     "exact_terms": {
+      "lex_win_share": 0.0339,
+      "lex_wins": 6,
+      "queries": 177,
+      "vec_wins": 111
+     },
+     "others": {
+      "lex_win_share": 0.0297,
+      "lex_wins": 14,
+      "queries": 471,
+      "vec_wins": 257
+     }
+    },
+    "wv_bm25~": {
+     "exact_terms": {
+      "lex_win_share": 0.1864,
+      "lex_wins": 33,
+      "queries": 177,
+      "vec_wins": 77
+     },
+     "others": {
+      "lex_win_share": 0.1847,
+      "lex_wins": 87,
+      "queries": 471,
+      "vec_wins": 183
+     }
+    },
+    "fts_wins_more_on_terms": true,
+    "bm25_wins_more_on_terms": true,
+    "outcome": "match"
+   },
+   "scale": {
+    "tool_cmd": "hbench scale -corpus fiqa",
+    "queries": 648,
+    "weighted_raw_changed~": 648,
+    "rrf_changed": 0,
+    "rrf_invariant": true,
+    "weighted_depends": true,
+    "outcome": "match"
+   },
+   "bootstrap": {
+    "tool_cmd": "hbench bootstrap -corpus fiqa -a rrf-bm25 -b pg-vector -n 10000",
+    "queries": 648,
+    "mean_diff~": 0.013503,
+    "ci_low~": -0.004406,
+    "ci_high~": 0.03163,
+    "share_not_better~": 0.0695,
+    "a_wins~": 190,
+    "b_wins~": 157,
+    "ci_includes_zero": true,
+    "outcome": "match"
+   }
+  },
+  "rerank": {
+   "fiqa": {
+    "tool_cmd": "rerank.py /data/fiqa out/runs/fiqa-rrf-bm25.tsv out/runs/fiqa-rerank.tsv",
+    "pairs": 64800,
+    "seconds~": 2681.5,
+    "ms_per_query~": 4138.1,
+    "rrf_ndcg~": 0.344762,
+    "rerank_ndcg~": 0.367555,
+    "gain~": 0.0228,
+    "gain_002": true,
+    "same_recall_at_100": true,
+    "outcome": "match"
+   },
+   "fiqa-vector": {
+    "tool_cmd": "rerank.py /data/fiqa out/runs/fiqa-pg-vector.tsv out/runs/fiqa-rerank-vector.tsv",
+    "pairs": 64800,
+    "seconds~": 2468.5,
+    "vector_ndcg~": 0.331259,
+    "rerank_ndcg~": 0.378098,
+    "gain~": 0.0468,
+    "ci_low~": 0.026701,
+    "ci_high~": 0.067056,
+    "gain_ci_above_zero": true,
+    "outcome": "match"
+   },
+   "chains": {
+    "tool_cmd": "hbench bootstrap -corpus fiqa -a rerank -b rerank-vector -n 10000",
+    "queries": 648,
+    "diff~": -0.010543,
+    "ci_low~": -0.017845,
+    "ci_high~": -0.003157,
+    "a_wins~": 39,
+    "b_wins~": 111,
+    "rrf_rerank_gain~": 0.022793,
+    "rrf_rerank_ci_low~": 0.005189,
+    "rrf_rerank_ci_high~": 0.040701,
+    "vector_chain_better": true,
+    "outcome": "match"
+   }
+  }
+ }
+}

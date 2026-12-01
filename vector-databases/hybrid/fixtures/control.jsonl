@@ -1,0 +1,3 @@
+{"kind": "control", "variant": "metrics", "probe": "те же 8 прогонов FiQA: метрики hbench (Go) и pytrec_eval (trec_eval)", "cmd": "python3 scripts/run-control.py metrics", "tool_cmd": "evaluate.py /data/fiqa/qrels/test.tsv out/runs/fiqa-*.tsv", "runs": 8, "max_gap": 4.92e-07, "agree": true, "outcome": "match", "detail": "наибольшее расхождение 4.9e-07 по 8 прогонам"}
+{"kind": "control", "variant": "rrf", "probe": "RRF (k = 60, top-100 каждого списка, при равенстве — меньший id) в SQL, в Go и в Java", "cmd": "python3 scripts/run-control.py rrf", "tool_cmd": "hbench fuse -corpus fiqa; java vdb.Rrf …", "queries": 648, "sql_equals_go": 648, "java_equals_go": 648, "identical": true, "outcome": "match", "detail": "SQL = Go на 648 запросах из 648, Java = Go на 648"}
+COMPLETE
