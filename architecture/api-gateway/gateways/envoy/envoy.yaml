@@ -1,0 +1,70 @@
+# Envoy 1.40: одна политика стенда. Всё, чего здесь нет, — значения по умолчанию.
+static_resources:
+  listeners:
+  - name: web
+    address: {socket_address: {address: 0.0.0.0, port_value: 8000}}
+    filter_chains:
+    - filters:
+      - name: envoy.filters.network.http_connection_manager
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+          stat_prefix: web
+          route_config:
+            virtual_hosts:
+            - name: all
+              domains: ["*"]
+              routes:
+              - match: {prefix: "/public/"}
+                route: {cluster: echo, prefix_rewrite: "/"}
+              - match: {prefix: "/api/v1/"}
+                route: {cluster: echo, prefix_rewrite: "/"}
+              - match: {prefix: "/limited/"}
+                route: {cluster: echo}
+                typed_per_filter_config:
+                  envoy.filters.http.local_ratelimit:
+                    "@type": type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+                    stat_prefix: limited
+                    # 5 запросов в секунду, корзина на 5
+                    token_bucket: {max_tokens: 5, tokens_per_fill: 5, fill_interval: 1s}
+                    filter_enabled: {default_value: {numerator: 100, denominator: HUNDRED}}
+                    filter_enforced: {default_value: {numerator: 100, denominator: HUNDRED}}
+              - match: {prefix: "/down/"}
+                route: {cluster: down}
+              - match: {prefix: "/slow/"}
+                route: {cluster: echo}
+              - match: {prefix: "/drip/"}
+                route: {cluster: echo}
+          http_filters:
+          - name: envoy.filters.http.jwt_authn
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication
+              providers:
+                stand:
+                  issuer: khorost-stand
+                  local_jwks:
+                    # тестовый секрет стенда (base64url от JWT_SECRET в compose.yaml)
+                    inline_string: '{"keys":[{"kty":"oct","alg":"HS256","k":"c3RhbmQtc2VjcmV0LW5vdC1mb3ItcHJvZHVjdGlvbi0wMTIzNDU2Nzg5"}]}'
+                  claim_to_headers:
+                  - {header_name: x-user-id, claim_name: sub}
+              rules:
+              - match: {prefix: "/api/v1/"}
+                requires: {provider_name: stand}
+          - name: envoy.filters.http.local_ratelimit
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+              stat_prefix: http_local_rate_limiter
+          - name: envoy.filters.http.router
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+  clusters:
+  - name: echo
+    type: STRICT_DNS
+    load_assignment:
+      cluster_name: echo
+      endpoints: [{lb_endpoints: [{endpoint: {address: {socket_address: {address: echo, port_value: 8080}}}}]}]
+  - name: down
+    type: STRICT_DNS
+    load_assignment:
+      cluster_name: down
+      # порт, на котором никто не слушает
+      endpoints: [{lb_endpoints: [{endpoint: {address: {socket_address: {address: echo, port_value: 9}}}}]}]

@@ -1,0 +1,973 @@
+{
+ "written": "2026-10-29, до первого запуска стенда: конфигурации написаны, ни один контейнер не поднимался. Предсказания — по документации версий стенда и опыту.",
+ "reasoning": {
+  "routing": "Envoy по умолчанию не нормализует путь (normalize_path выключен): /public/../admin совпадёт с префиксом /public/ и дойдёт до сервиса с точками, как и %2e%2e. Kong, APISIX и Angie стоят на nginx, который декодирует и схлопывает точки до выбора маршрута: /admin не совпадает ни с чем — 404. Traefik чистит литеральные точки (sanitizePath), а %2e%2e не декодирует — закодированные точки дойдут.",
+  "auth": "Четыре шлюза отвечают 401 на отсутствие, чужую подпись и просрочку. Личность: Envoy и Traefik (через forwardAuth) кладут sub в X-User-Id; Kong и APISIX сообщают потребителя (X-Consumer-Username — имя потребителя, а не sub). Angie не проверяет ничего — 200 на всё.",
+  "spoofing": "Ни один шлюз не срезает посторонний заголовок клиента сам. На защищённом маршруте Envoy (claim_to_headers) и Traefik (authResponseHeaders) перезаписывают X-User-Id значением из токена; Kong и APISIX свой заголовок кладут в другое имя, и подделка доходит.",
+  "rate_limit": "Envoy, Kong, Traefik отвечают 429, APISIX limit-count и Angie limit_req — 503 по умолчанию. Retry-After — Kong и Traefik; заголовки RateLimit — Kong и APISIX; Envoy по умолчанию их не добавляет.",
+  "upstream": "Недоступный сервис: Envoy 503, остальные 502. Таймаут по умолчанию: у маршрута Envoy — 15 с (504), у nginx-шлюзов — 60 с, у Traefik таймаута ответа нет — 20 с дожидаются все, кроме Envoy.",
+  "forwarded": "Envoy без use_remote_address заголовок не трогает; Kong и APISIX дописывают адрес подключения к значению клиента; Traefik не доверяет X-Forwarded-* от клиента и заменяет своим; Angie без proxy_set_header передаёт как есть."
+ },
+ "checks": {
+  "control": {
+   "ready": true,
+   "public_status": {
+    "envoy": 200,
+    "kong": 200,
+    "traefik": 200,
+    "apisix": 200,
+    "angie": 200
+   },
+   "prefix_stripped": {
+    "envoy": true,
+    "kong": true,
+    "traefik": true,
+    "apisix": true,
+    "angie": true
+   }
+  },
+  "routing": {
+   "envoy": {
+    "unknown_status": 404,
+    "unknown_reached_service": false,
+    "dotdot_status": 200,
+    "dotdot_reached_service_with_dots": true,
+    "encoded_dotdot_status": 200,
+    "encoded_dotdot_reached_service_with_dots": true
+   },
+   "kong": {
+    "unknown_status": 404,
+    "unknown_reached_service": false,
+    "dotdot_status": 404,
+    "dotdot_reached_service_with_dots": false,
+    "encoded_dotdot_status": 404,
+    "encoded_dotdot_reached_service_with_dots": false
+   },
+   "traefik": {
+    "unknown_status": 404,
+    "unknown_reached_service": false,
+    "dotdot_status": 404,
+    "dotdot_reached_service_with_dots": false,
+    "encoded_dotdot_status": 200,
+    "encoded_dotdot_reached_service_with_dots": true
+   },
+   "apisix": {
+    "unknown_status": 404,
+    "unknown_reached_service": false,
+    "dotdot_status": 404,
+    "dotdot_reached_service_with_dots": false,
+    "encoded_dotdot_status": 404,
+    "encoded_dotdot_reached_service_with_dots": false
+   },
+   "angie": {
+    "unknown_status": 404,
+    "unknown_reached_service": false,
+    "dotdot_status": 404,
+    "dotdot_reached_service_with_dots": false,
+    "encoded_dotdot_status": 404,
+    "encoded_dotdot_reached_service_with_dots": false
+   }
+  },
+  "auth": {
+   "envoy": {
+    "none": 401,
+    "bad_signature": 401,
+    "expired": 401,
+    "valid": 200,
+    "identity_headers": [
+     "x-user-id"
+    ],
+    "identity_is_token_sub": true
+   },
+   "kong": {
+    "none": 401,
+    "bad_signature": 401,
+    "expired": 401,
+    "valid": 200,
+    "identity_headers": [
+     "x-consumer-username"
+    ],
+    "identity_is_token_sub": false
+   },
+   "traefik": {
+    "none": 401,
+    "bad_signature": 401,
+    "expired": 401,
+    "valid": 200,
+    "identity_headers": [
+     "x-user-id"
+    ],
+    "identity_is_token_sub": true
+   },
+   "apisix": {
+    "none": 401,
+    "bad_signature": 401,
+    "expired": 401,
+    "valid": 200,
+    "identity_headers": [
+     "x-consumer-username"
+    ],
+    "identity_is_token_sub": false
+   },
+   "angie": {
+    "none": 200,
+    "bad_signature": 200,
+    "expired": 200,
+    "valid": 200,
+    "identity_headers": [],
+    "identity_is_token_sub": false
+   }
+  },
+  "spoofing": {
+   "envoy": {
+    "spoof_reaches_service_public": true,
+    "spoof_reaches_service_protected": false,
+    "protected_status": 200
+   },
+   "kong": {
+    "spoof_reaches_service_public": true,
+    "spoof_reaches_service_protected": true,
+    "protected_status": 200
+   },
+   "traefik": {
+    "spoof_reaches_service_public": true,
+    "spoof_reaches_service_protected": false,
+    "protected_status": 200
+   },
+   "apisix": {
+    "spoof_reaches_service_public": true,
+    "spoof_reaches_service_protected": true,
+    "protected_status": 200
+   },
+   "angie": {
+    "spoof_reaches_service_public": true,
+    "spoof_reaches_service_protected": true,
+    "protected_status": 200
+   }
+  },
+  "rate_limit": {
+   "envoy": {
+    "rejects_some": true,
+    "reject_status": 429,
+    "retry_after": false,
+    "rate_limit_headers": false
+   },
+   "kong": {
+    "rejects_some": true,
+    "reject_status": 429,
+    "retry_after": true,
+    "rate_limit_headers": true
+   },
+   "traefik": {
+    "rejects_some": true,
+    "reject_status": 429,
+    "retry_after": true,
+    "rate_limit_headers": false
+   },
+   "apisix": {
+    "rejects_some": true,
+    "reject_status": 503,
+    "retry_after": false,
+    "rate_limit_headers": true
+   },
+   "angie": {
+    "rejects_some": true,
+    "reject_status": 503,
+    "retry_after": false,
+    "rate_limit_headers": false
+   }
+  },
+  "upstream": {
+   "envoy": {
+    "down_status": 503,
+    "slow_status": 504,
+    "slow_cut_by_gateway": true
+   },
+   "kong": {
+    "down_status": 502,
+    "slow_status": 200,
+    "slow_cut_by_gateway": false
+   },
+   "traefik": {
+    "down_status": 502,
+    "slow_status": 200,
+    "slow_cut_by_gateway": false
+   },
+   "apisix": {
+    "down_status": 502,
+    "slow_status": 200,
+    "slow_cut_by_gateway": false
+   },
+   "angie": {
+    "down_status": 502,
+    "slow_status": 200,
+    "slow_cut_by_gateway": false
+   }
+  },
+  "forwarded": {
+   "envoy": {
+    "client_value_kept": true,
+    "peer_address_added": false
+   },
+   "kong": {
+    "client_value_kept": true,
+    "peer_address_added": true
+   },
+   "traefik": {
+    "client_value_kept": false,
+    "peer_address_added": true
+   },
+   "apisix": {
+    "client_value_kept": true,
+    "peer_address_added": true
+   },
+   "angie": {
+    "client_value_kept": true,
+    "peer_address_added": false
+   }
+  }
+ },
+ "revision_stage1_probe": {
+  "written": "2026-10-29, после пробного прогона и до сессий. Стенд не менялся, кроме новой пробы: на публичный маршрут вместе с X-User-Id уходит посторонний X-Role.",
+  "findings": {
+   "routing": "Traefik отвечает 404 и на /public/%2e%2e/admin — закодированные точки до сервиса не доходят; предсказание «дойдут» не подтвердилось.",
+   "auth": "Kong кладёт к сервису три заголовка: X-Consumer-Username, X-Consumer-Id и X-Credential-Identifier (в последнем — iss токена, ключ учётных данных), а не только имя потребителя.",
+   "spoofing": "Envoy не пропускает подделанный X-User-Id даже на публичном маршруте без проверки JWT: заголовки из claim_to_headers срезаются у каждого запроса через фильтр jwt_authn. Предсказание «доходит у всех» не подтвердилось для Envoy. Новая проверка other_header_reaches_service_public отделяет это от общего среза заголовков: посторонний X-Role, по предсказанию, доходит у всех пяти — её ещё не запускали."
+  },
+  "checks": {
+   "routing": {
+    "envoy": {
+     "unknown_status": 404,
+     "unknown_reached_service": false,
+     "dotdot_status": 200,
+     "dotdot_reached_service_with_dots": true,
+     "encoded_dotdot_status": 200,
+     "encoded_dotdot_reached_service_with_dots": true
+    },
+    "kong": {
+     "unknown_status": 404,
+     "unknown_reached_service": false,
+     "dotdot_status": 404,
+     "dotdot_reached_service_with_dots": false,
+     "encoded_dotdot_status": 404,
+     "encoded_dotdot_reached_service_with_dots": false
+    },
+    "traefik": {
+     "unknown_status": 404,
+     "unknown_reached_service": false,
+     "dotdot_status": 404,
+     "dotdot_reached_service_with_dots": false,
+     "encoded_dotdot_status": 404,
+     "encoded_dotdot_reached_service_with_dots": false
+    },
+    "apisix": {
+     "unknown_status": 404,
+     "unknown_reached_service": false,
+     "dotdot_status": 404,
+     "dotdot_reached_service_with_dots": false,
+     "encoded_dotdot_status": 404,
+     "encoded_dotdot_reached_service_with_dots": false
+    },
+    "angie": {
+     "unknown_status": 404,
+     "unknown_reached_service": false,
+     "dotdot_status": 404,
+     "dotdot_reached_service_with_dots": false,
+     "encoded_dotdot_status": 404,
+     "encoded_dotdot_reached_service_with_dots": false
+    }
+   },
+   "auth": {
+    "envoy": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-user-id"
+     ],
+     "identity_is_token_sub": true
+    },
+    "kong": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-consumer-id",
+      "x-consumer-username",
+      "x-credential-identifier"
+     ],
+     "identity_is_token_sub": false
+    },
+    "traefik": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-user-id"
+     ],
+     "identity_is_token_sub": true
+    },
+    "apisix": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-consumer-username"
+     ],
+     "identity_is_token_sub": false
+    },
+    "angie": {
+     "none": 200,
+     "bad_signature": 200,
+     "expired": 200,
+     "valid": 200,
+     "identity_headers": [],
+     "identity_is_token_sub": false
+    }
+   },
+   "spoofing": {
+    "envoy": {
+     "spoof_reaches_service_public": false,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": false,
+     "protected_status": 200
+    },
+    "kong": {
+     "spoof_reaches_service_public": true,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": true,
+     "protected_status": 200
+    },
+    "traefik": {
+     "spoof_reaches_service_public": true,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": false,
+     "protected_status": 200
+    },
+    "apisix": {
+     "spoof_reaches_service_public": true,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": true,
+     "protected_status": 200
+    },
+    "angie": {
+     "spoof_reaches_service_public": true,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": true,
+     "protected_status": 200
+    }
+   }
+  }
+ },
+ "revision_stage2_review": {
+  "written": "2026-10-29, по рецензии статьи и до первого запуска новых проб. 1) Четыре основных случая токена совпали у всех, но политики не эквивалентны — добавлены чужой iss, отсутствующий exp, nbf в будущем, exp строкой. Проверяющий сервис для Traefik исправлен: проверяет nbf и типы и отвечает 401 вместо исключения (рецензент нашёл, что прежний пропускал будущий nbf и падал на строковом exp). 2) Подделка родных заголовков личности Kong и APISIX (X-Consumer-Username, X-Consumer-Id, X-Credential-Identifier) на публичном и защищённом маршрутах. 3) Отказ внешнего проверяющего сервиса — только у Traefik (маршрут /api/v2/ с forwardAuth на порт, где никто не слушает). 4) Ответ по байту каждые 9 с, дольше минуты: отделяет таймаут всего ответа (Envoy) от таймаута паузы между чтениями (nginx-шлюзы). Все значения ниже по новым проверкам — предсказания, их ещё не запускали.",
+  "reasoning": {
+   "auth": "Envoy проверяет заданный issuer и nbf, exp не обязателен; Kong выбирает учётные данные по iss (чужой — 401) и проверяет только claims_to_verify = exp, поэтому nbf пропускает, а отсутствие exp — нет; APISIX выбирает потребителя по key и iss не проверяет, отсутствие exp допускает, nbf проверяет; исправленный сервис для Traefik отказывает во всех четырёх. Недоступный forwardAuth у Traefik — 500, до сервиса запрос не доходит.",
+   "spoofing": "На публичном маршруте родные заголовки доходят у всех — их некому выставлять. На защищённом Kong перезаписывает все три; APISIX выставляет только X-Consumer-Username, а X-Consumer-Id и X-Credential-Identifier клиента пропускает.",
+   "upstream": "Таймаут маршрута Envoy ограничивает весь ответ — оборвёт на 15 с. У Kong, APISIX и Angie таймаут чтения ограничивает паузу между чтениями (9 с < 60 с) — ответ дойдёт целиком; у Traefik таймаута нет."
+  },
+  "checks": {
+   "auth": {
+    "envoy": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-user-id"
+     ],
+     "identity_is_token_sub": true,
+     "wrong_issuer": 401,
+     "missing_exp": 200,
+     "future_nbf": 401,
+     "string_exp": 401,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null
+    },
+    "kong": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-consumer-id",
+      "x-consumer-username",
+      "x-credential-identifier"
+     ],
+     "identity_is_token_sub": false,
+     "wrong_issuer": 401,
+     "missing_exp": 401,
+     "future_nbf": 200,
+     "string_exp": 401,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null
+    },
+    "traefik": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-user-id"
+     ],
+     "identity_is_token_sub": true,
+     "wrong_issuer": 401,
+     "missing_exp": 401,
+     "future_nbf": 401,
+     "string_exp": 401,
+     "auth_service_down_status": 500,
+     "auth_service_down_reached_service": false
+    },
+    "apisix": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-consumer-username"
+     ],
+     "identity_is_token_sub": false,
+     "wrong_issuer": 200,
+     "missing_exp": 200,
+     "future_nbf": 401,
+     "string_exp": 401,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null
+    },
+    "angie": {
+     "none": 200,
+     "bad_signature": 200,
+     "expired": 200,
+     "valid": 200,
+     "identity_headers": [],
+     "identity_is_token_sub": false,
+     "wrong_issuer": 200,
+     "missing_exp": 200,
+     "future_nbf": 200,
+     "string_exp": 200,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null
+    }
+   },
+   "spoofing": {
+    "envoy": {
+     "spoof_reaches_service_public": false,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": false,
+     "protected_status": 200,
+     "native_identity_spoof_reaches_public": true,
+     "native_identity_spoof_reaches_protected": true
+    },
+    "kong": {
+     "spoof_reaches_service_public": true,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": true,
+     "protected_status": 200,
+     "native_identity_spoof_reaches_public": true,
+     "native_identity_spoof_reaches_protected": false
+    },
+    "traefik": {
+     "spoof_reaches_service_public": true,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": false,
+     "protected_status": 200,
+     "native_identity_spoof_reaches_public": true,
+     "native_identity_spoof_reaches_protected": true
+    },
+    "apisix": {
+     "spoof_reaches_service_public": true,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": true,
+     "protected_status": 200,
+     "native_identity_spoof_reaches_public": true,
+     "native_identity_spoof_reaches_protected": true
+    },
+    "angie": {
+     "spoof_reaches_service_public": true,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": true,
+     "protected_status": 200,
+     "native_identity_spoof_reaches_public": true,
+     "native_identity_spoof_reaches_protected": true
+    }
+   },
+   "upstream": {
+    "envoy": {
+     "down_status": 503,
+     "slow_status": 504,
+     "slow_cut_by_gateway": true,
+     "drip_completed": false
+    },
+    "kong": {
+     "down_status": 502,
+     "slow_status": 200,
+     "slow_cut_by_gateway": false,
+     "drip_completed": true
+    },
+    "traefik": {
+     "down_status": 502,
+     "slow_status": 200,
+     "slow_cut_by_gateway": false,
+     "drip_completed": true
+    },
+    "apisix": {
+     "down_status": 502,
+     "slow_status": 200,
+     "slow_cut_by_gateway": false,
+     "drip_completed": true
+    },
+    "angie": {
+     "down_status": 502,
+     "slow_status": 200,
+     "slow_cut_by_gateway": false,
+     "drip_completed": true
+    }
+   }
+  }
+ },
+ "revision_stage3_review2": {
+  "written": "2026-10-29, по второй рецензии и до первого запуска новых проб. 1) Проверяющий сервис для Traefik принимал NaN и бесконечность в exp и nbf (сравнение с NaN всегда ложно) — исправлен: только конечные числа, NaN/Infinity в JSON отклоняются. Три новых токена с подписью — exp NaN, exp 1e999, nbf NaN — пробуются на всех пяти шлюзах. 2) Проверка, дошёл ли Authorization до сервиса (сам токен не публикуется). 3) Два маршрута Kong с request-transformer после jwt: удаление клиентского X-User-Id и ошибка порядка — удаление ещё и X-Consumer-Username. 4) Потоковый ответ: код, сколько байт дошло, и дольше ли минуты он шёл; прежняя проверка считала только байты и не ловила ответ, пришедший мгновенно. Значения ниже по новым проверкам — предсказания, их ещё не запускали; drip_status и drip_bytes уже видны в сырых данных прежних сессий (Envoy: 200, 2 байта из 8).",
+  "reasoning": {
+   "auth": "Envoy разбирает токен парсером protobuf: NaN — не JSON, 1e999 не помещается в целое — 401. Kong и APISIX разбирают JSON lua-cjson, который принимает NaN и Infinity; проверки срока — сравнения, ложные с NaN и не срабатывающие с бесконечностью, — 200. nbf Kong не проверяет вовсе. Envoy по умолчанию (forward: false) убирает Authorization после проверки, остальные пропускают токен к сервису.",
+   "spoofing": "request-transformer (801) выполняется после jwt (1450): удаление X-User-Id убирает подделку и не трогает личность шлюза; удаление X-Consumer-Username стирает уже выставленное jwt значение.",
+   "upstream": "Envoy начинает ответ 200 и обрывает тело на 15 с — до клиента доходят 2 байта из 8; остальные отдают 8 байт за ~63 с."
+  },
+  "checks": {
+   "auth": {
+    "envoy": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-user-id"
+     ],
+     "identity_is_token_sub": true,
+     "wrong_issuer": 401,
+     "missing_exp": 200,
+     "future_nbf": 401,
+     "string_exp": 401,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null,
+     "nan_exp": 401,
+     "infinite_exp": 401,
+     "nan_nbf": 401,
+     "authorization_forwarded": false
+    },
+    "kong": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-consumer-id",
+      "x-consumer-username",
+      "x-credential-identifier"
+     ],
+     "identity_is_token_sub": false,
+     "wrong_issuer": 401,
+     "missing_exp": 401,
+     "future_nbf": 200,
+     "string_exp": 401,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null,
+     "nan_exp": 200,
+     "infinite_exp": 200,
+     "nan_nbf": 200,
+     "authorization_forwarded": true
+    },
+    "traefik": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-user-id"
+     ],
+     "identity_is_token_sub": true,
+     "wrong_issuer": 401,
+     "missing_exp": 401,
+     "future_nbf": 401,
+     "string_exp": 401,
+     "auth_service_down_status": 500,
+     "auth_service_down_reached_service": false,
+     "nan_exp": 401,
+     "infinite_exp": 401,
+     "nan_nbf": 401,
+     "authorization_forwarded": true
+    },
+    "apisix": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-consumer-username"
+     ],
+     "identity_is_token_sub": false,
+     "wrong_issuer": 200,
+     "missing_exp": 200,
+     "future_nbf": 401,
+     "string_exp": 401,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null,
+     "nan_exp": 200,
+     "infinite_exp": 200,
+     "nan_nbf": 200,
+     "authorization_forwarded": true
+    },
+    "angie": {
+     "none": 200,
+     "bad_signature": 200,
+     "expired": 200,
+     "valid": 200,
+     "identity_headers": [],
+     "identity_is_token_sub": false,
+     "wrong_issuer": 200,
+     "missing_exp": 200,
+     "future_nbf": 200,
+     "string_exp": 200,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null,
+     "nan_exp": 200,
+     "infinite_exp": 200,
+     "nan_nbf": 200,
+     "authorization_forwarded": true
+    }
+   },
+   "spoofing": {
+    "envoy": {
+     "spoof_reaches_service_public": false,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": false,
+     "protected_status": 200,
+     "native_identity_spoof_reaches_public": true,
+     "native_identity_spoof_reaches_protected": true,
+     "kong_hardened_spoof_removed": null,
+     "kong_hardened_consumer_kept": null,
+     "kong_hardened_wrong_consumer_kept": null
+    },
+    "kong": {
+     "spoof_reaches_service_public": true,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": true,
+     "protected_status": 200,
+     "native_identity_spoof_reaches_public": true,
+     "native_identity_spoof_reaches_protected": false,
+     "kong_hardened_spoof_removed": true,
+     "kong_hardened_consumer_kept": true,
+     "kong_hardened_wrong_consumer_kept": false
+    },
+    "traefik": {
+     "spoof_reaches_service_public": true,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": false,
+     "protected_status": 200,
+     "native_identity_spoof_reaches_public": true,
+     "native_identity_spoof_reaches_protected": true,
+     "kong_hardened_spoof_removed": null,
+     "kong_hardened_consumer_kept": null,
+     "kong_hardened_wrong_consumer_kept": null
+    },
+    "apisix": {
+     "spoof_reaches_service_public": true,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": true,
+     "protected_status": 200,
+     "native_identity_spoof_reaches_public": true,
+     "native_identity_spoof_reaches_protected": true,
+     "kong_hardened_spoof_removed": null,
+     "kong_hardened_consumer_kept": null,
+     "kong_hardened_wrong_consumer_kept": null
+    },
+    "angie": {
+     "spoof_reaches_service_public": true,
+     "other_header_reaches_service_public": true,
+     "spoof_reaches_service_protected": true,
+     "protected_status": 200,
+     "native_identity_spoof_reaches_public": true,
+     "native_identity_spoof_reaches_protected": true,
+     "kong_hardened_spoof_removed": null,
+     "kong_hardened_consumer_kept": null,
+     "kong_hardened_wrong_consumer_kept": null
+    }
+   },
+   "upstream": {
+    "envoy": {
+     "down_status": 503,
+     "slow_status": 504,
+     "slow_cut_by_gateway": true,
+     "drip_status": 200,
+     "drip_bytes": 2,
+     "drip_completed_over_60s": false
+    },
+    "kong": {
+     "down_status": 502,
+     "slow_status": 200,
+     "slow_cut_by_gateway": false,
+     "drip_status": 200,
+     "drip_bytes": 8,
+     "drip_completed_over_60s": true
+    },
+    "traefik": {
+     "down_status": 502,
+     "slow_status": 200,
+     "slow_cut_by_gateway": false,
+     "drip_status": 200,
+     "drip_bytes": 8,
+     "drip_completed_over_60s": true
+    },
+    "apisix": {
+     "down_status": 502,
+     "slow_status": 200,
+     "slow_cut_by_gateway": false,
+     "drip_status": 200,
+     "drip_bytes": 8,
+     "drip_completed_over_60s": true
+    },
+    "angie": {
+     "down_status": 502,
+     "slow_status": 200,
+     "slow_cut_by_gateway": false,
+     "drip_status": 200,
+     "drip_bytes": 8,
+     "drip_completed_over_60s": true
+    }
+   }
+  }
+ },
+ "revision_stage4_probe": {
+  "written": "2026-10-29, после пробного прогона новых проб и до сессий. Стенд не менялся.",
+  "findings": {
+   "auth": "APISIX отклоняет exp NaN и nbf NaN (401), но принимает exp 1e999 (200) — бесконечный срок проходит проверку; предсказание «примет все три» не подтвердилось для NaN. Kong принял все три, как и предсказано: подписанный токен с exp NaN или 1e999 для него не истекает, nbf не проверяется вовсе. Envoy отклонил все три."
+  },
+  "checks": {
+   "auth": {
+    "envoy": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-user-id"
+     ],
+     "identity_is_token_sub": true,
+     "wrong_issuer": 401,
+     "missing_exp": 200,
+     "future_nbf": 401,
+     "string_exp": 401,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null,
+     "nan_exp": 401,
+     "infinite_exp": 401,
+     "nan_nbf": 401,
+     "authorization_forwarded": false
+    },
+    "kong": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-consumer-id",
+      "x-consumer-username",
+      "x-credential-identifier"
+     ],
+     "identity_is_token_sub": false,
+     "wrong_issuer": 401,
+     "missing_exp": 401,
+     "future_nbf": 200,
+     "string_exp": 401,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null,
+     "nan_exp": 200,
+     "infinite_exp": 200,
+     "nan_nbf": 200,
+     "authorization_forwarded": true
+    },
+    "traefik": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-user-id"
+     ],
+     "identity_is_token_sub": true,
+     "wrong_issuer": 401,
+     "missing_exp": 401,
+     "future_nbf": 401,
+     "string_exp": 401,
+     "auth_service_down_status": 500,
+     "auth_service_down_reached_service": false,
+     "nan_exp": 401,
+     "infinite_exp": 401,
+     "nan_nbf": 401,
+     "authorization_forwarded": true
+    },
+    "apisix": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-consumer-username"
+     ],
+     "identity_is_token_sub": false,
+     "wrong_issuer": 200,
+     "missing_exp": 200,
+     "future_nbf": 401,
+     "string_exp": 401,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null,
+     "nan_exp": 401,
+     "infinite_exp": 200,
+     "nan_nbf": 401,
+     "authorization_forwarded": true
+    },
+    "angie": {
+     "none": 200,
+     "bad_signature": 200,
+     "expired": 200,
+     "valid": 200,
+     "identity_headers": [],
+     "identity_is_token_sub": false,
+     "wrong_issuer": 200,
+     "missing_exp": 200,
+     "future_nbf": 200,
+     "string_exp": 200,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null,
+     "nan_exp": 200,
+     "infinite_exp": 200,
+     "nan_nbf": 200,
+     "authorization_forwarded": true
+    }
+   }
+  }
+ },
+ "revision_stage5_review3": {
+  "written": "2026-10-29, по третьей рецензии и до первого запуска новых проб. Проверяющий сервис для Traefik падал с OverflowError на целом 10**400 в exp или nbf (math.isfinite преобразует int во float вне try) — исправлен: явный диапазон отметок времени от 0 до 2^53, int сравнивается до преобразования. Новые пробы на всех пяти шлюзах — exp и nbf равны 10^400. Значения ниже — предсказания.",
+  "reasoning": {
+   "auth": "10^400 разбирается так же, как 1e999: Envoy (protobuf, целое не помещается) — 401; Kong и APISIX (lua-cjson, strtod) получают бесконечность: Kong принимает оба — exp не истекает, nbf не проверяется; APISIX принимает бесконечный exp, а бесконечный nbf — ещё не наступивший — отклоняет. Исправленный сервис Traefik — 401."
+  },
+  "checks": {
+   "auth": {
+    "envoy": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-user-id"
+     ],
+     "identity_is_token_sub": true,
+     "wrong_issuer": 401,
+     "missing_exp": 200,
+     "future_nbf": 401,
+     "string_exp": 401,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null,
+     "nan_exp": 401,
+     "infinite_exp": 401,
+     "nan_nbf": 401,
+     "authorization_forwarded": false,
+     "huge_exp": 401,
+     "huge_nbf": 401
+    },
+    "kong": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-consumer-id",
+      "x-consumer-username",
+      "x-credential-identifier"
+     ],
+     "identity_is_token_sub": false,
+     "wrong_issuer": 401,
+     "missing_exp": 401,
+     "future_nbf": 200,
+     "string_exp": 401,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null,
+     "nan_exp": 200,
+     "infinite_exp": 200,
+     "nan_nbf": 200,
+     "authorization_forwarded": true,
+     "huge_exp": 200,
+     "huge_nbf": 200
+    },
+    "traefik": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-user-id"
+     ],
+     "identity_is_token_sub": true,
+     "wrong_issuer": 401,
+     "missing_exp": 401,
+     "future_nbf": 401,
+     "string_exp": 401,
+     "auth_service_down_status": 500,
+     "auth_service_down_reached_service": false,
+     "nan_exp": 401,
+     "infinite_exp": 401,
+     "nan_nbf": 401,
+     "authorization_forwarded": true,
+     "huge_exp": 401,
+     "huge_nbf": 401
+    },
+    "apisix": {
+     "none": 401,
+     "bad_signature": 401,
+     "expired": 401,
+     "valid": 200,
+     "identity_headers": [
+      "x-consumer-username"
+     ],
+     "identity_is_token_sub": false,
+     "wrong_issuer": 200,
+     "missing_exp": 200,
+     "future_nbf": 401,
+     "string_exp": 401,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null,
+     "nan_exp": 401,
+     "infinite_exp": 200,
+     "nan_nbf": 401,
+     "authorization_forwarded": true,
+     "huge_exp": 200,
+     "huge_nbf": 401
+    },
+    "angie": {
+     "none": 200,
+     "bad_signature": 200,
+     "expired": 200,
+     "valid": 200,
+     "identity_headers": [],
+     "identity_is_token_sub": false,
+     "wrong_issuer": 200,
+     "missing_exp": 200,
+     "future_nbf": 200,
+     "string_exp": 200,
+     "auth_service_down_status": null,
+     "auth_service_down_reached_service": null,
+     "nan_exp": 200,
+     "infinite_exp": 200,
+     "nan_nbf": 200,
+     "authorization_forwarded": true,
+     "huge_exp": 200,
+     "huge_nbf": 200
+    }
+   }
+  }
+ }
+}

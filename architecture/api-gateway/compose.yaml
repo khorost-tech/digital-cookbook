@@ -1,0 +1,54 @@
+# Пять шлюзов перед одним сервисом-эхом. Порты — только на 127.0.0.1.
+# Образы — по дайджесту, все собраны не позже 15.10.2026.
+name: api-gateway
+
+x-secret: &secret stand-secret-not-for-production-0123456789
+
+services:
+  echo:
+    image: python:3.13.5-slim@sha256:4c2cf9917bd1cbacc5e9b07320025bdb7cdf2df7b0ceaccb55e9dd7e30987419
+    command: ["python3", "/app/app.py"]
+    environment: {JWT_SECRET: *secret, SLOW_SECONDS: "20"}
+    volumes: ["./apps/echo:/app:ro"]
+
+  envoy:
+    image: envoyproxy/envoy:v1.40.0@sha256:459f2a6404c340fe6afccd69d85527012d47f3c036765493e6f8f3113fa384de
+    command: ["envoy", "-c", "/etc/envoy/envoy.yaml", "--log-level", "warn"]
+    volumes: ["./gateways/envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro"]
+    ports: ["127.0.0.1:18001:8000"]
+    depends_on: [echo]
+
+  kong:
+    image: kong:3.9.3@sha256:92035d16d7ff86b7bc12fb1d0090d29357d924238b1880f78735f3f2fea6b631
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
+      KONG_PROXY_LISTEN: 0.0.0.0:8000
+      KONG_ADMIN_LISTEN: "off"
+    volumes: ["./gateways/kong/kong.yml:/kong/kong.yml:ro"]
+    ports: ["127.0.0.1:18002:8000"]
+    depends_on: [echo]
+
+  traefik:
+    image: traefik:v3.7.14@sha256:575fa15b135078fe5e50aa847987d96dbddd7b093c172429618404df73f3fa7c
+    command:
+      - --entrypoints.web.address=:8000
+      - --providers.file.filename=/etc/traefik/dynamic.yml
+      - --log.level=WARN
+    volumes: ["./gateways/traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro"]
+    ports: ["127.0.0.1:18003:8000"]
+    depends_on: [echo]
+
+  apisix:
+    image: apache/apisix:3.19.0-debian@sha256:9a7e45dc943fbf10ec916d1232bae4cda9302ae28a4696cfb83c2da01d261141
+    volumes:
+      - ./gateways/apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ./gateways/apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
+    ports: ["127.0.0.1:18004:9080"]
+    depends_on: [echo]
+
+  angie:
+    image: docker.angie.software/angie:1.12.3@sha256:88365bbd282c8a40c0ae843007e55098408fbdcd9ad555c7ec891ef75ca31318
+    volumes: ["./gateways/angie/angie.conf:/etc/angie/angie.conf:ro"]
+    ports: ["127.0.0.1:18005:8000"]
+    depends_on: [echo]

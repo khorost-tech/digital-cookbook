@@ -1,0 +1,537 @@
+{
+ "session": "20261029T092352Z",
+ "published": {
+  "checks": {
+   "control": {
+    "actual": {
+     "ready": true,
+     "public_status": {
+      "envoy": 200,
+      "kong": 200,
+      "traefik": 200,
+      "apisix": 200,
+      "angie": 200
+     },
+     "prefix_stripped": {
+      "envoy": true,
+      "kong": true,
+      "traefik": true,
+      "apisix": true,
+      "angie": true
+     }
+    },
+    "outcome": "match",
+    "versions": {
+     "envoy": [
+      "envoy  version: 9e5580933739775e8bce696a57a2e1bc99368f23/1.40.0/Clean/RELEASE/BoringSSL"
+     ],
+     "kong": [
+      "3.9.3"
+     ],
+     "traefik": [
+      "Version:      3.7.14",
+      "Codename:     langres"
+     ],
+     "apisix": [
+      "/usr/local/openresty//luajit/bin/luajit ./apisix/cli/apisix.lua version",
+      "3.19.0"
+     ],
+     "angie": [
+      "Angie version: Angie/1.12.3"
+     ]
+    }
+   },
+   "routing": {
+    "actual": {
+     "envoy": {
+      "unknown_status": 404,
+      "unknown_reached_service": false,
+      "dotdot_status": 200,
+      "dotdot_reached_service_with_dots": true,
+      "encoded_dotdot_status": 200,
+      "encoded_dotdot_reached_service_with_dots": true
+     },
+     "kong": {
+      "unknown_status": 404,
+      "unknown_reached_service": false,
+      "dotdot_status": 404,
+      "dotdot_reached_service_with_dots": false,
+      "encoded_dotdot_status": 404,
+      "encoded_dotdot_reached_service_with_dots": false
+     },
+     "traefik": {
+      "unknown_status": 404,
+      "unknown_reached_service": false,
+      "dotdot_status": 404,
+      "dotdot_reached_service_with_dots": false,
+      "encoded_dotdot_status": 404,
+      "encoded_dotdot_reached_service_with_dots": false
+     },
+     "apisix": {
+      "unknown_status": 404,
+      "unknown_reached_service": false,
+      "dotdot_status": 404,
+      "dotdot_reached_service_with_dots": false,
+      "encoded_dotdot_status": 404,
+      "encoded_dotdot_reached_service_with_dots": false
+     },
+     "angie": {
+      "unknown_status": 404,
+      "unknown_reached_service": false,
+      "dotdot_status": 404,
+      "dotdot_reached_service_with_dots": false,
+      "encoded_dotdot_status": 404,
+      "encoded_dotdot_reached_service_with_dots": false
+     }
+    },
+    "outcome": "match",
+    "paths_seen": {
+     "envoy": {
+      "dotdot": "/../admin",
+      "encoded_dotdot": "/%2e%2e/admin"
+     },
+     "kong": {
+      "dotdot": null,
+      "encoded_dotdot": null
+     },
+     "traefik": {
+      "dotdot": null,
+      "encoded_dotdot": null
+     },
+     "apisix": {
+      "dotdot": null,
+      "encoded_dotdot": null
+     },
+     "angie": {
+      "dotdot": null,
+      "encoded_dotdot": null
+     }
+    }
+   },
+   "auth": {
+    "actual": {
+     "envoy": {
+      "none": 401,
+      "bad_signature": 401,
+      "expired": 401,
+      "valid": 200,
+      "wrong_issuer": 401,
+      "missing_exp": 200,
+      "future_nbf": 401,
+      "string_exp": 401,
+      "nan_exp": 401,
+      "infinite_exp": 401,
+      "nan_nbf": 401,
+      "huge_exp": 401,
+      "huge_nbf": 401,
+      "identity_headers": [
+       "x-user-id"
+      ],
+      "identity_is_token_sub": true,
+      "authorization_forwarded": false,
+      "auth_service_down_status": null,
+      "auth_service_down_reached_service": null
+     },
+     "kong": {
+      "none": 401,
+      "bad_signature": 401,
+      "expired": 401,
+      "valid": 200,
+      "wrong_issuer": 401,
+      "missing_exp": 401,
+      "future_nbf": 200,
+      "string_exp": 401,
+      "nan_exp": 200,
+      "infinite_exp": 200,
+      "nan_nbf": 200,
+      "huge_exp": 200,
+      "huge_nbf": 200,
+      "identity_headers": [
+       "x-consumer-id",
+       "x-consumer-username",
+       "x-credential-identifier"
+      ],
+      "identity_is_token_sub": false,
+      "authorization_forwarded": true,
+      "auth_service_down_status": null,
+      "auth_service_down_reached_service": null
+     },
+     "traefik": {
+      "none": 401,
+      "bad_signature": 401,
+      "expired": 401,
+      "valid": 200,
+      "wrong_issuer": 401,
+      "missing_exp": 401,
+      "future_nbf": 401,
+      "string_exp": 401,
+      "nan_exp": 401,
+      "infinite_exp": 401,
+      "nan_nbf": 401,
+      "huge_exp": 401,
+      "huge_nbf": 401,
+      "identity_headers": [
+       "x-user-id"
+      ],
+      "identity_is_token_sub": true,
+      "authorization_forwarded": true,
+      "auth_service_down_status": 500,
+      "auth_service_down_reached_service": false
+     },
+     "apisix": {
+      "none": 401,
+      "bad_signature": 401,
+      "expired": 401,
+      "valid": 200,
+      "wrong_issuer": 200,
+      "missing_exp": 200,
+      "future_nbf": 401,
+      "string_exp": 401,
+      "nan_exp": 401,
+      "infinite_exp": 200,
+      "nan_nbf": 401,
+      "huge_exp": 200,
+      "huge_nbf": 401,
+      "identity_headers": [
+       "x-consumer-username"
+      ],
+      "identity_is_token_sub": false,
+      "authorization_forwarded": true,
+      "auth_service_down_status": null,
+      "auth_service_down_reached_service": null
+     },
+     "angie": {
+      "none": 200,
+      "bad_signature": 200,
+      "expired": 200,
+      "valid": 200,
+      "wrong_issuer": 200,
+      "missing_exp": 200,
+      "future_nbf": 200,
+      "string_exp": 200,
+      "nan_exp": 200,
+      "infinite_exp": 200,
+      "nan_nbf": 200,
+      "huge_exp": 200,
+      "huge_nbf": 200,
+      "identity_headers": [],
+      "identity_is_token_sub": false,
+      "authorization_forwarded": true,
+      "auth_service_down_status": null,
+      "auth_service_down_reached_service": null
+     }
+    },
+    "outcome": "match",
+    "identity_values": {
+     "envoy": {
+      "x-user-id": "alice"
+     },
+     "kong": {
+      "x-consumer-username": "stand-client",
+      "x-consumer-id": "08f164f5-dd95-5431-8bb4-0dd85f2f3f9b",
+      "x-credential-identifier": "khorost-stand"
+     },
+     "traefik": {
+      "x-user-id": "alice"
+     },
+     "apisix": {
+      "x-consumer-username": "stand_client"
+     },
+     "angie": {}
+    }
+   },
+   "spoofing": {
+    "actual": {
+     "envoy": {
+      "spoof_reaches_service_public": false,
+      "other_header_reaches_service_public": true,
+      "spoof_reaches_service_protected": false,
+      "native_identity_spoof_reaches_public": true,
+      "native_identity_spoof_reaches_protected": true,
+      "kong_hardened_spoof_removed": null,
+      "kong_hardened_consumer_kept": null,
+      "kong_hardened_wrong_consumer_kept": null,
+      "protected_status": 200
+     },
+     "kong": {
+      "spoof_reaches_service_public": true,
+      "other_header_reaches_service_public": true,
+      "spoof_reaches_service_protected": true,
+      "native_identity_spoof_reaches_public": true,
+      "native_identity_spoof_reaches_protected": false,
+      "kong_hardened_spoof_removed": true,
+      "kong_hardened_consumer_kept": true,
+      "kong_hardened_wrong_consumer_kept": false,
+      "protected_status": 200
+     },
+     "traefik": {
+      "spoof_reaches_service_public": true,
+      "other_header_reaches_service_public": true,
+      "spoof_reaches_service_protected": false,
+      "native_identity_spoof_reaches_public": true,
+      "native_identity_spoof_reaches_protected": true,
+      "kong_hardened_spoof_removed": null,
+      "kong_hardened_consumer_kept": null,
+      "kong_hardened_wrong_consumer_kept": null,
+      "protected_status": 200
+     },
+     "apisix": {
+      "spoof_reaches_service_public": true,
+      "other_header_reaches_service_public": true,
+      "spoof_reaches_service_protected": true,
+      "native_identity_spoof_reaches_public": true,
+      "native_identity_spoof_reaches_protected": true,
+      "kong_hardened_spoof_removed": null,
+      "kong_hardened_consumer_kept": null,
+      "kong_hardened_wrong_consumer_kept": null,
+      "protected_status": 200
+     },
+     "angie": {
+      "spoof_reaches_service_public": true,
+      "other_header_reaches_service_public": true,
+      "spoof_reaches_service_protected": true,
+      "native_identity_spoof_reaches_public": true,
+      "native_identity_spoof_reaches_protected": true,
+      "kong_hardened_spoof_removed": null,
+      "kong_hardened_consumer_kept": null,
+      "kong_hardened_wrong_consumer_kept": null,
+      "protected_status": 200
+     }
+    },
+    "outcome": "match",
+    "x_user_id_seen_protected": {
+     "envoy": "alice",
+     "kong": "admin",
+     "traefik": "alice",
+     "apisix": "admin",
+     "angie": "admin"
+    },
+    "native_spoof_headers": {
+     "envoy": {
+      "public": [
+       "x-consumer-id",
+       "x-consumer-username",
+       "x-credential-identifier"
+      ],
+      "protected": [
+       "x-consumer-id",
+       "x-consumer-username",
+       "x-credential-identifier"
+      ]
+     },
+     "kong": {
+      "public": [
+       "x-consumer-id",
+       "x-consumer-username",
+       "x-credential-identifier"
+      ],
+      "protected": []
+     },
+     "traefik": {
+      "public": [
+       "x-consumer-id",
+       "x-consumer-username",
+       "x-credential-identifier"
+      ],
+      "protected": [
+       "x-consumer-id",
+       "x-consumer-username",
+       "x-credential-identifier"
+      ]
+     },
+     "apisix": {
+      "public": [
+       "x-consumer-id",
+       "x-consumer-username",
+       "x-credential-identifier"
+      ],
+      "protected": [
+       "x-consumer-id"
+      ]
+     },
+     "angie": {
+      "public": [
+       "x-consumer-id",
+       "x-consumer-username",
+       "x-credential-identifier"
+      ],
+      "protected": [
+       "x-consumer-id",
+       "x-consumer-username",
+       "x-credential-identifier"
+      ]
+     }
+    }
+   },
+   "rate_limit": {
+    "actual": {
+     "envoy": {
+      "rejects_some": true,
+      "reject_status": 429,
+      "retry_after": false,
+      "rate_limit_headers": false
+     },
+     "kong": {
+      "rejects_some": true,
+      "reject_status": 429,
+      "retry_after": true,
+      "rate_limit_headers": true
+     },
+     "traefik": {
+      "rejects_some": true,
+      "reject_status": 429,
+      "retry_after": true,
+      "rate_limit_headers": false
+     },
+     "apisix": {
+      "rejects_some": true,
+      "reject_status": 503,
+      "retry_after": false,
+      "rate_limit_headers": true
+     },
+     "angie": {
+      "rejects_some": true,
+      "reject_status": 503,
+      "retry_after": false,
+      "rate_limit_headers": false
+     }
+    },
+    "outcome": "match",
+    "allowed_of_20~": {
+     "envoy": 5,
+     "kong": 8,
+     "traefik": 6,
+     "apisix": 5,
+     "angie": 6
+    },
+    "rate_headers": {
+     "envoy": [],
+     "kong": [
+      "ratelimit-limit",
+      "ratelimit-remaining",
+      "x-ratelimit-limit-second",
+      "x-ratelimit-remaining-second"
+     ],
+     "traefik": [],
+     "apisix": [
+      "x-ratelimit-limit",
+      "x-ratelimit-remaining",
+      "x-ratelimit-reset"
+     ],
+     "angie": []
+    }
+   },
+   "upstream": {
+    "actual": {
+     "envoy": {
+      "down_status": 503,
+      "slow_status": 504,
+      "slow_cut_by_gateway": true,
+      "drip_status": 200,
+      "drip_bytes": 2,
+      "drip_completed_over_60s": false
+     },
+     "kong": {
+      "down_status": 502,
+      "slow_status": 200,
+      "slow_cut_by_gateway": false,
+      "drip_status": 200,
+      "drip_bytes": 8,
+      "drip_completed_over_60s": true
+     },
+     "traefik": {
+      "down_status": 502,
+      "slow_status": 200,
+      "slow_cut_by_gateway": false,
+      "drip_status": 200,
+      "drip_bytes": 8,
+      "drip_completed_over_60s": true
+     },
+     "apisix": {
+      "down_status": 502,
+      "slow_status": 200,
+      "slow_cut_by_gateway": false,
+      "drip_status": 200,
+      "drip_bytes": 8,
+      "drip_completed_over_60s": true
+     },
+     "angie": {
+      "down_status": 502,
+      "slow_status": 200,
+      "slow_cut_by_gateway": false,
+      "drip_status": 200,
+      "drip_bytes": 8,
+      "drip_completed_over_60s": true
+     }
+    },
+    "outcome": "match",
+    "slow_seconds~": {
+     "envoy": 15.0,
+     "kong": 20.0,
+     "traefik": 20.0,
+     "apisix": 20.0,
+     "angie": 20.0
+    },
+    "drip~": {
+     "envoy": {
+      "status": 200,
+      "bytes": 2,
+      "seconds": 16.0
+     },
+     "kong": {
+      "status": 200,
+      "bytes": 8,
+      "seconds": 63.0
+     },
+     "traefik": {
+      "status": 200,
+      "bytes": 8,
+      "seconds": 63.0
+     },
+     "apisix": {
+      "status": 200,
+      "bytes": 8,
+      "seconds": 63.0
+     },
+     "angie": {
+      "status": 200,
+      "bytes": 8,
+      "seconds": 63.0
+     }
+    }
+   },
+   "forwarded": {
+    "actual": {
+     "envoy": {
+      "client_value_kept": true,
+      "peer_address_added": false
+     },
+     "kong": {
+      "client_value_kept": true,
+      "peer_address_added": true
+     },
+     "traefik": {
+      "client_value_kept": false,
+      "peer_address_added": true
+     },
+     "apisix": {
+      "client_value_kept": true,
+      "peer_address_added": true
+     },
+     "angie": {
+      "client_value_kept": true,
+      "peer_address_added": false
+     }
+    },
+    "outcome": "match",
+    "value_seen~": {
+     "envoy": "203.0.113.7",
+     "kong": "203.0.113.7, 172.31.0.1",
+     "traefik": "172.31.0.1",
+     "apisix": "203.0.113.7, 172.31.0.1",
+     "angie": "203.0.113.7"
+    }
+   }
+  }
+ }
+}

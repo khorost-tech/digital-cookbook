@@ -1,0 +1,5 @@
+# Standalone: маршруты — из apisix.yaml, без etcd.
+deployment:
+  role: data_plane
+  role_data_plane:
+    config_provider: yaml

@@ -18,6 +18,9 @@
     "ai/ml-serving": [
       "ai/ml-online-inference-serving.md"
     ],
+    "architecture/api-gateway": [
+      "architecture/api-gateway-patterns.md"
+    ],
     "architecture/background-jobs": [
       "architecture/schedulers-distributed-cron.md",
       "architecture/task-queues-background-jobs.md",

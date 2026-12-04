@@ -1,0 +1,68 @@
+# Kong 3.9 DB-less: одна политика стенда. Всё, чего здесь нет, — значения по умолчанию.
+_format_version: "3.0"
+services:
+- name: echo
+  url: http://echo:8080
+  routes:
+  - name: public
+    paths: ["/public/"]
+    strip_path: true
+  - name: api
+    paths: ["/api/v1/"]
+    strip_path: true
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: iss
+        claims_to_verify: [exp]
+  # Очистка заголовков с учётом порядка плагинов: jwt (приоритет 1450) выполняется раньше
+  # request-transformer (801). Удалять можно только то, что jwt не выставляет.
+  - name: hardened
+    paths: ["/hardened/"]
+    strip_path: true
+    plugins:
+    - name: jwt
+      config: {key_claim_name: iss, claims_to_verify: [exp]}
+    - name: request-transformer
+      config:
+        remove:
+          headers: [X-User-Id]
+  # Ошибка порядка: удаление X-Consumer-Username после jwt стирает подтверждённую личность.
+  - name: hardened-wrong
+    paths: ["/hardened-wrong/"]
+    strip_path: true
+    plugins:
+    - name: jwt
+      config: {key_claim_name: iss, claims_to_verify: [exp]}
+    - name: request-transformer
+      config:
+        remove:
+          headers: [X-User-Id, X-Consumer-Username]
+  - name: limited
+    paths: ["/limited/"]
+    strip_path: false
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 5
+        policy: local
+  - name: slow
+    paths: ["/slow/"]
+    strip_path: false
+  - name: drip
+    paths: ["/drip/"]
+    strip_path: false
+- name: down
+  # порт, на котором никто не слушает
+  url: http://echo:9
+  routes:
+  - name: down
+    paths: ["/down/"]
+    strip_path: false
+consumers:
+- username: stand-client
+  jwt_secrets:
+  # тестовый секрет стенда; ключ совпадает с iss токена
+  - key: khorost-stand
+    algorithm: HS256
+    secret: stand-secret-not-for-production-0123456789

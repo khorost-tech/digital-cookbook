@@ -1,0 +1,45 @@
+# APISIX 3.19 standalone: одна политика стенда. Всё, чего здесь нет, — значения по умолчанию.
+upstreams:
+- id: echo
+  type: roundrobin
+  nodes: {"echo:8080": 1}
+- id: down
+  type: roundrobin
+  # порт, на котором никто не слушает
+  nodes: {"echo:9": 1}
+routes:
+- id: public
+  uri: /public/*
+  upstream_id: echo
+  plugins:
+    proxy-rewrite: {regex_uri: ["^/public/(.*)", "/$1"]}
+- id: api
+  uri: /api/v1/*
+  upstream_id: echo
+  plugins:
+    jwt-auth: {}
+    proxy-rewrite: {regex_uri: ["^/api/v1/(.*)", "/$1"]}
+- id: limited
+  uri: /limited/*
+  upstream_id: echo
+  plugins:
+    # 5 запросов в секунду
+    limit-count: {count: 5, time_window: 1, policy: local}
+- id: down
+  uri: /down/*
+  upstream_id: down
+- id: slow
+  uri: /slow/*
+  upstream_id: echo
+- id: drip
+  uri: /drip/*
+  upstream_id: echo
+consumers:
+- username: stand_client
+  plugins:
+    jwt-auth:
+      # тестовый секрет стенда; ключ совпадает с claim key токена
+      key: khorost-stand
+      secret: stand-secret-not-for-production-0123456789
+      algorithm: HS256
+#END

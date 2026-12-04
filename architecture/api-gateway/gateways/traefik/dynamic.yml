@@ -1,0 +1,54 @@
+# Traefik 3.7: одна политика стенда. Всё, чего здесь нет, — значения по умолчанию.
+# В OSS-версии нет встроенной проверки JWT: её делает сервис через forwardAuth.
+http:
+  routers:
+    public:
+      rule: PathPrefix(`/public/`)
+      service: echo
+      middlewares: [strip-public]
+    api:
+      rule: PathPrefix(`/api/v1/`)
+      service: echo
+      middlewares: [jwt, strip-api]
+    limited:
+      rule: PathPrefix(`/limited/`)
+      service: echo
+      middlewares: [limit]
+    down:
+      rule: PathPrefix(`/down/`)
+      service: down
+    slow:
+      rule: PathPrefix(`/slow/`)
+      service: echo
+    drip:
+      rule: PathPrefix(`/drip/`)
+      service: echo
+    # тот же защищённый маршрут, но проверяющий сервис недоступен
+    api-auth-down:
+      rule: PathPrefix(`/api/v2/`)
+      service: echo
+      middlewares: [jwt-down]
+  middlewares:
+    strip-public:
+      stripPrefix: {prefixes: ["/public"]}
+    strip-api:
+      stripPrefix: {prefixes: ["/api/v1"]}
+    jwt:
+      forwardAuth:
+        address: http://echo:8080/verify
+        authResponseHeaders: [X-User-Id]
+    jwt-down:
+      forwardAuth:
+        address: http://echo:9/verify
+        authResponseHeaders: [X-User-Id]
+    limit:
+      # 5 запросов в секунду, корзина на 5
+      rateLimit: {average: 5, period: 1s, burst: 5}
+  services:
+    echo:
+      loadBalancer:
+        servers: [{url: "http://echo:8080"}]
+    down:
+      loadBalancer:
+        # порт, на котором никто не слушает
+        servers: [{url: "http://echo:9"}]
