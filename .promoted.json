@@ -102,6 +102,7 @@
     "capstone/shortlinks": [
       "capstone/capstone-build-and-deploy.md",
       "capstone/capstone-data-and-events.md",
+      "capstone/capstone-observability-and-ops.md",
       "capstone/capstone-service-overview-and-code.md"
     ],
     "cpp/build-and-package": [
