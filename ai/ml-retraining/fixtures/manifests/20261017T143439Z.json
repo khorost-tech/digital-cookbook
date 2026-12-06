@@ -1,0 +1,222 @@
+{
+ "session": "20261017T143439Z",
+ "published": {
+  "checks": {
+   "controls": {
+    "actual": {
+     "dag_listed": true,
+     "no_trigger_day_skips_training": true,
+     "trigger_day_trains": true,
+     "drift_without_ready_labels_waits": true
+    },
+    "outcome": "match",
+    "early_day": {
+     "triggers": {
+      "as_of": 110,
+      "schedule": false,
+      "drift": true,
+      "drift_psi": 0.173,
+      "labels": false,
+      "new_fraud_labels": 131,
+      "card_testing_labels": 0
+     },
+     "ready": {
+      "as_of": 110,
+      "train_end": 110,
+      "recent_fraud_labels": 4,
+      "ready": false
+     }
+    },
+    "quiet_day_triggers": {
+     "as_of": 96,
+     "schedule": false,
+     "drift": false,
+     "drift_psi": 0.0066,
+     "labels": false,
+     "new_fraud_labels": 31,
+     "card_testing_labels": 0
+    },
+    "versions": {
+     "airflow": "3.3.2",
+     "sklearn": "1.9.1"
+    },
+    "total_s~": 70.4
+   },
+   "triggers": {
+    "actual": {
+     "drift_first_by_110": true,
+     "schedule_fires_mondays_only": true,
+     "card_testing_labels_50_after_day_125": true,
+     "drift_before_learnable_labels_by_14_days": true
+    },
+    "outcome": "match",
+    "first_drift_day": 108,
+    "drift_days": [
+     108,
+     109,
+     110,
+     111,
+     112,
+     113,
+     114,
+     115,
+     116,
+     117,
+     118,
+     119
+    ],
+    "learnable_day": 128,
+    "mondays": [
+     101,
+     108,
+     115
+    ],
+    "first_labels_trigger_day": 117
+   },
+   "evaluation": {
+    "actual": {
+     "candidate_better_on_average": true,
+     "candidate_worse_on_takeover": true,
+     "average_gate_passes": true,
+     "per_segment_gate_blocks": true,
+     "promoted": false,
+     "shadow_agreement_over_98pct": true,
+     "shadow_flag_overlap_under_50pct": true,
+     "canary_fraud_known_7d_under_20": true,
+     "positives_reported": true,
+     "fixed_threshold": {
+      "champion_flag_share_within_0_5_to_2pct": true,
+      "candidate_flag_share_off_1pct": true,
+      "candidate_worse_on_takeover": true
+     },
+     "calibration_users_excluded_from_training": true,
+     "labels": {
+      "holdout_unlabeled_at_170": true,
+      "holdout_matured_by_180": true
+     },
+     "user_bootstrap": {
+      "takeover_delta_ci_below_0": true,
+      "card_testing_delta_ci_above_0": true
+     }
+    },
+    "outcome": "match",
+    "evaluation": {
+     "metrics": {
+      "champion": {
+       "recall": 0.1967,
+       "by_scheme": {
+        "takeover": 0.8432,
+        "card_testing": 0.0
+       },
+       "flags": 288
+      },
+      "candidate": {
+       "recall": 0.314,
+       "by_scheme": {
+        "takeover": 0.3946,
+        "card_testing": 0.2973
+       },
+       "flags": 288
+      }
+     },
+     "gates": {
+      "average": true,
+      "per_segment": false
+     },
+     "worst_segment_delta": -0.4486,
+     "promote": false,
+     "positives": {
+      "takeover": 185,
+      "card_testing": 592
+     },
+     "fixed_threshold": {
+      "champion": {
+       "flag_share": 0.00817,
+       "recall": 0.1904,
+       "by_scheme": {
+        "takeover": 0.8162,
+        "card_testing": 0.0
+       }
+      },
+      "candidate": {
+       "flag_share": 0.0144,
+       "recall": 0.4716,
+       "by_scheme": {
+        "takeover": 0.4703,
+        "card_testing": 0.4848
+       }
+      }
+     },
+     "user_bootstrap_ci95": {
+      "takeover": [
+       -0.544,
+       -0.3402
+      ],
+      "card_testing": [
+       0.2101,
+       0.4326
+      ]
+     },
+     "users": 1968,
+     "labels": {
+      "unlabeled_at_170": 28056,
+      "unlabeled_fraud_at_170": 100,
+      "payments": 28749,
+      "matured_day": 180
+     },
+     "calibration_users": 218
+    },
+    "shadow": {
+     "agreement": 0.984904,
+     "flag_overlap": 0.2465,
+     "flags_digital_share": {
+      "champion": 0.0243,
+      "candidate": 0.6354
+     },
+     "labels_known_at_end": 0
+    },
+    "canary": {
+     "users": 93,
+     "payments": 1210,
+     "fraud_total": 73,
+     "fraud_known_after_days": {
+      "7": 3,
+      "14": 12,
+      "30": 39,
+      "60": 73
+     }
+    }
+   },
+   "reproducibility": {
+    "actual": {
+     "same_conf_same_dataset": true,
+     "same_conf_same_model": true,
+     "earlier_as_of_other_dataset": true
+    },
+    "outcome": "match",
+    "fraud_labels": {
+     "as_of_170": 2015,
+     "as_of_160": 1956,
+     "true": 2017
+    },
+    "pending_fraud": {
+     "as_of_170": 2,
+     "as_of_160": 61
+    }
+   },
+   "rollback": {
+    "actual": {
+     "model_only_rollback_flips": true,
+     "full_rollback_flips": 0
+    },
+    "outcome": "match",
+    "requests": 28749,
+    "model_only_flipped": 174,
+    "fraud_caught": {
+     "before": 156,
+     "model_only_rollback": 147
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "written": "2026-10-17, до прогона осей controls, triggers, reproducibility, rollback; оси evaluation — после отладочного прогона DAG (см. notes)",
+ "checks": {
+  "controls": {
+   "dag_listed": true,
+   "no_trigger_day_skips_training": true,
+   "trigger_day_trains": true
+  },
+  "triggers": {
+   "drift_first_by_110": true,
+   "schedule_fires_mondays_only": true,
+   "card_testing_labels_50_after_day_125": true,
+   "drift_before_learnable_labels_by_14_days": true
+  },
+  "evaluation": {
+   "candidate_better_on_average": true,
+   "candidate_worse_on_takeover": true,
+   "average_gate_passes": true,
+   "per_segment_gate_blocks": true,
+   "promoted": false,
+   "shadow_agreement_over_98pct": true,
+   "shadow_flag_overlap_under_50pct": true,
+   "canary_fraud_known_7d_under_20": true
+  },
+  "reproducibility": {
+   "same_conf_same_dataset": true,
+   "same_conf_same_model": true,
+   "earlier_as_of_other_dataset": true
+  },
+  "rollback": {
+   "model_only_rollback_flips": true,
+   "full_rollback_flips": 0
+  }
+ },
+ "notes": {
+  "evaluation": "Гипотезы оси evaluation записаны ПОСЛЕ отладочного прогона DAG (as_of 170, train_end 112, v1), который уже напечатал оценку, тень и канарейку: кандидат — полнота 0.32 против 0.20, захват аккаунта 0.51 против 0.84, проверка карты 0.27 против 0; согласие тени 0.987, пересечение флагов 0.33; в доле канарейки через 7 дней известно 3 мошенничества. Это не предсказание, а запись наблюдения; сам эффект — конкуренция схем за бюджет флагов 1 % — был заложен в замысел опыта.",
+  "triggers": "Расписание — понедельник; дрейф — PSI любого признака за вчера против того же дня недели опорного окна больше 0.1; разметка — не меньше 200 новых chargeback с дня 75. Обучаемость новой схемы — не меньше 50 известных меток проверки карты.",
+  "rollback": "Кандидат v2 считает среднюю за 14 дней; откат только модели оставляет признаки v2 — чемпион получает не те значения."
+ },
+ "revision_after_probe": {
+  "written": "2026-10-17, после пробы, до сессий",
+  "harness": [
+   "Контроль dag_listed вызывал `airflow dags list`: в Airflow 3 он читает DAG, сериализованные в базе dag-processor'ом, а в стенде dag-processor не запускается (`dags test` разбирает файл сам) — список был пуст. Теперь `airflow dags list --local`."
+  ],
+  "observed": []
+ },
+ "revision_review": {
+  "written": "2026-10-17, рецензия серии, до прогона",
+  "reason": [
+   "Порог «1 % окна» берётся из будущего окна: это сравнение ранжирования recall@1%, а не продовая политика. Добавлено: пороги, зафиксированные до выкатки (чемпион — по валидации 75–89, кандидат — по трафику 100–111 без разметки), доля флагов и полнота на 112–119.",
+   "У сегментных ворот — число положительных примеров по схемам и бутстреп по пользователям (1000 повторов, 95 %) для разницы полноты.",
+   "Выборка: доля мошенничества, которое к дню сборки ещё не размечено (pending, принято за легитимное)."
+  ],
+  "checks": {
+   "evaluation": {
+    "candidate_better_on_average": true,
+    "candidate_worse_on_takeover": true,
+    "average_gate_passes": true,
+    "per_segment_gate_blocks": true,
+    "promoted": false,
+    "shadow_agreement_over_98pct": true,
+    "shadow_flag_overlap_under_50pct": true,
+    "canary_fraud_known_7d_under_20": true,
+    "positives_reported": true,
+    "fixed_threshold": {
+     "champion_flag_share_within_0_5_to_2pct": true,
+     "candidate_flag_share_off_1pct": true,
+     "candidate_worse_on_takeover": true
+    },
+    "user_bootstrap": {
+     "takeover_delta_ci_below_0": true,
+     "card_testing_delta_ci_above_0": true
+    }
+   }
+  }
+ },
+ "revision_review2": {
+  "written": "2026-10-17, вторая рецензия серии, до прогона",
+  "reason": [
+   "Разметка дней 112–119 на день 170 не полна: оценка брала окончательный fraud. Теперь меряется, сколько окна не размечено на 170 и когда оно созревает; оценка явно ретроспективная — после созревания.",
+   "Порог кандидата выбирался по дням 100–111, входящим в его обучение. Теперь 10 % пользователей исключены из обучения кандидата, порог — по их платежам дней 100–111.",
+   "Бутстреп перевыбирал пользователей с готовыми флагами: интервал был для решений при исходных порогах. Теперь в каждом повторении пороги 1 % пересчитываются по перевыборке — интервал для разницы recall@1%.",
+   "DAG обучал по любому триггеру без готовности разметки и подменял день триггеров 119 при as_of ≥ 120. Теперь день триггеров — явный параметр trigger_day, а перед выборкой — барьер готовности: не меньше 50 известных на as_of мошеннических меток среди платежей последних 14 дней до train_end. Контроль: день с дрейфом и незрелой разметкой (as_of 110) ждёт, а не обучает."
+  ],
+  "checks": {
+   "controls": {
+    "dag_listed": true,
+    "no_trigger_day_skips_training": true,
+    "trigger_day_trains": true,
+    "drift_without_ready_labels_waits": true
+   },
+   "evaluation": {
+    "candidate_better_on_average": true,
+    "candidate_worse_on_takeover": true,
+    "average_gate_passes": true,
+    "per_segment_gate_blocks": true,
+    "promoted": false,
+    "shadow_agreement_over_98pct": true,
+    "shadow_flag_overlap_under_50pct": true,
+    "canary_fraud_known_7d_under_20": true,
+    "positives_reported": true,
+    "fixed_threshold": {
+     "champion_flag_share_within_0_5_to_2pct": true,
+     "candidate_flag_share_off_1pct": true,
+     "candidate_worse_on_takeover": true
+    },
+    "user_bootstrap": {
+     "takeover_delta_ci_below_0": true,
+     "card_testing_delta_ci_above_0": true
+    },
+    "calibration_users_excluded_from_training": true,
+    "labels": {
+     "holdout_unlabeled_at_170": true,
+     "holdout_matured_by_180": true
+    }
+   }
+  }
+ }
+}

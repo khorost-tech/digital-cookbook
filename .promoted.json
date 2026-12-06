@@ -4,7 +4,8 @@
       "ai/ml-data-drift-monitoring.md",
       "ai/ml-feature-store-and-skew.md",
       "ai/ml-model-registry-versioning.md",
-      "ai/ml-online-inference-serving.md"
+      "ai/ml-online-inference-serving.md",
+      "ai/ml-retraining-pipeline.md"
     ],
     "ai/ml-drift": [
       "ai/ml-data-drift-monitoring.md"
@@ -14,6 +15,9 @@
     ],
     "ai/ml-registry": [
       "ai/ml-model-registry-versioning.md"
+    ],
+    "ai/ml-retraining": [
+      "ai/ml-retraining-pipeline.md"
     ],
     "ai/ml-serving": [
       "ai/ml-online-inference-serving.md"
