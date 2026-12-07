@@ -1,0 +1,33 @@
+# PostgreSQL + pgvector и Qdrant рядом: опыты с фильтром идут в обоих, опыт
+# согласованности — между ними. Образы — по дайджестам из images.json.
+services:
+  pg:
+    image: pgvector/pgvector:0.8.7-pg17-trixie@sha256:7a7e9f22015b67edb4bef5c59daeebcd7e74bfa570df6ce60ae01237c8648a84
+    environment:
+      POSTGRES_PASSWORD: pg
+      POSTGRES_DB: vdb
+    command: ["postgres", "-c", "shared_buffers=1GB", "-c", "max_parallel_maintenance_workers=4", "-c", "max_wal_size=8GB", "-c", "jit=off"]
+    shm_size: 3g        # сборка HNSW при maintenance_work_mem = 2GB берёт сегмент ~2 ГБ
+    mem_limit: 4500m
+    cpus: 4
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "vdb"]
+      interval: 2s
+      retries: 30
+
+  qdrant:
+    image: qdrant/qdrant:v1.19.2@sha256:b7b0444c4c351c970b98e90a6f89c2ee4287c65b44e52b4cb503fa5b2aa927ad
+    mem_limit: 3g
+    cpus: 4
+    volumes:
+      - qdrant:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 2s
+      retries: 60
+
+volumes:
+  pgdata:
+  qdrant:

@@ -543,11 +543,15 @@
     "vector-databases/dataset": [
       "databases/vector-ann-algorithms-deep.md",
       "databases/vector-dedicated-engines.md",
+      "databases/vector-filtering-metadata-consistency.md",
       "databases/vector-hybrid-search.md",
       "databases/vector-pgvector-deep.md"
     ],
     "vector-databases/dedicated": [
       "databases/vector-dedicated-engines.md"
+    ],
+    "vector-databases/filtering": [
+      "databases/vector-filtering-metadata-consistency.md"
     ],
     "vector-databases/hybrid": [
       "databases/vector-hybrid-search.md"

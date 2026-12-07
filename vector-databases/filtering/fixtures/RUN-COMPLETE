@@ -1,0 +1,10 @@
+{
+ "fixtures": {
+  "topics.jsonl": "b7a699fd55f30085b321594d8bb65e8e31c42040e98cf81c05f495b008f39a36",
+  "churn.jsonl": "dc44b252bc64f303eafc0098a9baef0fb88188cf2462f66b80a21cd08e0be552",
+  "tenants.jsonl": "63debda6f27170dcb2d880cc00d0e103383b81fc03b639773abd818c9cedfed8",
+  "consistency.jsonl": "38af1033534ed7f9b4063590e23ca3138c0345494b7b8f6fa7678d2994c699d4"
+ },
+ "tests": 16,
+ "sabotages": 20
+}

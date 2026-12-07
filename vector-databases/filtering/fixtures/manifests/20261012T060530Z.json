@@ -1,0 +1,334 @@
+{
+ "session": "20261012T060530Z",
+ "published": {
+  "topics": {
+   "sizes": {
+    "tool_cmd": "fbench topics",
+    "sizes": [
+     42182,
+     39906,
+     50429,
+     74706,
+     72845,
+     30915,
+     56276,
+     43986,
+     53605,
+     58081
+    ],
+    "in_range": true,
+    "outcome": "match"
+   },
+   "pg": {
+    "tool_cmd": "fbench search -engine pg -mode same|other",
+    "build_s~": 180.8,
+    "same~": {
+     "recall_at_10": 0.97,
+     "rows_per_query": 10,
+     "p50_us": 920,
+     "p99_us": 4629
+    },
+    "other~": {
+     "recall_at_10": 0.825,
+     "rows_per_query": 10,
+     "p50_us": 22848,
+     "p99_us": 43380
+    },
+    "plan": "Limit → Index Scan using docs_hnsw on docs",
+    "same_ok": true,
+    "drop~": 0.145,
+    "other_drops_01": true,
+    "other_slower": true,
+    "outcome": "match"
+   },
+   "qdrant": {
+    "tool_cmd": "fbench search -engine qdrant -mode same|other",
+    "build_s~": 338.9,
+    "same~": {
+     "recall_at_10": 0.984,
+     "rows_per_query": 10,
+     "p50_us": 486,
+     "p99_us": 915
+    },
+    "other~": {
+     "recall_at_10": 0.824,
+     "rows_per_query": 10,
+     "p50_us": 441,
+     "p99_us": 549
+    },
+    "plan": "",
+    "same_ok": true,
+    "drop~": 0.16,
+    "drop_like_pg": true,
+    "time_flat": true,
+    "outcome": "match"
+   },
+   "java": {
+    "tool_cmd": "java vdb.Dump /data/quora /out/topics.json same",
+    "queries": 200,
+    "same_order": 200,
+    "identical": true,
+    "outcome": "match"
+   }
+  },
+  "churn": {
+   "pg": {
+    "tool_cmd": "fbench churn -engine pg",
+    "steps~": {
+     "after_delete": {
+      "index_bytes~": 1070039040,
+      "point~": {
+       "recall_at_10": 0.9875,
+       "rows_per_query": 10,
+       "p50_us": 1027,
+       "p99_us": 2587
+      }
+     },
+     "after_reindex": {
+      "index_bytes~": 749223936,
+      "point~": {
+       "recall_at_10": 0.982,
+       "rows_per_query": 10,
+       "p50_us": 742,
+       "p99_us": 1190
+      },
+      "reindex_s~": 106.5
+     },
+     "after_reinsert": {
+      "index_bytes~": 1070039040,
+      "point~": {
+       "recall_at_10": 0.9865,
+       "rows_per_query": 10,
+       "p50_us": 596,
+       "p99_us": 974
+      }
+     },
+     "after_vacuum": {
+      "index_bytes~": 1070039040,
+      "point~": {
+       "recall_at_10": 0.982,
+       "rows_per_query": 10,
+       "p50_us": 555,
+       "p99_us": 893
+      },
+      "vacuum_s~": 1332.1
+     },
+     "before": {
+      "index_bytes~": 1070039040,
+      "point~": {
+       "recall_at_10": 0.9915,
+       "rows_per_query": 10,
+       "p50_us": 753,
+       "p99_us": 1421
+      }
+     },
+     "deleted": {
+      "rows": 156879,
+      "s~": 0.6
+     }
+    },
+    "recall_after_delete_09": true,
+    "slower_after_delete": true,
+    "vacuum_faster": true,
+    "reindex_like_before": true,
+    "reinsert_restores": true,
+    "outcome": "match"
+   },
+   "qdrant": {
+    "tool_cmd": "fbench churn -engine qdrant",
+    "steps~": {
+     "after_delete": {
+      "info~": {
+       "indexed": 471052,
+       "points": 366052,
+       "segments": 2,
+       "status": "Yellow"
+      },
+      "point~": {
+       "recall_at_10": 0.958,
+       "rows_per_query": 10,
+       "p50_us": 375,
+       "p99_us": 1223
+      }
+     },
+     "after_optimize": {
+      "info~": {
+       "indexed": 417931,
+       "points": 366052,
+       "segments": 2,
+       "status": "Green"
+      },
+      "point~": {
+       "recall_at_10": 0.975,
+       "rows_per_query": 10,
+       "p50_us": 395,
+       "p99_us": 4851
+      },
+      "wait_s~": 118.7
+     },
+     "after_reinsert": {
+      "info~": {
+       "indexed": 522931,
+       "points": 522931,
+       "segments": 2,
+       "status": "Green"
+      },
+      "point~": {
+       "recall_at_10": 0.9885,
+       "rows_per_query": 10,
+       "p50_us": 369,
+       "p99_us": 828
+      }
+     },
+     "before": {
+      "info~": {
+       "indexed": 522931,
+       "points": 522931,
+       "segments": 2,
+       "status": "Green"
+      },
+      "point~": {
+       "recall_at_10": 0.9885,
+       "rows_per_query": 10,
+       "p50_us": 363,
+       "p99_us": 696
+      }
+     },
+     "deleted": {
+      "rows": 156879,
+      "s~": 0.4
+     }
+    },
+    "recall_after_delete_09": true,
+    "recall_after_optimize_09": true,
+    "reinsert_restores": true,
+    "outcome": "match"
+   }
+  },
+  "tenants": {
+   "pg": {
+    "tool_cmd": "fbench load -engine pg -tenants; fbench search -engine pg -mode same -tenants",
+    "build_s~": 99.3,
+    "global_build_s~": 180.8,
+    "point~": {
+     "recall_at_10": 0.982,
+     "rows_per_query": 10,
+     "p50_us": 571,
+     "p99_us": 1276
+    },
+    "global~": {
+     "recall_at_10": 0.97,
+     "rows_per_query": 10,
+     "p50_us": 920,
+     "p99_us": 4629
+    },
+    "plan": "Limit → Index Scan using docs_t0 on docs",
+    "recall_not_worse": true,
+    "build_faster": true,
+    "uses_partial": true,
+    "outcome": "match"
+   },
+   "qdrant": {
+    "tool_cmd": "fbench load -engine qdrant -tenants; fbench search -engine qdrant -mode same -tenants",
+    "build_s~": 143.9,
+    "global_build_s~": 338.9,
+    "point~": {
+     "recall_at_10": 0.9795,
+     "rows_per_query": 10,
+     "p50_us": 343,
+     "p99_us": 574
+    },
+    "global~": {
+     "recall_at_10": 0.984,
+     "rows_per_query": 10,
+     "p50_us": 486,
+     "p99_us": 915
+    },
+    "plan": "",
+    "recall_not_worse": true,
+    "build_faster": true,
+    "outcome": "match"
+   }
+  },
+  "consistency": {
+   "dual-vs-outbox": {
+    "tool_cmd": "fbench consistency",
+    "counter_probe": {
+     "equal": 0,
+     "one_changed": 1
+    },
+    "counter_ok": true,
+    "dual": {
+     "crashes": 100,
+     "diverged": 100,
+     "updates": 1000
+    },
+    "outbox": {
+     "applied": 1100,
+     "diverged": 0,
+     "reapplied": 100,
+     "relay_crashes": 100,
+     "restarts": 100,
+     "updates": 1000
+    },
+    "dual_diverges_per_crash": true,
+    "outbox_zero": true,
+    "outcome": "match"
+   },
+   "ordering": {
+    "tool_cmd": "fbench ordering",
+    "unordered": {
+     "crashes": 0,
+     "delivered": 620,
+     "missing": 0,
+     "restarts": 0,
+     "resurrected": 32,
+     "skipped": 0,
+     "stale": 103
+    },
+    "ordered": {
+     "crashes": 0,
+     "delivered": 720,
+     "missing": 0,
+     "restarts": 0,
+     "resurrected": 0,
+     "skipped": 0,
+     "stale": 0
+    },
+    "guarded": {
+     "crashes": 0,
+     "delivered": 620,
+     "missing": 0,
+     "restarts": 0,
+     "resurrected": 0,
+     "skipped": 260,
+     "stale": 0
+    },
+    "guarded_restart": {
+     "crashes": 0,
+     "delivered": 620,
+     "missing": 0,
+     "restarts": 1,
+     "resurrected": 24,
+     "skipped": 151,
+     "stale": 53
+    },
+    "durable": {
+     "crashes": 10,
+     "delivered": 630,
+     "missing": 0,
+     "restarts": 1,
+     "resurrected": 0,
+     "skipped": 260,
+     "stale": 0
+    },
+    "restart_breaks": true,
+    "durable_ok": true,
+    "naive_breaks": true,
+    "ordered_ok": true,
+    "guarded_ok": true,
+    "outcome": "match"
+   }
+  }
+ }
+}
