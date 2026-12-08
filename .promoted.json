@@ -526,6 +526,9 @@
       "security/keycloak-token-validation-load.md",
       "security/keycloak-when-to-use-idp.md"
     ],
+    "security/mtls": [
+      "security/backend-mtls-certificates.md"
+    ],
     "security/pixelsmash": [
       "security/pixelsmash-ffmpeg.md"
     ],

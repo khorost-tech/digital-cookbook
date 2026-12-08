@@ -1,0 +1,11 @@
+{
+ "fixtures": {
+  "identity.jsonl": "3a2caf84a45d8e617af8177f641d806bb74a4a2ba51f2ec82a9f0fe519822642",
+  "revocation.jsonl": "36841cc2f85f43eee2554a30028f2d99f0240473e5f7c870cca0d9a3137408dc",
+  "rotation.jsonl": "f8a1ad1bd56663fb5848dbc271e65c7a36a13904552afb6a8ba7ce78002aa73c",
+  "stream.jsonl": "3532e4376c32d56aa47b551941c3d7c08d6bf51ec49d80a6c621472ffebac197",
+  "certmanager.jsonl": "1a99f9ec7819db945c1a6d68a7adfff598f26b3b6faa5086a5a91090879ff031"
+ },
+ "tests": 30,
+ "sabotages": 37
+}

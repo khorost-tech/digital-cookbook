@@ -1,0 +1,4 @@
+{
+ "golang": {"ref": "golang:1.27", "digest": "sha256:e432b43af23a9328d56a7c499be0476810aa344acbcf65fc7c455d4ff5a40602"},
+ "temurin": {"ref": "eclipse-temurin:25-jdk", "digest": "sha256:8c0a84ea11c8f6ed52600fc19f1040121f2a162998e9f50a5faebbbad9172dcc"}
+}

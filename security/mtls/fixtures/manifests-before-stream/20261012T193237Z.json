@@ -1,0 +1,767 @@
+{
+ "session": "20261012T193237Z",
+ "published": {
+  "identity": {
+   "control": {
+    "results": {
+     "none": "alert-certificate-required",
+     "orders": "accepted"
+    },
+    "control_ok": true,
+    "outcome": "match"
+   },
+   "go-chain": {
+    "server": "go",
+    "check": "chain",
+    "results": {
+     "none": "alert-certificate-required",
+     "foreign": "alert-certificate-required",
+     "expired": "alert-certificate-expired",
+     "billing": "accepted",
+     "orders": "accepted"
+    },
+    "errors": {
+     "none": "Get \"https://go-server:8443/\": remote error: tls: certificate required",
+     "foreign": "Get \"https://go-server:8443/\": remote error: tls: certificate required",
+     "expired": "Get \"https://go-server:8443/\": remote error: tls: expired certificate"
+    },
+    "orders_accepted": true,
+    "untrusted_rejected": true,
+    "billing_accepted": true,
+    "outcome": "match"
+   },
+   "go-san": {
+    "server": "go",
+    "check": "san",
+    "results": {
+     "none": "alert-certificate-required",
+     "foreign": "alert-certificate-required",
+     "expired": "alert-certificate-expired",
+     "billing": "alert-bad-certificate",
+     "orders": "accepted"
+    },
+    "errors": {
+     "none": "Get \"https://go-server:8443/\": remote error: tls: certificate required",
+     "foreign": "Get \"https://go-server:8443/\": remote error: tls: certificate required",
+     "expired": "Get \"https://go-server:8443/\": remote error: tls: expired certificate",
+     "billing": "Get \"https://go-server:8443/\": remote error: tls: bad certificate"
+    },
+    "orders_accepted": true,
+    "untrusted_rejected": true,
+    "billing_accepted": false,
+    "outcome": "match"
+   },
+   "java-chain": {
+    "server": "java",
+    "check": "chain",
+    "results": {
+     "none": "alert-certificate-required",
+     "foreign": "alert-certificate-required",
+     "expired": "alert-certificate-unknown",
+     "billing": "accepted",
+     "orders": "accepted"
+    },
+    "errors": {
+     "none": "Get \"https://java-server:8443/\": remote error: tls: certificate required",
+     "foreign": "Get \"https://java-server:8443/\": remote error: tls: certificate required",
+     "expired": "Get \"https://java-server:8443/\": remote error: tls: unknown certificate"
+    },
+    "orders_accepted": true,
+    "untrusted_rejected": true,
+    "billing_accepted": true,
+    "outcome": "match"
+   },
+   "java-san": {
+    "server": "java",
+    "check": "san",
+    "results": {
+     "none": "alert-certificate-required",
+     "foreign": "alert-certificate-required",
+     "expired": "alert-certificate-unknown",
+     "billing": "http-403",
+     "orders": "accepted"
+    },
+    "errors": {
+     "none": "Get \"https://java-server:8443/\": remote error: tls: certificate required",
+     "foreign": "Get \"https://java-server:8443/\": remote error: tls: certificate required",
+     "expired": "Get \"https://java-server:8443/\": remote error: tls: unknown certificate"
+    },
+    "orders_accepted": true,
+    "untrusted_rejected": true,
+    "billing_accepted": false,
+    "outcome": "match"
+   }
+  },
+  "revocation": {
+   "go-default": {
+    "server": "go",
+    "check": "default",
+    "results": {
+     "revoked": "accepted",
+     "orders": "accepted"
+    },
+    "errors": {},
+    "revoked_accepted": true,
+    "orders_accepted": true,
+    "outcome": "match"
+   },
+   "go-crl": {
+    "server": "go",
+    "check": "crl",
+    "results": {
+     "revoked": "alert-bad-certificate",
+     "orders": "accepted"
+    },
+    "errors": {
+     "revoked": "Get \"https://go-server:8443/\": remote error: tls: bad certificate"
+    },
+    "revoked_accepted": false,
+    "orders_accepted": true,
+    "outcome": "match"
+   },
+   "go-crl-stale": {
+    "server": "go",
+    "check": "crl-stale",
+    "results": {
+     "revoked": "alert-bad-certificate",
+     "orders": "alert-bad-certificate"
+    },
+    "errors": {
+     "revoked": "Get \"https://go-server:8443/\": remote error: tls: bad certificate",
+     "orders": "Get \"https://go-server:8443/\": remote error: tls: bad certificate"
+    },
+    "revoked_accepted": false,
+    "orders_accepted": false,
+    "outcome": "match"
+   },
+   "java-default": {
+    "server": "java",
+    "check": "default",
+    "results": {
+     "revoked": "accepted",
+     "orders": "accepted"
+    },
+    "errors": {},
+    "revoked_accepted": true,
+    "orders_accepted": true,
+    "outcome": "match"
+   },
+   "java-crl": {
+    "server": "java",
+    "check": "crl",
+    "results": {
+     "revoked": "alert-certificate-unknown",
+     "orders": "accepted"
+    },
+    "errors": {
+     "revoked": "Get \"https://java-server:8443/\": remote error: tls: unknown certificate"
+    },
+    "revoked_accepted": false,
+    "orders_accepted": true,
+    "outcome": "match"
+   },
+   "java-crl-stale": {
+    "server": "java",
+    "check": "crl-stale",
+    "results": {
+     "revoked": "alert-certificate-unknown",
+     "orders": "alert-certificate-unknown"
+    },
+    "errors": {
+     "revoked": "Get \"https://java-server:8443/\": remote error: tls: unknown certificate",
+     "orders": "Get \"https://java-server:8443/\": remote error: tls: unknown certificate"
+    },
+    "revoked_accepted": false,
+    "orders_accepted": false,
+    "outcome": "match"
+   }
+  },
+  "rotation": {
+   "go-static": {
+    "server": "go",
+    "torn": false,
+    "ttl_v1": "20s",
+    "duration": "30s",
+    "swap_at": "5s",
+    "v1_not_after~": "2026-10-12T19:24:40Z",
+    "requests~": 512,
+    "errors~": 191,
+    "error_kinds": [
+     "server-cert-expired"
+    ],
+    "error_counts~": {
+     "server-cert-expired": 191
+    },
+    "had_errors": true,
+    "switched": false,
+    "first_new_ms~": -1,
+    "first_error_ms~": 18912,
+    "last_error_ms~": 29970,
+    "outcome": "match"
+   },
+   "go-reload": {
+    "server": "go",
+    "torn": false,
+    "ttl_v1": "20s",
+    "duration": "30s",
+    "swap_at": "5s",
+    "v1_not_after~": "2026-10-12T19:25:11Z",
+    "requests~": 507,
+    "errors~": 0,
+    "error_kinds": [],
+    "error_counts~": {},
+    "had_errors": false,
+    "switched": true,
+    "first_new_ms~": 5116,
+    "first_error_ms~": -1,
+    "last_error_ms~": -1,
+    "outcome": "match"
+   },
+   "go-reload-torn-naive": {
+    "server": "go",
+    "torn": true,
+    "ttl_v1": "20s",
+    "duration": "30s",
+    "swap_at": "5s",
+    "v1_not_after~": "2026-10-12T19:25:42Z",
+    "requests~": 507,
+    "errors~": 9,
+    "error_kinds": [
+     "alert-internal-error"
+    ],
+    "error_counts~": {
+     "alert-internal-error": 9
+    },
+    "had_errors": true,
+    "switched": true,
+    "first_new_ms~": 5532,
+    "first_error_ms~": 5020,
+    "last_error_ms~": 5478,
+    "outcome": "match"
+   },
+   "go-reload-torn-keep": {
+    "server": "go",
+    "torn": true,
+    "ttl_v1": "20s",
+    "duration": "30s",
+    "swap_at": "5s",
+    "v1_not_after~": "2026-10-12T19:26:13Z",
+    "requests~": 505,
+    "errors~": 0,
+    "error_kinds": [],
+    "error_counts~": {},
+    "had_errors": false,
+    "switched": true,
+    "first_new_ms~": 5578,
+    "first_error_ms~": -1,
+    "last_error_ms~": -1,
+    "outcome": "match"
+   },
+   "java-static": {
+    "server": "java",
+    "torn": false,
+    "ttl_v1": "20s",
+    "duration": "30s",
+    "swap_at": "5s",
+    "v1_not_after~": "2026-10-12T19:26:44Z",
+    "requests~": 470,
+    "errors~": 177,
+    "error_kinds": [
+     "server-cert-expired"
+    ],
+    "error_counts~": {
+     "server-cert-expired": 177
+    },
+    "had_errors": true,
+    "switched": false,
+    "first_new_ms~": -1,
+    "first_error_ms~": 18981,
+    "last_error_ms~": 30002,
+    "outcome": "match"
+   },
+   "java-reload": {
+    "server": "java",
+    "torn": false,
+    "ttl_v1": "20s",
+    "duration": "30s",
+    "swap_at": "5s",
+    "v1_not_after~": "2026-10-12T19:27:15Z",
+    "requests~": 481,
+    "errors~": 0,
+    "error_kinds": [],
+    "error_counts~": {},
+    "had_errors": false,
+    "switched": true,
+    "first_new_ms~": 5021,
+    "first_error_ms~": -1,
+    "last_error_ms~": -1,
+    "outcome": "match"
+   }
+  },
+  "certmanager": {
+   "renewal": {
+    "cert_manager~": "v1.17.2",
+    "renewal_planned_s~": 120,
+    "renewed_s~": 124,
+    "file_lag_s~": {
+     "server-static": 51,
+     "server-reload": 62
+    },
+    "reload_served_s~": 186,
+    "served_after_file_s~": 0,
+    "renewed_on_time": true,
+    "file_lag_within_150s": true,
+    "static_kept_old": true,
+    "reload_switched": true,
+    "reload_errors": 0,
+    "static_errors~": 0,
+    "uri_san": [
+     "spiffe://cookbook.test/ns/cookbook-sec-mtls/sa/server"
+    ],
+    "uri_san_ok": true,
+    "key_changed": true,
+    "timeline~": [
+     {
+      "t": 17,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 23,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 29,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 34,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 40,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 45,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 51,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 57,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 62,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 68,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 74,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 79,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 85,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 90,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 96,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 102,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 107,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 113,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 119,
+      "secret": false,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 124,
+      "secret": true,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 130,
+      "secret": true,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 135,
+      "secret": true,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 141,
+      "secret": true,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 147,
+      "secret": true,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 152,
+      "secret": true,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 158,
+      "secret": true,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 163,
+      "secret": true,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 169,
+      "secret": true,
+      "server-static:file": false,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 175,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 180,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": false,
+      "server-reload:served": false
+     },
+     {
+      "t": 186,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 192,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 197,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 203,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 208,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 214,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 220,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 225,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 231,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 236,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 242,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 248,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 253,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 259,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 265,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 270,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 276,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 281,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 287,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 293,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 298,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 304,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     },
+     {
+      "t": 309,
+      "secret": true,
+      "server-static:file": true,
+      "server-static:served": false,
+      "server-reload:file": true,
+      "server-reload:served": true
+     }
+    ],
+    "listings~": [
+     {
+      "cmd": "kubectl -n cookbook-sec-mtls get certificate server",
+      "out": "NAME     READY   SECRET       AGE\nserver   True    server-tls   5m11s"
+     },
+     {
+      "cmd": "kubectl -n cookbook-sec-mtls get certificaterequest",
+      "out": "NAME        APPROVED   DENIED   READY   ISSUER       REQUESTER                                         AGE\norders-1    True                True    ca           system:serviceaccount:cert-manager:cert-manager   5m11s\nroot-ca-1   True                True    selfsigned   system:serviceaccount:cert-manager:cert-manager   5m11s\nserver-1    True                True    ca           system:serviceaccount:cert-manager:cert-manager   5m11s\nserver-2    True                True    ca           system:serviceaccount:cert-manager:cert-manager   3m10s\nserver-3    True                True    ca           system:serviceaccount:cert-manager:cert-manager   70s"
+     },
+     {
+      "cmd": "kubectl -n cookbook-sec-mtls get certificate server -o jsonpath={.spec.duration} {.spec.renewBefore} {.status.notBefore} {.status.renewalTime} {.status.revision}",
+      "out": "1h 58m 2026-10-12T19:31:27Z 2026-10-12T19:33:27Z 3"
+     }
+    ],
+    "outcome": "match"
+   }
+  }
+ }
+}

@@ -1,0 +1,49 @@
+# PKI стенда внутри namespace: самоподписанный корень → Issuer типа CA →
+# сертификаты сервера и клиента orders. Ничего кластерного: Issuer, а не
+# ClusterIssuer, и всё удаляется вместе с namespace.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata: {name: selfsigned, namespace: cookbook-sec-mtls}
+spec: {selfSigned: {}}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: root-ca, namespace: cookbook-sec-mtls}
+spec:
+  isCA: true
+  commonName: cookbook-sec-mtls root
+  secretName: root-ca
+  duration: 24h
+  privateKey: {algorithm: ECDSA, size: 256}
+  issuerRef: {name: selfsigned, kind: Issuer}
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata: {name: ca, namespace: cookbook-sec-mtls}
+spec: {ca: {secretName: root-ca}}
+---
+# Сертификат сервера: живёт 1 ч (минимум cert-manager), обновляется за 58 мин
+# до конца — то есть примерно через 2 мин после выпуска.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: server, namespace: cookbook-sec-mtls}
+spec:
+  secretName: server-tls
+  duration: 1h
+  renewBefore: 58m
+  dnsNames: [server-static, server-reload]
+  uris: [spiffe://cookbook.test/ns/cookbook-sec-mtls/sa/server]
+  privateKey: {algorithm: ECDSA, size: 256, encoding: PKCS8, rotationPolicy: Always}
+  usages: [server auth, digital signature]
+  issuerRef: {name: ca, kind: Issuer}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: orders, namespace: cookbook-sec-mtls}
+spec:
+  secretName: orders-tls
+  duration: 24h
+  uris: [spiffe://cookbook.test/ns/shop/sa/orders]
+  privateKey: {algorithm: ECDSA, size: 256, encoding: PKCS8}
+  usages: [client auth, digital signature]
+  issuerRef: {name: ca, kind: Issuer}

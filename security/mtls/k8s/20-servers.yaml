@@ -1,0 +1,74 @@
+# Два одинаковых mTLS-сервера на Go из исходника стенда (ConfigMap mtlsbench-src):
+# server-static загружает сертификат один раз, server-reload перечитывает
+# файлы при изменении. Секрет смонтирован томом — kubelet обновляет его сам.
+# Сборка с тегом nogrpc: gRPC-часть (ось stream) в поде не нужна, модули из сети не тянутся.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: server-static, namespace: cookbook-sec-mtls}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: server-static}}
+  template:
+    metadata: {labels: {app: server-static}}
+    spec:
+      containers:
+      - name: server
+        image: golang:1.27@sha256:e432b43af23a9328d56a7c499be0476810aa344acbcf65fc7c455d4ff5a40602
+        command: [sh, -c, "mkdir -p /tmp/src && cp /src/* /tmp/src/ && cd /tmp/src && go build -tags nogrpc -o /tmp/mtlsbench . && exec /tmp/mtlsbench serve -cert /tls/tls.crt -key /tls/tls.key -ca /tls/ca.crt"]
+        env: [{name: GOFLAGS, value: -mod=mod}, {name: GOTOOLCHAIN, value: local}]
+        ports: [{containerPort: 8443}]
+        readinessProbe: {tcpSocket: {port: 8443}, periodSeconds: 2}
+        resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {memory: 512Mi}}
+        volumeMounts: [{name: tls, mountPath: /tls, readOnly: true}, {name: src, mountPath: /src}]
+      volumes:
+      - {name: tls, secret: {secretName: server-tls}}
+      - {name: src, configMap: {name: mtlsbench-src}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: server-reload, namespace: cookbook-sec-mtls}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: server-reload}}
+  template:
+    metadata: {labels: {app: server-reload}}
+    spec:
+      containers:
+      - name: server
+        image: golang:1.27@sha256:e432b43af23a9328d56a7c499be0476810aa344acbcf65fc7c455d4ff5a40602
+        command: [sh, -c, "mkdir -p /tmp/src && cp /src/* /tmp/src/ && cd /tmp/src && go build -tags nogrpc -o /tmp/mtlsbench . && exec /tmp/mtlsbench serve -cert /tls/tls.crt -key /tls/tls.key -ca /tls/ca.crt -reload keep"]
+        env: [{name: GOFLAGS, value: -mod=mod}, {name: GOTOOLCHAIN, value: local}]
+        ports: [{containerPort: 8443}]
+        readinessProbe: {tcpSocket: {port: 8443}, periodSeconds: 2}
+        resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {memory: 512Mi}}
+        volumeMounts: [{name: tls, mountPath: /tls, readOnly: true}, {name: src, mountPath: /src}]
+      volumes:
+      - {name: tls, secret: {secretName: server-tls}}
+      - {name: src, configMap: {name: mtlsbench-src}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: server-static, namespace: cookbook-sec-mtls}
+spec: {selector: {app: server-static}, ports: [{port: 8443}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: server-reload, namespace: cookbook-sec-mtls}
+spec: {selector: {app: server-reload}, ports: [{port: 8443}]}
+---
+# Проба: тот же бинарник, клиентский сертификат orders; команды — через kubectl exec.
+apiVersion: v1
+kind: Pod
+metadata: {name: probe, namespace: cookbook-sec-mtls}
+spec:
+  containers:
+  - name: probe
+    image: golang:1.27@sha256:e432b43af23a9328d56a7c499be0476810aa344acbcf65fc7c455d4ff5a40602
+    command: [sh, -c, "mkdir -p /tmp/src && cp /src/* /tmp/src/ && cd /tmp/src && go build -tags nogrpc -o /tmp/mtlsbench . && touch /tmp/ready && exec sleep infinity"]
+    env: [{name: GOFLAGS, value: -mod=mod}, {name: GOTOOLCHAIN, value: local}]
+    readinessProbe: {exec: {command: [test, -f, /tmp/ready]}, periodSeconds: 2}
+    resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {memory: 512Mi}}
+    volumeMounts: [{name: tls, mountPath: /tls, readOnly: true}, {name: src, mountPath: /src}]
+  volumes:
+  - {name: tls, secret: {secretName: orders-tls}}
+  - {name: src, configMap: {name: mtlsbench-src}}
