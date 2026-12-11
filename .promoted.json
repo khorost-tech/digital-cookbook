@@ -251,6 +251,9 @@
       "databases/wal-replication-and-cdc.md",
       "databases/wal-what-and-reliability.md"
     ],
+    "databases/ydb": [
+      "databases/ydb-architecture-tablets-storage.md"
+    ],
     "docker/rootless": [
       "docker/rootless-docker.md"
     ],

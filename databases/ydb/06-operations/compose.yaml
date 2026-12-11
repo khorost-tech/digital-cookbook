@@ -1,0 +1,30 @@
+# Статья 06, одноузловая часть: YDB 26.2.1.14 с PostgreSQL-совместимым входом (pgwire, порт 5432)
+# и PostgreSQL 16 рядом — эталон, на котором те же запросы проверяются первыми, и клиент psql для обоих.
+# Образ YDB только amd64: на Mac с Apple Silicon идёт под эмуляцией (время поэтому не публикуется).
+# Учётные данные — только для этих локальных контейнеров. YDB не создаёт пользователя, если пароль
+# содержит имя пользователя или символы кроме букв и цифр (ошибка видна лишь в журнале узла).
+name: ydb06
+
+services:
+  ydbpg:
+    image: ydbplatform/local-ydb:26.2.1.14@sha256:9e46fd45875551a75bcf34d0bb9ca0baa1d8763a4ccf2070af45f4467c4b7402
+    platform: linux/amd64
+    hostname: ydbpg
+    environment:
+      GRPC_PORT: "2136"
+      MON_PORT: "8765"
+      GRPC_TLS_PORT: "2135"
+      YDB_USE_IN_MEMORY_PDISKS: "true"
+      POSTGRES_USER: stand
+      POSTGRES_PASSWORD: probepass7q
+      # без enable_pg_syntax pgwire принимает соединение, но любой запрос — «PG syntax is disabled»;
+      # проба поднимает узел дважды: с PG_FLAGS без него и с ним
+      YDB_FEATURE_FLAGS: ${PG_FLAGS:-enable_temp_tables,enable_table_pg_types,enable_pg_syntax}
+
+  # Тег postgres:16 пересобран 28.10 — закреплён прежний образ 16.15 (от 06.10).
+  pg:
+    image: postgres:16.15@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
+    environment:
+      POSTGRES_PASSWORD: probepass7q
+      PGPASSWORD: probepass7q          # для psql внутри контейнера: тот же пароль у stand в YDB
+    volumes: ["./stand/sql:/sql:ro"]

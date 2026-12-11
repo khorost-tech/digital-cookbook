@@ -1,0 +1,27 @@
+# Один узел YDB 26.2.1.14 — для одноузловых опытов серии. Образ только amd64:
+# на Mac с Apple Silicon идёт под эмуляцией (время поэтому не публикуется).
+# Данные — в томе ydb-data: таблетки переживают перезапуск контейнера.
+name: ydb
+
+services:
+  ydb:
+    image: ydbplatform/local-ydb:26.2.1.14@sha256:9e46fd45875551a75bcf34d0bb9ca0baa1d8763a4ccf2070af45f4467c4b7402
+    platform: linux/amd64
+    hostname: localhost
+    environment:
+      GRPC_PORT: "2136"
+      MON_PORT: "8765"
+      GRPC_TLS_PORT: "2135"
+    volumes: ["ydb-data:/ydb_data"]
+    ports: ["127.0.0.1:12136:2136", "127.0.0.1:18765:8765"]
+
+  # Клиент опытов статьи 02 (Go, ydb-go-sdk). Живёт в сетевом пространстве узла: discovery
+  # возвращает localhost:2136, и он отсюда доступен. Запуск: docker compose run --rm txclient <команда>.
+  txclient:
+    build: 02-transactions/client
+    network_mode: "service:ydb"
+    depends_on: [ydb]
+    profiles: [client]
+
+volumes:
+  ydb-data:

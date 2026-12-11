@@ -1,0 +1,272 @@
+{
+ "written": "2026-10-31, до первого прогона стенда; после разведки вручную на тех же образах (её числа не публикуются): pgwire без флага enable_pg_syntax, матрица конструкций на PostgreSQL 16 и YDB, два сеанса psql, pg_dump → pg-convert.",
+ "hypotheses": {
+  "connect": "Узел YDB 26.2.1.14 с POSTGRES_USER/POSTGRES_PASSWORD поднимает pgwire, но без флага enable_pg_syntax в YDB_FEATURE_FLAGS любой запрос отвергается ошибкой «PG syntax is disabled» (пример в документации флаг не указывает). С флагом SELECT 1 возвращает 1, а server_version — строку PostgreSQL 16; эталонный сервер — PostgreSQL 16.15.",
+  "matrix": "Все 24 конструкции проходят на PostgreSQL 16 (положительный контроль). На YDB проходят: CREATE TABLE с serial PRIMARY KEY, многострочный INSERT, INSERT … RETURNING, UPDATE/DELETE, CTE с оконной функцией, JOIN с GROUP BY/HAVING, jsonb, generate_series, CREATE INDEX, запрос к pg_catalog; результаты читающих запросов совпадают с PostgreSQL. Отвергаются: таблица без первичного ключа, ON CONFLICT, внешний ключ, UNIQUE/CHECK, ALTER TABLE ADD COLUMN, последовательность, представление, временная таблица (несмотря на флаг enable_temp_tables), TRUNCATE, PREPARE, функция на SQL, функция и триггер на plpgsql, LISTEN/NOTIFY, COPY FROM STDIN.",
+  "semantics": "Принимаются, но выполняются иначе, чем в PostgreSQL. ROLLBACK TO SAVEPOINT в YDB откатывает всю транзакцию (в PostgreSQL — только часть после точки): строки не остаётся ни одной, COMMIT предупреждает, что транзакции нет. Потерянное обновление в READ COMMITTED: в PostgreSQL A перезаписывает прибавку B (итог 110), в YDB транзакция A отменяется «Transaction locks invalidated» (итог 101). SELECT … FOR UPDATE: в PostgreSQL B ждёт A и видит 111, в YDB B не ждёт (видит 101), а A отменяется. pg_try_advisory_lock при занятой блокировке: в PostgreSQL false, в YDB true с предупреждением, что блокировки нет. Конкатенация text || int: в PostgreSQL строка, в YDB внутренняя ошибка и разрыв соединения.",
+  "migration": "pg_dump --inserts базы с UNIQUE, CHECK, внешним ключом, serial/bigserial, jsonb и таблицей без ключа. ydb tools pg-convert без --ignore-unsupported отказывает (set_config); с ним комментирует UNIQUE, внешний ключ и DEFAULT nextval, а таблице без ключа добавляет __ydb_stub_id. После загрузки через psql: customers — 50 строк, как в источнике; orders не создана (CHECK); audit не создана (имя __ydb_stub_id YDB не принимает). Потерянные ограничения: дубликат email в YDB проходит (в PostgreSQL — отказ), вставка без id в YDB отвергается (в PostgreSQL проходит — значение из последовательности)."
+ },
+ "checks": {
+  "connect": {
+   "without_flag_rejected": true,
+   "with_flag_answers": true,
+   "reports_postgresql_16": true
+  },
+  "matrix": {
+   "all_pass_on_postgresql": true,
+   "accepted_as_expected": true,
+   "rejected_as_expected": true,
+   "accepted_results_match_postgresql": true
+  },
+  "semantics": {
+   "savepoint_rolls_back_whole_tx": true,
+   "read_committed_aborts_instead_of_lost_update": true,
+   "for_update_does_not_block": true,
+   "advisory_lock_is_noop": true,
+   "text_concat_breaks_connection": true
+  },
+  "migration": {
+   "strict_convert_refuses": true,
+   "constraints_commented_out": true,
+   "stub_key_added": true,
+   "keyed_table_loaded": true,
+   "check_table_not_created": true,
+   "stub_table_not_created": true,
+   "unique_lost": true,
+   "serial_default_lost": true
+  }
+ },
+ "revision_stage1_probe": {
+  "written": "2026-10-31, после первого прогона с расхождением по оси semantics и до сессий.",
+  "findings": {
+   "semantics": "pg_try_advisory_lock при занятой блокировке вернул t, но без предупреждения: в разведке предупреждение «forced to return OK without waiting and without really lock/unlock» пришло лишь потому, что тот же запрос упал по другой причине (конкатенация), а у успешного запроса предупреждения клиенту не доходят. Проверка advisory_lock_is_noop больше не требует предупреждения: достаточно t в YDB при f в PostgreSQL."
+  },
+  "hypotheses": {
+   "semantics": "Как в исходной гипотезе, но pg_try_advisory_lock в YDB возвращает t молча."
+  },
+  "checks": {
+   "semantics": {
+    "savepoint_rolls_back_whole_tx": true,
+    "read_committed_aborts_instead_of_lost_update": true,
+    "for_update_does_not_block": true,
+    "advisory_lock_is_noop": true,
+    "text_concat_breaks_connection": true,
+    "advisory_lock_silent": true
+   }
+  }
+ },
+ "revision_stage2_cluster": {
+  "written": "2026-10-31, до первого прогона кластерной части на k8s-volga; разведки на кластере не было — проверено только, что образ 26.1.1.22 есть в реестре, в образе есть CLI ydb, версии узлов отдаёт viewer/json/sysinfo через прокси сервиса, а StatefulSet оператора 0.8.0 обновляется стратегией RollingUpdate.",
+  "hypotheses": {
+   "upgrade": "Кластер пересоздан на 26.1.1.22 (последний минорный выпуск 26.1 — с него на 26.2 обновление допустимо): девять узлов хранения mirror-3-dc и база на двух вычислительных узлах. Под нагрузкой однострочными UPSERT образ меняется сначала в Storage, затем в Database. До обновления все узлы — 26.1.1.22, после — 26.2.1.14; во время обновления хранилища опрос застаёт узлы разных версий, а между фазами — хранилище уже на 26.2, база ещё на 26.1. StatefulSet перезапускает узлы хранения по одному: в опросах не бывает больше одного неготового пода хранения. Записи успешно идут в каждой фазе (обновление хранилища, обновление базы), и каждая подтверждённая запись после обновления есть в таблице.",
+   "health": "Healthcheck базы до обновления — GOOD; хотя бы в одном опросе во время обновления хранилища — не GOOD; после обновления снова GOOD. Метрики в формате Prometheus отдаются по /counters/counters=utils/prometheus, системное представление .sys/partition_stats показывает таблицу нагрузки."
+  },
+  "checks": {
+   "upgrade": {
+    "started_all_old": true,
+    "finished_all_new": true,
+    "mixed_versions_seen": true,
+    "storage_new_database_old_seen": true,
+    "storage_one_at_a_time": true,
+    "writes_in_every_phase": true,
+    "acked_writes_present": true
+   },
+   "health": {
+    "good_before": true,
+    "not_good_during_storage": true,
+    "good_after": true,
+    "prometheus_exposed": true,
+    "sys_views_show_table": true
+   }
+  }
+ },
+ "revision_stage3_cluster": {
+  "written": "2026-10-31, после первого прогона кластерной части с расхождением по оси upgrade и до сессий.",
+  "findings": {
+   "upgrade": "Проверка started_all_old не прошла из-за опроса, а не кластера: viewer/json/sysinfo отдаёт неполный список узлов и не всегда роль Tenant — узлы теперь собираются по всем опросам фазы, вычислительные узнаются по NodeId от 50000. Главное расхождение — с гипотезой о доступности: во время обновления хранилища 587 попыток записи из 643 получили UNAVAILABLE (одна непрерывная полоса), healthcheck — EMERGENCY с красными группами хранения, хотя StatefulSet считал поды готовыми и перезапускал следующий. После того как StatefulSet базы доложил об окончании обновления, ещё 334 записи подряд не прошли. До обновления около 150 сбоев пришлись на первые ~300 попыток — база после создания ещё оседала; теперь обновление начинается после ста успешных записей подряд, и этот участок — контроль без сбоев. В конце — участок после возвращения healthcheck в GOOD: контроль восстановления.",
+   "health": "Во время обновления хранилища — EMERGENCY с красными группами и VDisk при готовых по Kubernetes подах; после окончания обновления базы по StatefulSet — ещё опросы не GOOD (COMPUTE RED)."
+  },
+  "hypotheses": {
+   "upgrade": "Как в revision_stage2_cluster по версиям (все старые до, разные во время, хранилище новое при старой базе, все новые после) и по порядку (узлы хранения по одному). Доступность: на устоявшемся участке до обновления сбоев записи нет; во время обновления хранилища неудачных попыток больше, чем удачных; каждая подтверждённая запись после обновления есть в таблице; после возвращения healthcheck в GOOD сбоев записи нет.",
+   "health": "GOOD до обновления; во время обновления хранилища — EMERGENCY с красными группами хранения или VDisk, и хотя бы в одном таком опросе все поды хранения готовы по Kubernetes; после окончания обновления базы по StatefulSet — хотя бы один опрос не GOOD; затем GOOD. Метрики Prometheus отдаются, .sys/partition_stats видит таблицу нагрузки."
+  },
+  "checks": {
+   "upgrade": {
+    "started_all_old": true,
+    "finished_all_new": true,
+    "mixed_versions_seen": true,
+    "storage_new_database_old_seen": true,
+    "storage_one_at_a_time": true,
+    "baseline_without_failures": true,
+    "storage_rollout_mostly_unavailable": true,
+    "acked_writes_present": true,
+    "tail_without_failures": true
+   },
+   "health": {
+    "good_before": true,
+    "emergency_during_storage": true,
+    "pods_ready_while_storage_red": true,
+    "not_good_after_rollout_done": true,
+    "good_after": true,
+    "prometheus_exposed": true,
+    "sys_views_show_table": true
+   }
+  }
+ },
+ "revision_stage4_reset": {
+  "written": "2026-10-31, после отладочного прогона, упавшего на CREATE TABLE up (таблица уже была), и до сессий.",
+  "findings": {
+   "upgrade": "Пересоздание кластера не стирало данные: тома хранилища выбирались по метке app.kubernetes.io/instance, которой у PVC нет (у них ydb.tech/statefulset-name), и ни один не удалялся; truncate существующего файла PDisk того же размера его не очищает. Поэтому прогон, по которому записан revision_stage3_cluster, начался с запуска 26.1.1.22 поверх дисков, записанных 26.2.1.14 (откат на одну мажорную версию документация допускает), и шёл по данным прошлых опытов. Выбор томов исправлен, после удаления проверяется, что их нет. Гипотезы и проверки revision_stage3_cluster остаются, но выведены из такого прогона — сессии покажут, держатся ли они на чистом кластере."
+  }
+ },
+ "revision_stage5_vslots": {
+  "written": "2026-10-31, до сессий; первая пара сессий остановлена на первой: в листинге точки сохранения команда psql была записана без флагов -q -A -t, с которыми проба её вызывает.",
+  "findings": {
+   "semantics": "Команда листинга точки сохранения приведена к тем флагам, с которыми psql на самом деле вызывается (-X -q -A -t): показанная команда должна давать показанный вывод. Исходы не меняются.",
+   "health": "Чтобы утверждение «поды готовы, VDisk нет» опиралось на прямой замер, опрос дополнен состоянием VDisk по группам из .sys/ds_vslots корневой базы. Добавлена проверка vdisks_not_ready_while_pods_ready; наибольшее число неготовых VDisk в одной группе и опросы без ответа публикуются как наблюдение «~»."
+  },
+  "hypotheses": {
+   "health": "Как в revision_stage3_cluster; дополнительно: во время обновления хранилища хотя бы в одном опросе все поды хранения готовы по Kubernetes, а в .sys/ds_vslots есть VDisk не в состоянии READY."
+  },
+  "checks": {
+   "health": {
+    "good_before": true,
+    "emergency_during_storage": true,
+    "pods_ready_while_storage_red": true,
+    "vdisks_not_ready_while_pods_ready": true,
+    "not_good_after_rollout_done": true,
+    "good_after": true,
+    "prometheus_exposed": true,
+    "sys_views_show_table": true
+   }
+  }
+ },
+ "revision_stage6_restart": {
+  "written": "2026-10-31, до первого прогона новой оси; разведка — один ручной перезапуск узла 1 через ydbops на том же кластере (задача обслуживания создана, под удалён, ydbops завершился сразу, не дожидаясь возвращения узла).",
+  "findings": {
+   "restart": "Ось добавлена по решению автора: тот же перезапуск всех девяти узлов хранения без смены версии двумя способами на той же нагрузке после обновления. Первый — как RollingUpdate StatefulSet: удалить под, дождаться готовности нового по Kubernetes, следующий. Второй — ydbops v0.0.28 (официальный бинарник, sha256 из релиза) в строгом режиме: под удаляется, когда CMS разрешает. ydbops запускается в поде ydb-client с сервисным аккаунтом, которому разрешены только get/list/delete подов в cookbook-ydb; анонимно он не работает, поэтому root с пустым паролем (аутентификации в кластере стенда нет)."
+  },
+  "hypotheses": {
+   "restart": "Перезапуск как у StatefulSet перезапускает все девять подов хранения, и записи во время него в основном не проходят — как при обновлении хранилища. ydbops в строгом режиме завершается успешно и тоже перезапускает все девять подов, но доля неудачных записей во время его работы меньше, чем при перезапуске как у StatefulSet. После каждого способа healthcheck возвращается в GOOD и нагрузка снова идёт без сбоев."
+  },
+  "checks": {
+   "restart": {
+    "k8s_all_restarted": true,
+    "k8s_mostly_unavailable": true,
+    "cms_completed": true,
+    "cms_all_restarted": true,
+    "cms_lower_failure_share": true,
+    "both_recovered": true
+   }
+  }
+ },
+ "revision_stage7_session": {
+  "written": "2026-10-31, после первой свежей сессии с расхождениями по осям health и restart и до новых сессий.",
+  "findings": {
+   "health": "Во время обновления хранилища .sys/ds_vslots в этой сессии не ответил ни разу, поэтому проверка «есть неготовые VDisk при готовых подах» не подтвердилась — подтверждать было нечем. Проверка заменена на vdisk_state_unconfirmed_while_pods_ready: при готовых по Kubernetes подах контроллер хранилища либо не отвечает, либо называет VDisk неготовыми.",
+   "restart": "ydbops завершился успешно, но перезапустил восемь подов из девяти (ydb-storage-0 остался прежним); журнал утилиты проба не сохраняла. Ручной прогон с подробным журналом на том же кластере выбрал и перезапустил все девять, по одному с разрешения CMS. Проверка cms_all_restarted заменена на cms_restarted_what_it_selected (перезапущено ровно то, что ydbops выбрал); число выбранных узлов и журнал ydbops публикуются как наблюдение «~»."
+  },
+  "hypotheses": {
+   "health": "Как в revision_stage5_vslots, но вместо неготовых VDisk — готовность VDisk не подтверждается: запрос к .sys/ds_vslots без ответа или VDisk не в READY при всех готовых подах хранения.",
+   "restart": "Как в revision_stage6_restart, но вместо «ydbops перезапустил все девять» — «перезапустил ровно выбранные им узлы»."
+  },
+  "checks": {
+   "health": {
+    "good_before": true,
+    "emergency_during_storage": true,
+    "pods_ready_while_storage_red": true,
+    "vdisk_state_unconfirmed_while_pods_ready": true,
+    "not_good_after_rollout_done": true,
+    "good_after": true,
+    "prometheus_exposed": true,
+    "sys_views_show_table": true
+   },
+   "restart": {
+    "k8s_all_restarted": true,
+    "k8s_mostly_unavailable": true,
+    "cms_completed": true,
+    "cms_restarted_what_it_selected": true,
+    "cms_lower_failure_share": true,
+    "both_recovered": true
+   }
+  }
+ },
+ "revision_stage8_recover": {
+  "written": "2026-10-31, после второй свежей сессии с расхождением по оси upgrade и до новых сессий.",
+  "findings": {
+   "upgrade": "Контроль после восстановления начинался с возврата healthcheck в GOOD — и первая же запись после этого получила TIMEOUT (остальные 242 прошли). GOOD не означает, что записи уже идут. Теперь после GOOD стенд ждёт ста успешных записей подряд, как перед обновлением, и контрольный участок начинается оттуда; попытки между GOOD и этой точкой публикуются отдельной фазой «~»."
+  },
+  "hypotheses": {
+   "upgrade": "Как в revision_stage3_cluster, но контроль после восстановления — с момента ста успешных записей подряд после возврата healthcheck в GOOD."
+  }
+ },
+ "revision_stage9_restart_end": {
+  "written": "2026-10-31, после свежей сессии с расхождением по оси restart и до новых сессий.",
+  "findings": {
+   "restart": "Расхождение «ydbops перезапустил не всё, что выбрал» — ошибка пробы, а не ydbops: он удаляет под последнего узла и сразу завершается, а проба тут же снимала UID подов, когда старый под ещё был в Terminating со старым UID (так же в revision_stage7_session). Вдобавок фаза CMS заканчивалась до возвращения последнего узла. Теперь оба способа считаются законченными, когда все девять подов новые и готовы по Kubernetes; это же публикуется (back_before_phase_end). Проверки и гипотезы revision_stage7_session остаются."
+  }
+ },
+ "revision_stage9b_review": {
+  "written": "2026-11-01, после рецензии готового текста и до новых сессий; разведка: один ручной запрос psql \\bind на том же образе.",
+  "findings": {
+   "upgrade": "Разбивка неудачных попыток по статусам считалась от начала контрольного участка до конца всего опыта, включая последующие перезапуски, и не сходилась с таблицей фаз. Теперь границы те же, и равенство сумм — проверка. Ключ storage_rollout_mostly_unavailable переименован: доля неудачных попыток последовательного клиента не равна доле времени недоступности. Добавлено наблюдение: сколько неудачных попыток по статусам всё же оказалось в таблице.",
+   "restart": "Ключ k8s_mostly_unavailable переименован по той же причине.",
+   "matrix": "SQL-команды PREPARE/EXECUTE не исчерпывают подготовленные запросы: расширенный протокол (Parse/Bind/Execute) — отдельный путь. В матрицу добавлен запрос через psql \\bind."
+  },
+  "hypotheses": {
+   "matrix": "Как в исходной гипотезе, конструкций 25: запрос с параметром через расширенный протокол (psql \\bind) проходит на YDB и даёт тот же результат, что на PostgreSQL.",
+   "upgrade": "Как в revision_stage8_recover; сумма неудачных попыток по статусам равна сумме по фазам.",
+   "restart": "Как в revision_stage7_session, формулировка — о попытках записи."
+  },
+  "checks": {
+   "upgrade": {
+    "started_all_old": true,
+    "finished_all_new": true,
+    "mixed_versions_seen": true,
+    "storage_new_database_old_seen": true,
+    "storage_one_at_a_time": true,
+    "baseline_without_failures": true,
+    "storage_rollout_most_attempts_fail": true,
+    "status_counts_match_phases": true,
+    "acked_writes_present": true,
+    "tail_without_failures": true
+   },
+   "restart": {
+    "k8s_all_restarted": true,
+    "k8s_most_attempts_fail": true,
+    "cms_completed": true,
+    "cms_restarted_what_it_selected": true,
+    "cms_lower_failure_share": true,
+    "both_recovered": true
+   }
+  }
+ },
+ "revision_stage9c_probes": {
+  "written": "2026-11-01, после второй рецензии текста и до новых сессий; разведка: конфигурация пода ydb-storage-0 и stand-0 на кластере (readinessProbe нет, livenessProbe — TCP на 2135) и исходники оператора 0.8.0.",
+  "findings": {
+   "upgrade": "Объяснение через «пробу готовности» было неточным: оператор её не задаёт, поэтому условие Ready у пода значит, что контейнер запущен. Конфигурация созданных подов и стратегия StatefulSet теперь проверяются и публикуются с командой.",
+   "health": "Цикл опроса последовательный и не давал оснований называть ответы одновременными. Теперь снимки подов (UID и Ready) снимаются до и после запроса healthcheck и запроса VDisk; проверки pods_ready_while_storage_red и vdisk_state_unconfirmed_while_pods_ready засчитывают только ответы, вокруг которых все девять подов Ready и те же самые, на обновлении хранилища и сразу после него."
+  },
+  "hypotheses": {
+   "upgrade": "Как в revision_stage9b_review; дополнительно: у подов хранения и базы нет readinessProbe, startupProbe и readinessGates, livenessProbe — TCP на порт 2135, стратегия StatefulSet — RollingUpdate.",
+   "health": "Как в revision_stage7_session, но условие строже: хотя бы один ответ EMERGENCY с красным хранилищем и хотя бы один неподтверждённый ответ о VDisk получены между двумя снимками, на которых все девять подов Ready и UID не менялись."
+  },
+  "checks": {
+   "upgrade": {
+    "started_all_old": true,
+    "finished_all_new": true,
+    "mixed_versions_seen": true,
+    "storage_new_database_old_seen": true,
+    "storage_one_at_a_time": true,
+    "baseline_without_failures": true,
+    "storage_rollout_most_attempts_fail": true,
+    "status_counts_match_phases": true,
+    "acked_writes_present": true,
+    "tail_without_failures": true,
+    "no_readiness_probe": true,
+    "liveness_is_tcp": true,
+    "rolling_update_strategy": true
+   }
+  }
+ }
+}

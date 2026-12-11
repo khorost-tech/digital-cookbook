@@ -1,0 +1,138 @@
+{
+ "written": "2026-10-30, до первого прогона стенда; после разведочных запросов вручную на том же образе (их числа не публикуются).",
+ "hypotheses": {
+  "layout": "Одни и те же 200 000 строк в row-таблице (четыре партиции) и column-таблице (четыре шарда) после компакции занимают по-разному: колоночная хотя бы вдвое меньше строковой (partition_stats.DataSize против суммы сжатых блобов активных порций). Сжатие зависит от колонки: повторяющийся payload сжимается хотя бы втрое, уникальный ключ id — почти никак (сжатый не меньше 90 % исходного). В каждой колонке активные порции содержат ровно 200 000 строк — контроль, что считается одна копия данных.",
+  "plans": "Одна аналитика на обеих таблицах. Поиск по ключу: в row — TablePointLookup, в column — TableRangeScan (точечного поиска у колоночной нет). Фильтр по неключевой колонке в column уходит в шард (Filter … Pushdown: True), в row пометки Pushdown нет. Агрегат с GROUP BY в обеих — двухфазный с HashShuffle, и план читает только колонки запроса (плюс ключ).",
+  "reads": "Результаты одинаковые: GROUP BY по kind и COUNT по user на row и column совпадают (контроль). По статистике чтения фильтр user = 7 на row передаёт исполнителю все 200 000 строк из четырёх партиций, на column — только 200 подходящих: фильтр отработал в шарде. Поиск по ключу на обеих — одна строка.",
+  "writes": "Однострочный UPSERT в column-таблицу проходит через координатор (прирост TxPlanned не меньше пачки) и создаёт по порции на запись (не меньше 80 % пачки); в row — мимо координатора (прирост меньше половины пачки, контроль). Одна пакетная запись тех же строк в column — одна запланированная транзакция (прирост не больше 3) и не больше порции на шард. Фоновая компакция сводит порции: не позже чем через 5 минут их не больше четырёх.",
+  "htap_limits": "Запись в одной транзакции в row и column отклоняется (PRECONDITION_FAILED, «Write transactions that use both row-oriented and column-oriented tables are disabled»), как и INSERT INTO column SELECT FROM row. Чтение обеих в одном запросе (JOIN) разрешено и даёт 200 строк. Глобальный вторичный индекс на column-таблице отклоняется, локальный bloom-индекс принимается. Чтение column-таблицы в Stale Read-Only отклоняется."
+ },
+ "checks": {
+  "layout": {
+   "column_smaller_than_row": true,
+   "payload_compressed": true,
+   "key_barely_compressed": true,
+   "every_column_all_rows": true
+  },
+  "plans": {
+   "row_point_lookup": true,
+   "column_key_is_range_scan": true,
+   "column_filter_pushdown": true,
+   "row_filter_not_pushed": true,
+   "group_by_shuffles": [
+    true,
+    true
+   ],
+   "reads_query_columns_only": [
+    true,
+    true
+   ]
+  },
+  "reads": {
+   "same_results": true,
+   "row_filter_reads_all": true,
+   "column_filter_reads_matches": true,
+   "point_one_row": [
+    true,
+    true
+   ]
+  },
+  "writes": {
+   "column_single_planned": true,
+   "column_single_portion_per_write": true,
+   "row_single_not_planned": true,
+   "column_batch_one_tx": true,
+   "column_batch_portion_per_shard": true,
+   "compaction_merges": true
+  },
+  "htap_limits": {
+   "mixed_write_rejected": true,
+   "insert_select_rejected": true,
+   "mixed_read_allowed": true,
+   "global_index_rejected": true,
+   "bloom_index_accepted": true,
+   "stale_ro_column_rejected": true
+  }
+ },
+ "revision_stage1_probe": {
+  "written": "2026-10-30, после пробного прогона и до сессий.",
+  "findings": {
+   "writes": "После 30 однострочных записей активных порций оказалось 22, а не не меньше 24: фоновая компакция начинает сливать порции, пока записи ещё идут, поэтому «порция на запись» в момент подсчёта не наблюдается. Наблюдается другое — однострочные записи оставляют в разы больше порций, чем пакет тех же строк. Проверка column_single_portion_per_write заменена на column_single_many_portions: порций после однострочных записей больше, чем вдвое против порций одного пакета, и в них все 30 строк.",
+   "plans": "Для COUNT(*) с фильтром план row-таблицы не показывает ни оператора чтения, ни Filter — проверка «в row нет Pushdown» проходила впустую. Запрос с фильтром заменён на агрегат SUM/COUNT по kind с WHERE user = 7: в row-плане видны Filter (user == 7) и TableFullScan, в column — Filter … Pushdown: True. row_filter_not_pushed теперь требует, чтобы Filter и TableFullScan в row-плане были. Формат вывода проверен вручную на том же образе."
+  },
+  "checks": {
+   "plans": {
+    "row_point_lookup": true,
+    "column_key_is_range_scan": true,
+    "column_filter_pushdown": true,
+    "row_filter_not_pushed": true,
+    "group_by_shuffles": [
+     true,
+     true
+    ],
+    "reads_query_columns_only": [
+     true,
+     true
+    ]
+   },
+   "writes": {
+    "column_single_planned": true,
+    "column_single_many_portions": true,
+    "row_single_not_planned": true,
+    "column_batch_one_tx": true,
+    "column_batch_portion_per_shard": true,
+    "compaction_merges": true
+   }
+  }
+ },
+ "revision_stage2_review": {
+  "written": "2026-10-31, после рецензии и до прогона; представления primary_index_portion_stats (TabletId, PortionId, Kind, Rows) и primary_index_stats (чанки и диапазоны блобов) разведаны вручную на том же образе, числа разведки не публикуются.",
+  "findings": {
+   "writes": "Прежний опыт вычислял порции пакета как разницу активных порций до и после записи в ту же таблицу; компакция между замерами могла убрать старые порции, и разница выходила отрицательной при проходящей проверке (контрпример рецензента: 28 → 4). Опыт перестроен: однострочные записи и пакет идут в две отдельные свежие таблицы; созданные записями порции атрибутируются по идентификатору (TabletId, PortionId) и Kind = INSERTED, представление опрашивается после каждой записи, потому что неактивные порции из него исчезают."
+  },
+  "hypotheses": {
+   "layout": "Порция — набор строк со всеми колонками, а не блок одной колонки: в первой активной порции ev_col есть чанки всех восьми сущностей (шесть колонок схемы и две служебные), чанки разных колонок лежат в общих блобах по разным смещениям (различных BlobId меньше, чем чанков), и чанков по таблице больше, чем порций.",
+   "writes": "В свежей таблице после каждой из 30 однострочных записей видна новая порция Kind = INSERTED; за всё время замечено не меньше 27 таких порций (компакция может слить порцию раньше опроса), и в каждой ровно одна строка. В другой свежей таблице один пакет из 30 строк создаёт порции INSERTED не больше чем по одной на шард, вместе — все 30 строк, и это одна запланированная транзакция. Компакция сводит порции однострочной таблицы не больше чем к четырём, со всеми 30 строками. Однострочные записи в column — через координатор, в row — мимо (контроль)."
+  },
+  "checks": {
+   "layout": {
+    "column_smaller_than_row": true,
+    "payload_compressed": true,
+    "key_barely_compressed": true,
+    "every_column_all_rows": true,
+    "portion_holds_every_column": true,
+    "chunks_share_blobs": true,
+    "chunks_more_than_portions": true
+   },
+   "writes": {
+    "column_single_planned": true,
+    "single_inserted_seen": true,
+    "single_inserted_one_row_each": true,
+    "row_single_not_planned": true,
+    "column_batch_one_tx": true,
+    "batch_inserted_per_shard": true,
+    "compaction_merges": true
+   }
+  }
+ },
+ "revision_stage3_review2": {
+  "written": "2026-10-31, после второй рецензии и до прогона; исходы не проверялись.",
+  "findings": {
+   "writes": "batch_inserted_per_shard проверял только общее число порций пакета (1–4) и сумму строк, а распределение по таблеткам терялось — две порции на одном шарде проверка пропустила бы. Теперь проба сохраняет порции пакета по TabletId, и проверка требует не больше одной порции INSERTED на каждую таблетку, таблеток не больше четырёх и всех 30 строк."
+  },
+  "hypotheses": {
+   "writes": "Пакет из 30 строк в свежую колоночную таблицу создаёт на каждой таблетке-шарде не больше одной порции INSERTED; таблеток с порциями не больше четырёх, строк вместе — 30. Остальные проверки оси — как в revision_stage2_review."
+  },
+  "checks": {
+   "writes": {
+    "column_single_planned": true,
+    "single_inserted_seen": true,
+    "single_inserted_one_row_each": true,
+    "row_single_not_planned": true,
+    "column_batch_one_tx": true,
+    "batch_inserted_per_shard": true,
+    "compaction_merges": true
+   }
+  }
+ }
+}

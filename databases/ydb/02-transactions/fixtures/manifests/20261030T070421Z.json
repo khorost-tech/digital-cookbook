@@ -1,0 +1,183 @@
+{
+ "session": "20261030T070421Z",
+ "published": {
+  "checks": {
+   "control": {
+    "actual": {
+     "snapshot_rejected_by_default": true,
+     "snapshot_accepted_after_config": true,
+     "serializable_accepted": true
+    },
+    "outcome": "match"
+   },
+   "tli": {
+    "actual": {
+     "reader_aborted_with_tli": true,
+     "writer_not_blocked": true,
+     "aborted_write_not_applied": true,
+     "control_commits": true,
+     "blind_write_commits": true,
+     "blind_write_last": true,
+     "update_aborted_with_tli": true,
+     "snapshot_from_first_statement": true
+    },
+    "outcome": "match",
+    "cases": {
+     "begin_then_write": {
+      "a": "ok",
+      "b": "ok",
+      "final": [
+       11,
+       0
+      ]
+     },
+     "blind_write": {
+      "a": "ok",
+      "b": "ok",
+      "final": [
+       100,
+       0
+      ]
+     },
+     "read_no_concurrent_write": {
+      "a": "ok",
+      "b": "none",
+      "final": [
+       0,
+       1
+      ]
+     },
+     "read_then_concurrent_write": {
+      "a": "tli",
+      "b": "ok",
+      "final": [
+       10,
+       0
+      ]
+     },
+     "update_reads": {
+      "a": "tli",
+      "b": "ok",
+      "final": [
+       10,
+       0
+      ]
+     }
+    },
+    "reader_error~": "operation/ABORTED (code = 400040, address = localhost:2136, nodeID = 1, issues = [{#2001 'Transaction locks invalidated. Table: `/local/kv`'},{#2001 'Operation is aborting because locks are not valid'"
+   },
+   "skew_serializable": {
+    "actual": {
+     "both_saw_two": true,
+     "first": "ok",
+     "second": "tli",
+     "on_duty_after": 1
+    },
+    "outcome": "match",
+    "second_error~": "operation/ABORTED (code = 400040, address = localhost:2136, nodeID = 1, issues = [{#2001 'Transaction locks invalidated. Table: `/local/oncall`'}]) at `github.com/ydb-platform/ydb-go-sdk/v3/internal/c"
+   },
+   "skew_snapshot": {
+    "actual": {
+     "both_saw_two": true,
+     "first": "ok",
+     "second": "ok",
+     "on_duty_after": 0
+    },
+    "outcome": "match",
+    "second_error~": ""
+   },
+   "counter_serializable": {
+    "actual": {
+     "no_lost_updates": true,
+     "conflicts_seen": true,
+     "error_kinds": [
+      "tli"
+     ],
+     "retry_all_applied": true,
+     "retries_happened": true
+    },
+    "outcome": "match",
+    "attempts": 400,
+    "committed_no_retry~": 25,
+    "final_no_retry~": 25,
+    "outcomes_no_retry~": {
+     "ok": 25,
+     "tli": 375
+    },
+    "calls_with_retry~": 923
+   },
+   "counter_snapshot": {
+    "actual": {
+     "no_lost_updates": true,
+     "conflicts_seen": true,
+     "error_kinds": [
+      "tli"
+     ],
+     "retry_all_applied": true,
+     "retries_happened": true
+    },
+    "outcome": "match",
+    "attempts": 400,
+    "committed_no_retry~": 26,
+    "final_no_retry~": 26,
+    "outcomes_no_retry~": {
+     "ok": 26,
+     "tli": 374
+    },
+    "calls_with_retry~": 896
+   },
+   "transfer": {
+    "actual": {
+     "four_tablets": true,
+     "whole_sums_exact": true,
+     "split_sums_drift": true,
+     "final_sum_exact": true,
+     "all_transfers_committed": true
+    },
+    "outcome": "match",
+    "total": 400000,
+    "whole_reads~": 190,
+    "split_reads~": 60,
+    "split_off~": 55
+   },
+   "order": {
+    "actual": {
+     "two_tablets": true,
+     "concurrent_in_most_rounds": true,
+     "one_tx_never_mixed": true,
+     "one_tx_no_errors": true,
+     "one_tx_no_retries": true,
+     "two_tx_mixed": true
+    },
+    "outcome": "match",
+    "rounds": 200,
+    "overlapped_one_tx~": 200,
+    "overlapped_two_tx~": 200,
+    "mixed_two_tx~": 200,
+    "errors_two_tx~": 0,
+    "attempts_one_tx~": 400,
+    "attempts_two_tx~": 800,
+    "writes_two_tx": 800
+   },
+   "planning": {
+    "actual": {
+     "multi_shard_write_planned": true,
+     "single_shard_write_not_planned": true,
+     "multi_shard_read_not_planned": true,
+     "interactive_same_shard_not_planned": true,
+     "interactive_cross_shard_planned": true
+    },
+    "outcome": "match",
+    "batch": 50,
+    "planned~": {
+     "idle": 0,
+     "interactive_cross_shard": 50,
+     "interactive_same_shard": 0,
+     "multi_shard_read": 0,
+     "multi_shard_write": 52,
+     "single_shard_write": 0
+    }
+   }
+  }
+ }
+}

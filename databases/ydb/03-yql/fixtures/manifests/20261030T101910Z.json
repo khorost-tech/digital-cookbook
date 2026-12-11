@@ -1,0 +1,361 @@
+{
+ "session": "20261030T101910Z",
+ "published": {
+  "checks": {
+   "typing_compile": {
+    "actual": {
+     "add_int_string_rejected": true,
+     "compare_key_string_rejected": true,
+     "script_rejected_whole": true,
+     "earlier_upsert_not_applied": true,
+     "negative_into_unsigned_rejected": true,
+     "fitting_literal_accepted": true,
+     "computed_string_into_utf8_rejected": true,
+     "literal_string_into_utf8_accepted": true,
+     "invalid_utf8_literal_rejected": true,
+     "computed_utf8_into_utf8_accepted": true,
+     "cast_string_into_utf8_accepted": true,
+     "literal_types": [
+      "String",
+      "Int32",
+      "Uint32"
+     ]
+    },
+    "outcome": "match",
+    "errors": {
+     "add_int_string": "<main>:1:10: Error: Cannot add type Int32 and String",
+     "compare_key_string": "<main>:1:27: Error: Uncompatible types in compare: Uint64 '==' String",
+     "negative_into_unsigned": "<main>:1:20: Error: Failed to convert type: Struct<'id':Int32,'u':Int32> to Struct<'id':Uint64,'u':Uint32?>",
+     "computed_string_into_utf8": "<main>:1:20: Error: Failed to convert type: Struct<'id':Int32,'s':String> to Struct<'id':Uint64,'s':Utf8?>",
+     "invalid_utf8_literal": "<main>:1:20: Error: Failed to convert type: Struct<'id':Int32,'s':String> to Struct<'id':Uint64,'s':Utf8?>"
+    }
+   },
+   "typing_runtime": {
+    "actual": {
+     "failed_casts_null": true,
+     "division_by_zero_null": true,
+     "division_type": "Optional<Int32>",
+     "unwrap_fails_at_runtime": true,
+     "eq_null_finds_nothing": true,
+     "eq_null_warns": true,
+     "is_null_finds": true
+    },
+    "outcome": "match"
+   },
+   "implicit_casts": {
+    "actual": {
+     "int32_overflow_wraps": true,
+     "int64_overflow_wraps": true,
+     "mixed_sign_goes_negative": true,
+     "mixed_sign_only_warns": true,
+     "unsigned_literal_correct": true,
+     "widening": [
+      "Int64",
+      "Double"
+     ],
+     "sum_type": "Optional<Uint64>",
+     "mixed_compare_correct": true
+    },
+    "outcome": "match",
+    "mixed_sign": {
+     "u": 3000000000,
+     "p": -1294967295,
+     "q": 3000000001,
+     "t": "Optional<Int32>"
+    },
+    "listings": {
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql -s 'SELECT u, u + 1 AS p, u + 1u AS q, FormatType(TypeOf(u + 1)) AS t FROM t WHERE id = 10'": [
+      "{\"u\":3000000000,\"p\":-1294967295,\"q\":3000000001,\"t\":\"Optional<Int32>\"}",
+      "Status: SUCCESS",
+      "Issues:",
+      "<main>: Warning: Type annotation, code: 1030",
+      "    <main>:1:1: Warning: At function: RemovePrefixMembers, At function: PersistableRepr, At function: SqlProject, At tuple",
+      "        <main>:1:1: Warning: At function: SqlProjectItem, At lambda",
+      "            <main>:1:13: Warning: At function: +",
+      "                <main>:1:13: Warning: Integral type implicit bitcast: Optional<Uint32> and Int32, code: 1107",
+      "        <main>:1:1: Warning: At function: SqlProjectItem, At lambda",
+      "            <main>:1:36: Warning: At function: FormatType",
+      "                <main>:1:47: Warning: At function: TypeOf",
+      "                    <main>:1:56: Warning: At function: +",
+      "                        <main>:1:56: Warning: Integral type implicit bitcast: Optional<Uint32> and Int32, code: 1107"
+     ]
+    }
+   },
+   "plans": {
+    "actual": {
+     "point_lookup": true,
+     "point_one_row_one_partition": true,
+     "range_scan": true,
+     "range_one_partition": true,
+     "full_scan_by_column": true,
+     "full_scan_reads_all": true,
+     "group_by_shuffles": true
+    },
+    "outcome": "match",
+    "rows": 20000,
+    "below_bound": 5001,
+    "reads": {
+     "point": {
+      "users": [
+       1,
+       1
+      ]
+     },
+     "range": {
+      "users": [
+       5001,
+       1
+      ]
+     },
+     "full": {
+      "users": [
+       20000,
+       4
+      ]
+     },
+     "group": {
+      "users": [
+       20000,
+       4
+      ]
+     }
+    },
+    "listings": {
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT * FROM users WHERE id = 922337203685477ul'": [
+      "┌────────┬────────┬────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                                                             │",
+      "├────────┼────────┼────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                                                          │",
+      "│ 0      │ 1      │ 0      │ └──> TablePointLookup (Table: users, ReadRange: [\"id (922337203685477)\"], ReadColumns: [\"city\",\"email\",\"id\",\"score\"]) │",
+      "└────────┴────────┴────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT * FROM users WHERE email = \"u5@example.com\"u'": [
+      "┌────────┬────────┬────────┬──────────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                                │",
+      "├────────┼────────┼────────┼──────────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                             │",
+      "│ 0      │ 0      │ 0      │ └─┬> Filter (email == \"u5@example.com\")                                                  │",
+      "│ 0      │ 0      │ 0      │   └──> TableFullScan (Table: users, ReadColumns: [\"id (-∞, +∞)\",\"city\",\"email\",\"score\"]) │",
+      "└────────┴────────┴────────┴──────────────────────────────────────────────────────────────────────────────────────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT city, COUNT(*) AS n FROM users GROUP BY city'": [
+      "┌────────┬────────┬────────┬────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                      │",
+      "├────────┼────────┼────────┼────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                   │",
+      "│        │        │        │ └─┬> Aggregate (Phase: Final)                                                  │",
+      "│        │        │        │   └─┬> HashShuffle (KeyColumns: [\"city\"], HashFunc: \"HashV1\")                  │",
+      "│        │        │        │     └─┬> Aggregate (GroupBy: city, Aggregation: {SUM(1)}, Phase: Intermediate) │",
+      "│ 0      │ 0      │ 0      │       └──> TableFullScan (Table: users, ReadColumns: [\"id (-∞, +∞)\",\"city\"])   │",
+      "└────────┴────────┴────────┴────────────────────────────────────────────────────────────────────────────────┘"
+     ]
+    }
+   },
+   "index_read": {
+    "actual": {
+     "index_chosen_without_view": true,
+     "index_reads_one_row_each": true,
+     "function_loses_index": true,
+     "covering_reads_only_index": true,
+     "not_covering_reads_table_per_row": true,
+     "stage_chain": [
+      {
+       "reads": {
+        "users/idx_email/indexImplTable": 1
+       },
+       "out": 1,
+       "stage": 0
+      },
+      "TableLookup",
+      {
+       "reads": {
+        "users": 1
+       },
+       "out": 1,
+       "stage": 1
+      },
+      "UnionAll",
+      {
+       "reads": {},
+       "out": 1,
+       "stage": 2
+      }
+     ],
+     "index_stage_reads_only_key": true
+    },
+    "outcome": "match",
+    "city_rows": 400,
+    "reads": {
+     "auto": {
+      "users": [
+       1,
+       1
+      ],
+      "users/idx_email/indexImplTable": [
+       1,
+       1
+      ]
+     },
+     "function": {
+      "users": [
+       20000,
+       4
+      ]
+     },
+     "covered": {
+      "users/idx_city/indexImplTable": [
+       400,
+       1
+      ]
+     },
+     "not_covered": {
+      "users": [
+       400,
+       4
+      ],
+      "users/idx_city/indexImplTable": [
+       400,
+       1
+      ]
+     }
+    },
+    "listings": {
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT * FROM users WHERE email = \"u5@example.com\"u'": [
+      "┌────────┬────────┬────────┬───────────────────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                                         │",
+      "├────────┼────────┼────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                                      │",
+      "│ 0      │ 1      │ 0      │ └──> TableLookup (Table: users, Columns: [\"city\",\"email\",\"id\",\"score\"], LookupKeyColumns: [\"id\"]) │",
+      "└────────┴────────┴────────┴───────────────────────────────────────────────────────────────────────────────────────────────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT city, score FROM users WHERE city = \"c7\"u'": [
+      "┌────────┬────────┬────────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                                                          │",
+      "├────────┼────────┼────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                                                       │",
+      "│ 0      │ 1      │ 0      │ └──> TableRangeScan (Table: indexImplTable, ReadRange: [\"city (c7)\",\"id (-∞, +∞)\"], ReadColumns: [\"city\",\"score\"]) │",
+      "└────────┴────────┴────────┴────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT city, email FROM users WHERE city = \"c7\"u'": [
+      "┌────────┬────────┬────────┬──────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                            │",
+      "├────────┼────────┼────────┼──────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                         │",
+      "│ 0      │ 1      │ 0      │ └──> TableLookup (Table: users, Columns: [\"city\",\"email\"], LookupKeyColumns: [\"id\"]) │",
+      "└────────┴────────┴────────┴──────────────────────────────────────────────────────────────────────────────────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --stats full -s 'SELECT * FROM users WHERE email = \"u5@example.com\"u' | grep -E '^ *(ResultSet|└──[A-Z<]|PhysicalStageId|Tasks|OutputRows|Table: )'": [
+      "ResultSet",
+      "└──Collect",
+      "   OutputRows: {\"Count\":1,\"Max\":1,\"Sum\":1,\"Min\":1}",
+      "   PhysicalStageId: 2",
+      "   Tasks: 1",
+      "   └──<UnionAll>",
+      "      └──Collect",
+      "         Table: [{\"Path\":\"\\/local\\/users\",\"ReadBytes\":{\"Count\":1,\"Max\":32,\"Sum\":32,\"Min\":32},\"ReadRows\":{\"Count\":1,\"Max\":1,\"Sum\":1,\"Min\":1}}]",
+      "         OutputRows: {\"Count\":1,\"Max\":1,\"Sum\":1,\"Min\":1}",
+      "         PhysicalStageId: 1",
+      "         Tasks: 1",
+      "         └──<TableLookup>",
+      "            └──Collect",
+      "               Table: [{\"Path\":\"\\/local\\/users\\/idx_email\\/indexImplTable\",\"ReadBytes\":{\"Count\":1,\"Max\":8,\"Sum\":8,\"Min\":8},\"ReadRows\":{\"Count\":1,\"Max\":1,\"Sum\":1,\"Min\":1}}]",
+      "               OutputRows: {\"Count\":1,\"Max\":1,\"Sum\":1,\"Min\":1}",
+      "               PhysicalStageId: 0",
+      "               Tasks: 1",
+      "               └──TableRangeScan (Scan: Parallel, E-Size: 0, ReadRange: [\"email (u5@example.com)\",\"id (-∞, +∞)\"], Inputs: [], Path: /local/users/idx_email/indexImplTable, E-Rows: 1, Table: users/idx_email/indexImplTable, ReadColumns: [\"id\"], E-Cost: 0)"
+     ]
+    }
+   },
+   "index_write": {
+    "actual": {
+     "plain_not_planned": true,
+     "sync_planned": true,
+     "async_not_planned": true,
+     "sync_write_reads_table": true,
+     "plain_write_does_not_read": true,
+     "async_rejected_in_serializable": true,
+     "async_readable_stale_ro": true,
+     "async_not_chosen_automatically": true
+    },
+    "outcome": "match",
+    "batch": 30,
+    "planned~": {
+     "w_plain": 2,
+     "w_sync": 32,
+     "w_async": 0
+    },
+    "reads_sync": {
+     "w_sync": [
+      1,
+      1
+     ],
+     "w_sync/i/indexImplTable": [
+      0,
+      1
+     ]
+    },
+    "async_error": "<main>: Error: Read operation can be performed on async index table: [72057594046678944:54:2] only with StaleRO isolation level, code: 2029"
+   },
+   "joins": {
+    "actual": {
+     "key_join_lookup": true,
+     "key_join_reads_few": true,
+     "column_join_map": true,
+     "column_join_full_scan": true,
+     "matches": [
+      10,
+      200
+     ]
+    },
+    "outcome": "match",
+    "reads": {
+     "by_key": {
+      "orders": [
+       10,
+       1
+      ],
+      "users": [
+       10,
+       1
+      ]
+     },
+     "by_column": {
+      "orders": [
+       10,
+       1
+      ],
+      "users": [
+       20000,
+       4
+      ]
+     }
+    },
+    "listings": {
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT o.oid, u.email FROM orders AS o JOIN users AS u ON u.id = o.uid WHERE o.oid < 92233720368547750ul'": [
+      "┌────────┬────────┬────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                                                         │",
+      "├────────┼────────┼────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                                                      │",
+      "│        │        │        │ └─┬> InnerJoin (Lookup)                                                                                           │",
+      "│        │        │        │   └─┬> Lookup (LookupKeyColumns: [\"id\"])                                                                          │",
+      "│ 0      │ 1      │ 0      │     ├─┬> Filter (Exist(uid))                                                                                      │",
+      "│ 0      │ 1      │ 0      │     │ └──> TableRangeScan (Table: orders, ReadRange: [\"oid (-∞, 92233720368547750)\"], ReadColumns: [\"oid\",\"uid\"]) │",
+      "│ 0      │ 1      │ 0      │     └──> TableLookup (Table: users, Columns: [\"email\",\"id\"], LookupKeyColumns: [\"id\"])                            │",
+      "└────────┴────────┴────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT o.oid, u.email FROM orders AS o JOIN users AS u ON u.score = o.amount WHERE o.oid < 92233720368547750ul'": [
+      "┌────────┬────────┬────────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                                                          │",
+      "├────────┼────────┼────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                                                       │",
+      "│ 2      │ 0      │ 0      │ └─┬> InnerJoin (Map) (o.amount = u.score)                                                                          │",
+      "│ 0      │ 1      │ 0      │   ├─┬> Filter (Exist(amount))                                                                                      │",
+      "│ 0      │ 1      │ 0      │   │ └──> TableRangeScan (Table: orders, ReadRange: [\"oid (-∞, 92233720368547750)\"], ReadColumns: [\"amount\",\"oid\"]) │",
+      "│ 0      │ 0      │ 0      │   └──> TableFullScan (Table: users, ReadColumns: [\"id (-∞, +∞)\",\"email\",\"score\"])                                  │",
+      "└────────┴────────┴────────┴────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘"
+     ]
+    }
+   }
+  }
+ }
+}

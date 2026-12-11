@@ -1,0 +1,166 @@
+{
+ "session": "20261029T190808Z",
+ "published": {
+  "checks": {
+   "control": {
+    "actual": {
+     "rows_loaded_split_on": true,
+     "rows_loaded_split_off": true
+    },
+    "outcome": "match",
+    "cli_version": [
+     "YDB CLI 2.29.0"
+    ]
+   },
+   "tablets": {
+    "actual": {
+     "four_partitions": true,
+     "tablet_per_partition_4": true,
+     "one_partition": true,
+     "tablet_per_partition_1": true,
+     "tablet_types": [
+      "DataShard"
+     ]
+    },
+    "outcome": "match"
+   },
+   "restart": {
+    "actual": {
+     "same_tablet_ids": true,
+     "generation_increased": true
+    },
+    "outcome": "match",
+    "generations": {
+     "before": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "after": [
+      2,
+      2,
+      2,
+      2
+     ]
+    }
+   },
+   "split": {
+    "actual": {
+     "every_partition_under_threshold": true,
+     "partitions_at_least_data_over_threshold": true,
+     "split_off_partitions": 1
+    },
+    "outcome": "match",
+    "split_on_partitions~": 24,
+    "largest_partition_mb~": 0.89,
+    "data_mb~": 15.7,
+    "rows": 16000,
+    "threshold_mb": 1
+   },
+   "storage": {
+    "actual": {
+     "erasure": [
+      "none"
+     ],
+     "pdisks": 1
+    },
+    "outcome": "match",
+    "groups~": 3
+   },
+   "geometry": {
+    "actual": {
+     "erasure": [
+      "mirror-3-dc"
+     ],
+     "pdisks": 9,
+     "database_nodes": 1,
+     "zone_is_realm_in_every_group": true
+    },
+    "outcome": "match",
+    "realms": {
+     "0": [
+      [
+       1,
+       4,
+       7
+      ],
+      [
+       2,
+       5,
+       8
+      ],
+      [
+       3,
+       6,
+       9
+      ]
+     ],
+     "2181038080": [
+      [
+       1,
+       4,
+       7
+      ],
+      [
+       2,
+       5,
+       8
+      ],
+      [
+       3,
+       6,
+       9
+      ]
+     ]
+    }
+   },
+   "disaggregation": {
+    "actual": {
+     "scaled_to_two": true,
+     "snapshot_before_kill_complete": true,
+     "dead_node_tablets_moved": true,
+     "other_tablets_stayed": true,
+     "same_tablets_after_node_loss": true,
+     "rows_intact": true
+    },
+    "outcome": "match",
+    "move_seconds~": 10.4,
+    "node_changed_on_scale~": true,
+    "idle_nodes~": 1,
+    "tablets_on_dead_node~": 8,
+    "tablets_on_other_node~": 0,
+    "tablets": 8
+   },
+   "az_loss": {
+    "actual": {
+     "isolation_blocks_zone_traffic": true,
+     "traffic_outside_zone_open": true,
+     "isolation_lasted_full_period": true,
+     "all_zone_vdisks_not_ready": true,
+     "zone_down_until_release": true,
+     "observation_gaps_within_10s": true,
+     "other_vdisks_ready_throughout": true,
+     "writes_acked_during_confirmed_outage": true,
+     "ack_gaps_within_10s": true,
+     "acked_writes_present": true,
+     "recovered": true
+    },
+    "outcome": "match",
+    "acked~": 534,
+    "failed~": 0,
+    "acked_while_isolated~": 330,
+    "failed_while_isolated~": 0,
+    "isolated_seconds~": 62.6,
+    "zone_vdisks": 6,
+    "zone_down_seconds~": 59.8,
+    "zone_down_polls~": 19,
+    "polls~": 19,
+    "outage_seconds~": 57.3,
+    "acked_during_outage~": 304,
+    "ack_gap_seconds~": 0.4,
+    "poll_gap_seconds~": 3.2
+   }
+  }
+ }
+}

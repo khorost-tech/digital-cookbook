@@ -1,0 +1,160 @@
+{
+ "written": "2026-10-30, до первого прогона стенда; после разведочных запросов вручную на том же образе (их числа не публикуются).",
+ "hypotheses": {
+  "typing_compile": "Типы проверяются до исполнения: Int32 + String и сравнение ключа Uint64 со строкой — ошибка типизации (GENERIC_ERROR, Type annotation). Скрипт с такой ошибкой отвергается целиком: UPSERT перед ошибочной инструкцией не применяется. Литерал -5 в колонку Uint32 отвергается, литерал 5 — принимается (литерал, который помещается, приводится). Строковый литерал без суффикса — String; как литерал он ложится в колонку Utf8, а вычисленная строка String — нет.",
+  "typing_runtime": "Там, где значение неизвестно до исполнения, YQL не падает, а возвращает NULL: неудачный CAST (строка в число, 300 в Uint8), целочисленное деление и остаток на ноль; тип 7 / 0 — Optional<Int32>. Unwrap пустого значения — ошибка исполнения (PRECONDITION_FAILED). Сравнение с NULL через = не находит ничего (с предупреждением 4529), IS NULL — находит.",
+  "implicit_casts": "Неявные приведения есть, и не все безопасны. Переполнение Int32 и Int64 заворачивается молча. Uint32-колонка со значением 3 000 000 000 плюс литерал 1 (Int32) даёт отрицательное число: приведение «implicit bitcast» с предупреждением 1107, запрос успешен; с литералом 1u — верный результат. Расширение типов работает: Int32 + Int64 — Int64, Int32 + Double — Double, SUM(Uint32) — Uint64. Сравнения разных знаковостей корректны: -1 < 1u — true.",
+  "plans": "Таблица users: 20 000 строк, четыре партиции. Равенство по ключу — TablePointLookup, одна строка, одна партиция. Диапазон ключа на четверть пространства — TableRangeScan, 5000 строк, одна партиция. Условие на неключевую колонку — TableFullScan: все 20 000 строк из четырёх партиций. GROUP BY — двухфазная агрегация с HashShuffle между фазами.",
+  "index_read": "После синхронного индекса по email тот же запрос без VIEW использует индекс: в плане TableLookup, прочитано по одной строке из индекса и из таблицы. Функция над колонкой лишает индекса: TableFullScan, 20 000 строк. Покрывающий индекс (COVER) отвечает сам: читается только таблица индекса. Без покрытия добавляется поиск по основной таблице — по строке на каждую найденную.",
+  "index_write": "Однострочная запись в таблицу без индекса и с асинхронным индексом не проходит через координатор (прирост TxPlanned меньше половины пачки — фон), с синхронным — проходит (прирост не меньше пачки). Запись в таблицу с синхронным индексом читает основную таблицу, без индекса — не читает. Асинхронный индекс в serializable читать нельзя (PRECONDITION_FAILED, код 2029), в StaleRO — можно; автоматический выбор его не использует (TableFullScan).",
+  "joins": "JOIN по ключу users — InnerJoin (Lookup): из users читаются только нужные строки одной партиции. JOIN по неключевой колонке — InnerJoin (Map) с полным сканом users: 20 000 строк из четырёх партиций."
+ },
+ "checks": {
+  "typing_compile": {
+   "add_int_string_rejected": true,
+   "compare_key_string_rejected": true,
+   "script_rejected_whole": true,
+   "earlier_upsert_not_applied": true,
+   "negative_into_unsigned_rejected": true,
+   "fitting_literal_accepted": true,
+   "computed_string_into_utf8_rejected": true,
+   "literal_string_into_utf8_accepted": true,
+   "literal_types": [
+    "String",
+    "Int32",
+    "Uint32"
+   ]
+  },
+  "typing_runtime": {
+   "failed_casts_null": true,
+   "division_by_zero_null": true,
+   "division_type": "Optional<Int32>",
+   "unwrap_fails_at_runtime": true,
+   "eq_null_finds_nothing": true,
+   "eq_null_warns": true,
+   "is_null_finds": true
+  },
+  "implicit_casts": {
+   "int32_overflow_wraps": true,
+   "int64_overflow_wraps": true,
+   "mixed_sign_goes_negative": true,
+   "mixed_sign_only_warns": true,
+   "unsigned_literal_correct": true,
+   "widening": [
+    "Int64",
+    "Double"
+   ],
+   "sum_type": "Optional<Uint64>",
+   "mixed_compare_correct": true
+  },
+  "plans": {
+   "point_lookup": true,
+   "point_one_row_one_partition": true,
+   "range_scan": true,
+   "range_one_partition": true,
+   "full_scan_by_column": true,
+   "full_scan_reads_all": true,
+   "group_by_shuffles": true
+  },
+  "index_read": {
+   "index_chosen_without_view": true,
+   "index_reads_one_row_each": true,
+   "function_loses_index": true,
+   "covering_reads_only_index": true,
+   "not_covering_reads_table_per_row": true
+  },
+  "index_write": {
+   "plain_not_planned": true,
+   "sync_planned": true,
+   "async_not_planned": true,
+   "sync_write_reads_table": true,
+   "plain_write_does_not_read": true,
+   "async_rejected_in_serializable": true,
+   "async_readable_stale_ro": true,
+   "async_not_chosen_automatically": true
+  },
+  "joins": {
+   "key_join_lookup": true,
+   "key_join_reads_few": true,
+   "column_join_map": true,
+   "column_join_full_scan": true
+  }
+ },
+ "revision_stage1_probe": {
+  "written": "2026-10-30, после пробного прогона и до сессий.",
+  "findings": {
+   "plans": "Граница диапазона 2^62 совпадает с границей первой партиции, но под неё попадают ключи i * 922337203685477 для i = 0..5000 — это 5001 строка, а не 5000: ошибка в арифметике гипотезы, не в YDB. Проверка range_one_partition теперь сравнивает с числом ключей ниже границы, посчитанным той же формулой; одна партиция — как и было.",
+   "index_write": "Парсер статистики складывал все rows внутри table_access — и reads, и updates; запись без индекса показала 1 «прочитанную» строку, хотя это была записанная. Теперь считаются только reads. Гипотезы не меняются."
+  },
+  "checks": {}
+ },
+ "revision_stage2_review": {
+  "written": "2026-10-30, после рецензии и до прогона; формат вывода --stats full разведан вручную на том же образе (его числа не публикуются), исходы новых проверок типизации и соединений не проверялись.",
+  "hypotheses": {
+   "typing_compile": "Неявное приведение String → Utf8 разрешено для литерала после проверки, что он — корректный UTF-8: литерал \"\\xff\" в колонку Utf8 отвергается на типизации. На выражение типа String правило не распространяется; исправления — строить выражение из Utf8 (\"a\"u || \"b\"u) или привести явно CAST(... AS Utf8), который даёт Optional<Utf8> и ложится в необязательную колонку.",
+   "index_read": "Исполненный план (--stats full) запроса по email без VIEW — три стадии: стадия 0 читает из таблицы индекса одну строку и только колонку ключа id, соединение TableLookup передаёт ключ стадии 1, та читает одну строку users, соединение UnionAll — стадии 2, которая отдаёт одну строку результата.",
+   "joins": "Два соединения — разные отношения, а не два способа одной задачи: по уникальному ключу id каждый из 10 заказов находит одного пользователя (10 строк результата), по неуникальной score — каждый находит 20 пользователей с тем же score (200 строк)."
+  },
+  "checks": {
+   "typing_compile": {
+    "add_int_string_rejected": true,
+    "compare_key_string_rejected": true,
+    "script_rejected_whole": true,
+    "earlier_upsert_not_applied": true,
+    "negative_into_unsigned_rejected": true,
+    "fitting_literal_accepted": true,
+    "computed_string_into_utf8_rejected": true,
+    "literal_string_into_utf8_accepted": true,
+    "literal_types": [
+     "String",
+     "Int32",
+     "Uint32"
+    ],
+    "computed_utf8_into_utf8_accepted": true,
+    "cast_string_into_utf8_accepted": true,
+    "invalid_utf8_literal_rejected": true
+   },
+   "index_read": {
+    "index_chosen_without_view": true,
+    "index_reads_one_row_each": true,
+    "function_loses_index": true,
+    "covering_reads_only_index": true,
+    "not_covering_reads_table_per_row": true,
+    "index_stage_reads_only_key": true,
+    "stage_chain": [
+     {
+      "stage": 0,
+      "reads": {
+       "users/idx_email/indexImplTable": 1
+      },
+      "out": 1
+     },
+     "TableLookup",
+     {
+      "stage": 1,
+      "reads": {
+       "users": 1
+      },
+      "out": 1
+     },
+     "UnionAll",
+     {
+      "stage": 2,
+      "reads": {},
+      "out": 1
+     }
+    ]
+   },
+   "joins": {
+    "key_join_lookup": true,
+    "key_join_reads_few": true,
+    "column_join_map": true,
+    "column_join_full_scan": true,
+    "matches": [
+     10,
+     200
+    ]
+   }
+  }
+ }
+}

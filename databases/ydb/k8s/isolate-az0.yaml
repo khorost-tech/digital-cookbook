@@ -1,0 +1,15 @@
+# Изоляция зоны az-0: весь входящий и исходящий трафик подов хранения с меткой cookbook-isolate=az-0 запрещён.
+# Опыт 01/az_loss сам вешает метку на поды зоны (ydb-storage-0, -3, -6), применяет политику на 60 секунд и снимает её.
+# Выбирать поды по statefulset.kubernetes.io/pod-name нельзя: Cilium эту метку в идентичность пода не включает,
+# и политика не выбирает ни одного пода. По новой метке Cilium применяет политику примерно через 20 секунд
+# и рвёт в том числе уже установленные соединения.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: isolate-az0
+  namespace: cookbook-ydb
+spec:
+  podSelector:
+    matchLabels:
+      cookbook-isolate: az-0
+  policyTypes: [Ingress, Egress]

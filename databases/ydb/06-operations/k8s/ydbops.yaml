@@ -1,0 +1,31 @@
+# Права для ydbops в поде ydb-client: в Kubernetes-режиме он перезапускает узел удалением его пода
+# (StatefulSet пересоздаёт под), а когда можно — решает CMS. Только поды и только в cookbook-ydb.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ydbops
+  namespace: cookbook-ydb
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ydbops
+  namespace: cookbook-ydb
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ydbops
+  namespace: cookbook-ydb
+subjects:
+  - kind: ServiceAccount
+    name: ydbops
+    namespace: cookbook-ydb
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ydbops

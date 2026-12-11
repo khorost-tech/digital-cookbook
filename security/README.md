@@ -8,7 +8,7 @@
 | [`keycloak/`](keycloak/) | Keycloak как готовый IdP: realms и clients, потоки аутентификации, деплой и интеграция сервисов | [статья](https://khorost.tech/security/keycloak-when-to-use-idp/) |
 | [`pixelsmash/`](pixelsmash/) | CVE-2026-8461 в декодерах FFmpeg: оборонительный стенд — аудит-скрипты и песочница для декодирования недоверенного видео | [статья](https://khorost.tech/security/pixelsmash-ffmpeg/) |
 | [`tls-fundamentals/`](tls-fundamentals/) | Фундамент TLS: матрица сломов цепочки доверия на четырёх клиентах, взаимное рукопожатие, имя сервера открытым текстом до шифрования, метка о понижении версии, число сообщений в 1.2 против 1.3 | [статья](https://khorost.tech/security/tls-fundamentals/) |
-| [`mtls/`](mtls/) | mTLS между сервисами на Go и Java: identity по SPIFFE ID против проверки одной цепочки, отзыв по CRL и просроченный CRL, ротация серверного сертификата без перезапуска, обновление cert-manager и когда его видит под | 🔜 скоро |
+| [`mtls/`](mtls/) | mTLS между сервисами на Go и Java: identity по SPIFFE ID против проверки одной цепочки, отзыв по CRL и просроченный CRL, ротация серверного сертификата без перезапуска, обновление cert-manager и когда его видит под | [статья](https://khorost.tech/security/backend-mtls-certificates/) |
 | [`untrusted-input/`](untrusted-input/) | Недоверенный ввод: инвентаризация источников, обнаружение тихого повреждения данных и трёхролевой конвейер обработки файлов с изоляцией | [статья](https://khorost.tech/security/vendored-dependencies-blind-spot/) |
 
 ---

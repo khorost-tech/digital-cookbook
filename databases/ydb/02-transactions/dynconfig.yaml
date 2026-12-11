@@ -1,0 +1,12 @@
+# Динамическая конфигурация узла для статьи 02: включает запись в режиме snapshot isolation
+# (в YDB 26.2 по умолчанию выключена — сервер отвечает «Writes aren't supported for Snapshot Isolation»).
+# Применяется на лету: ydb -e grpc://localhost:2136 -d /local admin config replace -f dynconfig.yaml
+metadata:
+  kind: MainConfig
+  cluster: ""
+  version: 0
+config:
+  table_service_config:
+    enable_snapshot_isolation_rw: true
+allowed_labels: {}
+selector_config: []

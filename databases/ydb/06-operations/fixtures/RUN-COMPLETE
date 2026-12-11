@@ -1,0 +1,7 @@
+{
+ "fixtures": {
+  "checks.jsonl": "5bfec7adc3a1da12ee7717798c82fe576e5e921a979bbf259d9ec1ad93691215"
+ },
+ "tests": 11,
+ "sabotages": 10
+}

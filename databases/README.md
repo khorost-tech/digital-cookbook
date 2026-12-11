@@ -23,6 +23,7 @@
 | [`timeseries/`](timeseries/) | TimescaleDB, Prometheus и VictoriaMetrics на одних рядах: отсечение чанков, continuous aggregate на свежих, опоздавших и удалённых данных, байт на точку, память на ряд, increase() в двух системах, бесплатные сборки | [статья](https://khorost.tech/databases/timeseries-databases/) |
 | [`transactions/`](transactions/) | Транзакции и изоляция: реляционные, KV/документные, брокеры, мульти-хранилище | [статья](https://khorost.tech/databases/transactions-brokers-rabbitmq-kafka/) |
 | [`wal/`](wal/) | WAL и его аналоги: PostgreSQL, MySQL, MongoDB, SQLite, Redis, CDC/Debezium | [статья](https://khorost.tech/databases/) |
+| [`ydb/`](ydb/) | YDB 26.2: один узел и кластер mirror-3-dc на Kubernetes — таблетки и поколения, деление таблиц, Distributed Storage, отказ вычислительного узла, потеря зоны; дальше — транзакции, YQL, row/column, топики и CDC, эксплуатация | 🔜 скоро |
 
 ---
 

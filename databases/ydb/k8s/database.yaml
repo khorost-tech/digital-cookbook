@@ -1,0 +1,25 @@
+# База /Root/stand: вычислительные (динамические) узлы отдельно от узлов хранения.
+# nodes меняется в опыте с дезагрегацией: 1 → 2, данные при этом не переезжают.
+apiVersion: ydb.tech/v1alpha1
+kind: Database
+metadata:
+  name: stand
+  namespace: cookbook-ydb
+spec:
+  image:
+    name: cr.yandex/crptqonuodf51kdj7a7d/ydb:26.2.1.14
+  nodes: 1
+  # PDisk — файл, SYS_RAWIO ему не нужен, но оператор 0.8.0 добавляет эту capability всегда,
+  # даже поверх drop: ALL. Поэтому namespace cookbook-ydb — с политикой Pod Security privileged.
+  securityContext:
+    privileged: false
+    capabilities: {drop: ["ALL"]}
+  storageClusterRef:
+    name: ydb-storage
+  resources:
+    storageUnits:
+      - count: 1
+        unitKind: ssd
+    containerResources:
+      requests: {cpu: 200m, memory: 512Mi}
+      limits: {memory: 1536Mi}

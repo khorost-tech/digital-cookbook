@@ -1,0 +1,323 @@
+{
+ "session": "20261031T162201Z",
+ "published": {
+  "checks": {
+   "records": {
+    "actual": {
+     "topic_partitions_match_table": true,
+     "initial_scan_delivers_existing": true,
+     "insert_has_new_only": true,
+     "update_has_old_and_new": true,
+     "delete_is_erase_with_old": true,
+     "every_record_has_ts": true
+    },
+    "outcome": "match",
+    "kinds": {
+     "A": [
+      "update+new",
+      "update+old+new"
+     ],
+     "C": [
+      "erase+old",
+      "update+new",
+      "update+old+new"
+     ]
+    },
+    "listings~": {
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local topic read acc/f --consumer shown --format newline-delimited --limit 1000": [
+      "{\"update\":{},\"newImage\":{\"bal\":100},\"key\":[1],\"ts\":[1793463568630,281474976710664]}",
+      "{\"update\":{},\"newImage\":{\"bal\":5},\"key\":[9223372036854775809],\"ts\":[1793463576000,18446744073709551615]}",
+      "{\"update\":{},\"newImage\":{\"bal\":90},\"key\":[1],\"ts\":[1793463576470,281474976710678],\"oldImage\":{\"bal\":100}}",
+      "{\"update\":{},\"newImage\":{\"bal\":1},\"key\":[9223372036854775809],\"ts\":[1793463576480,18446744073709551615],\"oldImage\":{\"bal\":5}}",
+      "{\"update\":{},\"newImage\":{\"bal\":2},\"key\":[9223372036854775809],\"ts\":[1793463577000,18446744073709551615],\"oldImage\":{\"bal\":1}}",
+      "{\"update\":{},\"newImage\":{\"bal\":3},\"key\":[9223372036854775809],\"ts\":[1793463577000,18446744073709551615],\"oldImage\":{\"bal\":2}}",
+      "{\"update\":{},\"newImage\":{\"bal\":4},\"key\":[9223372036854775809],\"ts\":[1793463577000,18446744073709551615],\"oldImage\":{\"bal\":3}}",
+      "{\"update\":{},\"newImage\":{\"bal\":5},\"key\":[9223372036854775809],\"ts\":[1793463578000,18446744073709551615],\"oldImage\":{\"bal\":4}}",
+      "{\"update\":{},\"newImage\":{\"bal\":6},\"key\":[9223372036854775809],\"ts\":[1793463578000,18446744073709551615],\"oldImage\":{\"bal\":5}}",
+      "{\"update\":{},\"newImage\":{\"bal\":7},\"key\":[9223372036854775809],\"ts\":[1793463579000,18446744073709551615],\"oldImage\":{\"bal\":6}}",
+      "{\"update\":{},\"newImage\":{\"bal\":8},\"key\":[9223372036854775809],\"ts\":[1793463579000,18446744073709551615],\"oldImage\":{\"bal\":7}}",
+      "{\"update\":{},\"newImage\":{\"bal\":9},\"key\":[9223372036854775809],\"ts\":[1793463579000,18446744073709551615],\"oldImage\":{\"bal\":8}}",
+      "{\"update\":{},\"newImage\":{\"bal\":10},\"key\":[9223372036854775809],\"ts\":[1793463580000,18446744073709551615],\"oldImage\":{\"bal\":9}}",
+      "{\"update\":{},\"newImage\":{\"bal\":11},\"key\":[9223372036854775809],\"ts\":[1793463580000,18446744073709551615],\"oldImage\":{\"bal\":10}}",
+      "{\"update\":{},\"newImage\":{\"bal\":12},\"key\":[9223372036854775809],\"ts\":[1793463580000,18446744073709551615],\"oldImage\":{\"bal\":11}}",
+      "{\"update\":{},\"newImage\":{\"bal\":13},\"key\":[9223372036854775809],\"ts\":[1793463581000,18446744073709551615],\"oldImage\":{\"bal\":12}}",
+      "{\"update\":{},\"newImage\":{\"bal\":14},\"key\":[9223372036854775809],\"ts\":[1793463581000,18446744073709551615],\"oldImage\":{\"bal\":13}}",
+      "{\"update\":{},\"newImage\":{\"bal\":15},\"key\":[9223372036854775809],\"ts\":[1793463582000,18446744073709551615],\"oldImage\":{\"bal\":14}}",
+      "{\"update\":{},\"newImage\":{\"bal\":16},\"key\":[9223372036854775809],\"ts\":[1793463582000,18446744073709551615],\"oldImage\":{\"bal\":15}}",
+      "{\"update\":{},\"newImage\":{\"bal\":17},\"key\":[9223372036854775809],\"ts\":[1793463582000,18446744073709551615],\"oldImage\":{\"bal\":16}}",
+      "{\"update\":{},\"newImage\":{\"bal\":18},\"key\":[9223372036854775809],\"ts\":[1793463583000,18446744073709551615],\"oldImage\":{\"bal\":17}}",
+      "{\"update\":{},\"newImage\":{\"bal\":19},\"key\":[9223372036854775809],\"ts\":[1793463583000,18446744073709551615],\"oldImage\":{\"bal\":18}}",
+      "{\"update\":{},\"newImage\":{\"bal\":20},\"key\":[9223372036854775809],\"ts\":[1793463583000,18446744073709551615],\"oldImage\":{\"bal\":19}}",
+      "{\"erase\":{},\"key\":[9223372036854775809],\"ts\":[1793463584000,18446744073709551615],\"oldImage\":{\"bal\":20}}",
+      "{\"update\":{},\"newImage\":{\"bal\":100},\"key\":[4611686018427387905],\"ts\":[1793463568630,281474976710664]}",
+      "{\"update\":{},\"newImage\":{\"bal\":110},\"key\":[4611686018427387905],\"ts\":[1793463576470,281474976710678],\"oldImage\":{\"bal\":100}}"
+     ]
+    }
+   },
+   "transactions": {
+    "actual": {
+     "aborted_tx_no_records": true,
+     "cross_shard_tx_same_ts": true,
+     "per_key_order": true,
+     "single_row_txid_max": true
+    },
+    "outcome": "match",
+    "records": 26,
+    "c_records": 22,
+    "aborted_status": "PRECONDITION_FAILED"
+   },
+   "consumers": {
+    "actual": {
+     "second_consumer_reads_all": true,
+     "committed_reread_empty": true,
+     "uncommitted_reread_same": true
+    },
+    "outcome": "match",
+    "counts": [
+     26,
+     0,
+     26,
+     26
+    ]
+   },
+   "barriers": {
+    "actual": {
+     "barriers_in_every_partition": true,
+     "barriers_monotone": true,
+     "no_change_behind_barrier": true,
+     "boundary_covers_writes": true
+    },
+    "outcome": "match",
+    "writes": 8,
+    "data_records": 8,
+    "per_partition~": {
+     "0": [
+      11,
+      5
+     ],
+     "1": [
+      11,
+      0
+     ],
+     "2": [
+      11,
+      2
+     ],
+     "3": [
+      11,
+      1
+     ]
+    },
+    "boundary_lag_steps~": 0
+   },
+   "transfer": {
+    "actual": {
+     "delivered_all": true,
+     "values_match": true,
+     "own_consumer_added": true,
+     "naive_erase_leaves_null_row": true,
+     "erase_flagged": true
+    },
+    "outcome": "match",
+    "consumers": [
+     0,
+     2
+    ],
+    "after_delete": {
+     "naive": [
+      {
+       "id": 1,
+       "bal": null
+      }
+     ],
+     "flagged": [
+      {
+       "id": 1,
+       "bal": null,
+       "deleted": true
+      }
+     ]
+    },
+    "waited~": [
+     4,
+     0,
+     4
+    ]
+   },
+   "limits": {
+    "actual": {
+     "column_changefeed_rejected": true,
+     "retention_one_day": true
+    },
+    "outcome": "match",
+    "errors": {
+     "column_feed": [
+      "Executing ESchemeOpMkDir, code: 2003",
+      "Path does not exist, code: 2003",
+      "Query invalidated on scheme/internal error during Scheme execution, code: 2019"
+     ]
+    },
+    "retention": "1d"
+   },
+   "recovery": {
+    "actual": {
+     "replay_redelivers": true,
+     "second_crash_applies_remainder": true,
+     "idempotent_sink_matches_source": true,
+     "delete_is_tombstone": true,
+     "commit_after_apply_reread_empty": true,
+     "commit_before_apply_loses": true,
+     "single_row_ts_repeats": true,
+     "naive_sink_double_counts": true
+    },
+    "outcome": "match",
+    "counts": {
+     "first": 26,
+     "applied_before_crash": 13,
+     "replayed": 26,
+     "second_processed": 19,
+     "second_applied": 6,
+     "third_read": 26,
+     "third_applied": 7,
+     "after_commit": 0,
+     "early": 26,
+     "early_again": 0,
+     "naive": 58
+    },
+    "ts_repeats~": 12,
+    "ts_guard_matches_source~": true,
+    "source": [
+     {
+      "id": 1,
+      "bal": 90
+     },
+     {
+      "id": 4611686018427387905,
+      "bal": 110
+     }
+    ],
+    "sink": [
+     {
+      "id": 1,
+      "bal": 90,
+      "deleted": false
+     },
+     {
+      "id": 4611686018427387905,
+      "bal": 110,
+      "deleted": false
+     },
+     {
+      "id": 9223372036854775809,
+      "bal": null,
+      "deleted": true
+     }
+    ],
+    "sink_early": [
+     {
+      "id": 1,
+      "bal": 90
+     },
+     {
+      "id": 4611686018427387905,
+      "bal": 110
+     },
+     {
+      "id": 9223372036854775809,
+      "bal": 8
+     }
+    ],
+    "sink_ts~": [
+     {
+      "id": 1,
+      "bal": 90,
+      "deleted": false
+     },
+     {
+      "id": 4611686018427387905,
+      "bal": 110,
+      "deleted": false
+     },
+     {
+      "id": 9223372036854775809,
+      "bal": null,
+      "deleted": true
+     }
+    ]
+   },
+   "ownership": {
+    "actual": {
+     "memory_check_stale_write_regresses": true,
+     "tx_check_rejects_stale_owner": true,
+     "tx_check_state_unchanged": true
+    },
+    "outcome": "match",
+    "late~": {
+     "partition": 0,
+     "offset": 11,
+     "bal": 9
+    },
+    "memory~": {
+     "before": [
+      {
+       "id": 9223372036854775809,
+       "bal": null,
+       "deleted": true
+      },
+      23
+     ],
+     "after": [
+      {
+       "id": 9223372036854775809,
+       "bal": 9,
+       "deleted": false
+      },
+      11
+     ]
+    },
+    "tx~": {
+     "before": [
+      {
+       "id": 9223372036854775809,
+       "bal": null,
+       "deleted": true
+      },
+      23
+     ],
+     "after": [
+      {
+       "id": 9223372036854775809,
+       "bal": null,
+       "deleted": true
+      },
+      23
+     ]
+    }
+   },
+   "completeness": {
+    "actual": {
+     "stream_boundary_covers_paused_writes": true,
+     "sink_misses_rows_under_stream_boundary": true,
+     "transfer_position_behind_data": true,
+     "transfer_boundary_covers_after_resume": true,
+     "idle_partition_not_confirmed": true
+    },
+    "outcome": "match",
+    "writes": 8,
+    "paused_rows": 0,
+    "resumed_rows": 8,
+    "paused_transfer_boundary": true,
+    "idle_partitions": [
+     "1"
+    ],
+    "committed_after_resume~": {
+     "0": 20,
+     "1": 0,
+     "2": 17,
+     "3": 16
+    },
+    "waited~": 3
+   }
+  }
+ }
+}

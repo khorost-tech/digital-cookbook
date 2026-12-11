@@ -1,0 +1,368 @@
+{
+ "session": "20261031T085519Z",
+ "published": {
+  "checks": {
+   "layout": {
+    "actual": {
+     "column_smaller_than_row": true,
+     "portion_holds_every_column": true,
+     "chunks_share_blobs": true,
+     "chunks_more_than_portions": true,
+     "payload_compressed": true,
+     "key_barely_compressed": true,
+     "every_column_all_rows": true
+    },
+    "outcome": "match",
+    "rows": 200000,
+    "portions~": 4,
+    "waited~": 62,
+    "chunks~": {
+     "chunks": 32,
+     "blobs": 4,
+     "portions": 4,
+     "first_portion_chunks": 8,
+     "first_portion_blobs": 1
+    },
+    "sizes~": {
+     "columns": {
+      "amount": [
+       559912,
+       1600000
+      ],
+      "id": [
+       1600832,
+       1600000
+      ],
+      "kind": [
+       983256,
+       1200000
+      ],
+      "payload": [
+       1892752,
+       11688890
+      ],
+      "ts": [
+       1180304,
+       1600000
+      ],
+      "user": [
+       559184,
+       1600000
+      ]
+     },
+     "column_blob": 6776240,
+     "column_raw": 19288890,
+     "row": 26362970
+    },
+    "listings~": {
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql -s 'SELECT EntityName, SUM(BlobRangeSize) AS blob, SUM(RawBytes) AS raw, SUM(Rows) AS rows FROM `ev_col/.sys/primary_index_stats` WHERE Activity = 1 AND EntityType = \"COL\" GROUP BY EntityName ORDER BY EntityName'": [
+      "┌──────────────────┬─────────┬──────────┬────────┐",
+      "│ EntityName       │ blob    │ raw      │ rows   │",
+      "├──────────────────┼─────────┼──────────┼────────┤",
+      "│ \"_yql_plan_step\" │ 7504    │ 1600000  │ 200000 │",
+      "├──────────────────┼─────────┼──────────┼────────┤",
+      "│ \"_yql_tx_id\"     │ 7504    │ 1600000  │ 200000 │",
+      "├──────────────────┼─────────┼──────────┼────────┤",
+      "│ \"amount\"         │ 559912  │ 1600000  │ 200000 │",
+      "├──────────────────┼─────────┼──────────┼────────┤",
+      "│ \"id\"             │ 1600832 │ 1600000  │ 200000 │",
+      "├──────────────────┼─────────┼──────────┼────────┤",
+      "│ \"kind\"           │ 983256  │ 1200000  │ 200000 │",
+      "├──────────────────┼─────────┼──────────┼────────┤",
+      "│ \"payload\"        │ 1892752 │ 11688890 │ 200000 │",
+      "├──────────────────┼─────────┼──────────┼────────┤",
+      "│ \"ts\"             │ 1180304 │ 1600000  │ 200000 │",
+      "├──────────────────┼─────────┼──────────┼────────┤",
+      "│ \"user\"           │ 559184  │ 1600000  │ 200000 │",
+      "└──────────────────┴─────────┴──────────┴────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql -s 'SELECT SUM(DataSize) AS bytes, SUM(RowCount) AS rows FROM `.sys/partition_stats` WHERE Path = \"/local/ev_row\"'": [
+      "┌──────────┬────────┐",
+      "│ bytes    │ rows   │",
+      "├──────────┼────────┤",
+      "│ 26362970 │ 200000 │",
+      "└──────────┴────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql -s 'SELECT EntityName, ChunkIdx, BlobRangeOffset, BlobRangeSize, Rows FROM `ev_col/.sys/primary_index_stats` WHERE Activity = 1 ORDER BY TabletId, PortionId, BlobRangeOffset LIMIT 8'": [
+      "┌──────────────────┬──────────┬─────────────────┬───────────────┬───────┐",
+      "│ EntityName       │ ChunkIdx │ BlobRangeOffset │ BlobRangeSize │ Rows  │",
+      "├──────────────────┼──────────┼─────────────────┼───────────────┼───────┤",
+      "│ \"id\"             │ 0        │ 0               │ 397136        │ 49616 │",
+      "├──────────────────┼──────────┼─────────────────┼───────────────┼───────┤",
+      "│ \"ts\"             │ 0        │ 397136          │ 292768        │ 49616 │",
+      "├──────────────────┼──────────┼─────────────────┼───────────────┼───────┤",
+      "│ \"user\"           │ 0        │ 689904          │ 139280        │ 49616 │",
+      "├──────────────────┼──────────┼─────────────────┼───────────────┼───────┤",
+      "│ \"kind\"           │ 0        │ 829184          │ 243888        │ 49616 │",
+      "├──────────────────┼──────────┼─────────────────┼───────────────┼───────┤",
+      "│ \"amount\"         │ 0        │ 1073072         │ 139168        │ 49616 │",
+      "├──────────────────┼──────────┼─────────────────┼───────────────┼───────┤",
+      "│ \"payload\"        │ 0        │ 1212240         │ 469584        │ 49616 │",
+      "├──────────────────┼──────────┼─────────────────┼───────────────┼───────┤",
+      "│ \"_yql_plan_step\" │ 0        │ 1681824         │ 1864          │ 49616 │",
+      "├──────────────────┼──────────┼─────────────────┼───────────────┼───────┤",
+      "│ \"_yql_tx_id\"     │ 0        │ 1683688         │ 1864          │ 49616 │",
+      "└──────────────────┴──────────┴─────────────────┴───────────────┴───────┘"
+     ]
+    }
+   },
+   "plans": {
+    "actual": {
+     "row_point_lookup": true,
+     "column_key_is_range_scan": true,
+     "column_filter_pushdown": true,
+     "row_filter_not_pushed": true,
+     "group_by_shuffles": [
+      true,
+      true
+     ],
+     "reads_query_columns_only": [
+      true,
+      true
+     ]
+    },
+    "outcome": "match",
+    "columns": {
+     "group": {
+      "ev_row": [
+       "amount",
+       "id",
+       "kind"
+      ],
+      "ev_col": [
+       "amount",
+       "id",
+       "kind"
+      ]
+     },
+     "filter": {
+      "ev_row": [
+       "amount",
+       "id",
+       "kind",
+       "user"
+      ],
+      "ev_col": [
+       "amount",
+       "id",
+       "kind",
+       "user"
+      ]
+     },
+     "point": {
+      "ev_row": [
+       "amount",
+       "id",
+       "kind",
+       "payload",
+       "ts",
+       "user"
+      ],
+      "ev_col": [
+       "amount",
+       "id",
+       "kind",
+       "payload",
+       "ts",
+       "user"
+      ]
+     }
+    },
+    "listings": {
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT kind, SUM(amount) AS s, COUNT(*) AS n FROM ev_row GROUP BY kind ORDER BY kind'": [
+      "┌────────┬────────┬────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                                    │",
+      "├────────┼────────┼────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                                 │",
+      "│        │        │        │ └─┬> Sort (row.kind)                                                                         │",
+      "│        │        │        │   └─┬> Aggregate (Phase: Final)                                                              │",
+      "│        │        │        │     └─┬> HashShuffle (KeyColumns: [\"kind\"], HashFunc: \"HashV1\")                              │",
+      "│        │        │        │       └─┬> Aggregate (GroupBy: kind, Aggregation: {SUM(1),SUM(amount)}, Phase: Intermediate) │",
+      "│ 0      │ 0      │ 0      │         └──> TableFullScan (Table: ev_row, ReadColumns: [\"id (-∞, +∞)\",\"amount\",\"kind\"])     │",
+      "└────────┴────────┴────────┴──────────────────────────────────────────────────────────────────────────────────────────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT kind, SUM(amount) AS s, COUNT(*) AS n FROM ev_col GROUP BY kind ORDER BY kind'": [
+      "┌────────┬────────┬────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                                    │",
+      "├────────┼────────┼────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                                 │",
+      "│        │        │        │ └─┬> Sort (row.kind)                                                                         │",
+      "│        │        │        │   └─┬> Aggregate (Phase: Final)                                                              │",
+      "│        │        │        │     └─┬> HashShuffle (KeyColumns: [\"kind\"], HashFunc: \"HashV1\")                              │",
+      "│        │        │        │       └─┬> Aggregate (GroupBy: kind, Aggregation: {SUM(1),SUM(amount)}, Phase: Intermediate) │",
+      "│ 0      │ 0      │ 0      │         └──> TableFullScan (Table: ev_col, ReadColumns: [\"id (-∞, +∞)\",\"amount\",\"kind\"])     │",
+      "└────────┴────────┴────────┴──────────────────────────────────────────────────────────────────────────────────────────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT kind, SUM(amount) AS s, COUNT(*) AS n FROM ev_row WHERE user = 7ul GROUP BY kind ORDER BY kind'": [
+      "┌────────┬────────┬────────┬───────────────────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                                         │",
+      "├────────┼────────┼────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                                      │",
+      "│        │        │        │ └─┬> Sort (row.kind)                                                                              │",
+      "│        │        │        │   └─┬> Aggregate (Phase: Final)                                                                   │",
+      "│        │        │        │     └─┬> HashShuffle (KeyColumns: [\"kind\"], HashFunc: \"HashV1\")                                   │",
+      "│        │        │        │       └─┬> Aggregate (GroupBy: kind, Aggregation: {SUM(1),SUM(amount)}, Phase: Intermediate)      │",
+      "│ 0      │ 0      │ 0      │         └─┬> Filter (user == 7)                                                                   │",
+      "│ 0      │ 0      │ 0      │           └──> TableFullScan (Table: ev_row, ReadColumns: [\"id (-∞, +∞)\",\"amount\",\"kind\",\"user\"]) │",
+      "└────────┴────────┴────────┴───────────────────────────────────────────────────────────────────────────────────────────────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT kind, SUM(amount) AS s, COUNT(*) AS n FROM ev_col WHERE user = 7ul GROUP BY kind ORDER BY kind'": [
+      "┌────────┬────────┬────────┬───────────────────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                                         │",
+      "├────────┼────────┼────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                                      │",
+      "│        │        │        │ └─┬> Sort (row.kind)                                                                              │",
+      "│        │        │        │   └─┬> Aggregate (Phase: Final)                                                                   │",
+      "│        │        │        │     └─┬> HashShuffle (KeyColumns: [\"kind\"], HashFunc: \"HashV1\")                                   │",
+      "│        │        │        │       └─┬> Aggregate (GroupBy: kind, Aggregation: {SUM(1),SUM(amount)}, Phase: Intermediate)      │",
+      "│ 0      │ 0      │ 0      │         └─┬> Filter (Blocks: True, user == 7, Pushdown: True)                                     │",
+      "│ 0      │ 0      │ 0      │           └──> TableFullScan (Table: ev_col, ReadColumns: [\"id (-∞, +∞)\",\"amount\",\"kind\",\"user\"]) │",
+      "└────────┴────────┴────────┴───────────────────────────────────────────────────────────────────────────────────────────────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT * FROM ev_row WHERE id = 92233720368547ul'": [
+      "┌────────┬────────┬────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                                                                            │",
+      "├────────┼────────┼────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet                                                                                                                         │",
+      "│ 0      │ 1      │ 0      │ └──> TablePointLookup (Table: ev_row, ReadRange: [\"id (92233720368547)\"], ReadColumns: [\"amount\",\"id\",\"kind\",\"payload\",\"ts\",\"user\"]) │",
+      "└────────┴────────┴────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘"
+     ],
+     "docker compose exec ydb /ydb -e grpc://localhost:2136 -d /local sql --explain -s 'SELECT * FROM ev_col WHERE id = 92233720368547ul'": [
+      "┌────────┬────────┬────────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐",
+      "│ E-Cost │ E-Rows │ E-Size │ Operation                                                                                                                                                                          │",
+      "├────────┼────────┼────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤",
+      "│        │        │        │ ┌> ResultSet_1                                                                                                                                                                     │",
+      "│ 0      │ 0      │ 0      │ └──> TableRangeScan (Table: ev_col, ReadRangesKeys: [\"id\"], ReadColumns: [\"id [92233720368547, 92233720368547]\",\"amount\",\"kind\",\"payload\",\"ts\",\"user\"], ReadRangesExpectedSize: 1) │",
+      "└────────┴────────┴────────┴────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘"
+     ]
+    }
+   },
+   "reads": {
+    "actual": {
+     "same_results": true,
+     "row_filter_reads_all": true,
+     "column_filter_reads_matches": true,
+     "point_one_row": [
+      true,
+      true
+     ]
+    },
+    "outcome": "match",
+    "matches": 200,
+    "reads": {
+     "group": {
+      "ev_row": [
+       200000,
+       4
+      ],
+      "ev_col": [
+       200000,
+       0
+      ]
+     },
+     "filter": {
+      "ev_row": [
+       200000,
+       4
+      ],
+      "ev_col": [
+       200,
+       0
+      ]
+     },
+     "point": {
+      "ev_row": [
+       1,
+       1
+      ],
+      "ev_col": [
+       1,
+       0
+      ]
+     }
+    },
+    "group_result": [
+     {
+      "kind": "k0",
+      "s": 19895940,
+      "n": 40000
+     },
+     {
+      "kind": "k1",
+      "s": 19896060,
+      "n": 40000
+     },
+     {
+      "kind": "k2",
+      "s": 19896180,
+      "n": 40000
+     },
+     {
+      "kind": "k3",
+      "s": 19896300,
+      "n": 40000
+     },
+     {
+      "kind": "k4",
+      "s": 19896420,
+      "n": 40000
+     }
+    ]
+   },
+   "writes": {
+    "actual": {
+     "column_single_planned": true,
+     "single_inserted_seen": true,
+     "single_inserted_one_row_each": true,
+     "row_single_not_planned": true,
+     "column_batch_one_tx": true,
+     "batch_inserted_per_shard": true,
+     "compaction_merges": true
+    },
+    "outcome": "match",
+    "batch": 30,
+    "shards": 4,
+    "planned~": {
+     "row_single_planned": 2,
+     "col_single_planned": 32,
+     "col_batch_planned": 1
+    },
+    "portions~": {
+     "single_inserted": 30,
+     "single_active": 26,
+     "batch_inserted": 4,
+     "batch_rows": [
+      4,
+      5,
+      10,
+      11
+     ],
+     "batch_per_tablet": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "settled": 4
+    },
+    "settle_seconds~": 93
+   },
+   "htap_limits": {
+    "actual": {
+     "mixed_write_rejected": true,
+     "insert_select_rejected": true,
+     "mixed_read_allowed": true,
+     "global_index_rejected": true,
+     "bloom_index_accepted": true,
+     "stale_ro_column_rejected": true
+    },
+    "outcome": "match",
+    "errors": {
+     "mixed_write": "<main>: Error: Write transactions that use both row-oriented and column-oriented tables are disabled at current time.",
+     "global_index": "<main>: Error: Only local_bloom_filter_index, local_bloom_ngram_filter_index and local_min_max_index oneof variants are supported for column tables, got Ydb.Table.TableIndex.global_index",
+     "stale_ro": "<main>: Error: Read from column-oriented tables is not supported in Online Read-Only or Stale Read-Only transaction modes. Use Serializable or Snapshot Read-Only mode instead."
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,158 @@
+# Кластер хранения YDB 26.2.1.14 на k8s-volga: mirror-3-dc на девяти узлах.
+# Оператор (0.8.0) сам раскладывает узлы по зонам az-0..az-2 и даёт каждому свою стойку.
+# Блочных томов на volga нет: PDisk — файл /data/pdisk на томе nfs-csi. Для производительности это плохо, для опыта с отказом — достаточно;
+# время на этом кластере не публикуется. Конфигурация ниже — образец оператора
+# (samples/storage-mirror-3dc.yaml, тег 0.8.0) с путём диска /data/pdisk и с кольцами статической группы по зонам:
+# в образце кольца — {1,2,3} {4,5,6} {7,8,9}, а оператор кладёт под i (узел i+1) в зону az-(i%3), и по этим зонам
+# BSController строит динамические группы. Кольцо i здесь — узлы зоны az-i: {1,4,7} {2,5,8} {3,6,9}.
+apiVersion: ydb.tech/v1alpha1
+kind: Storage
+metadata:
+  name: ydb-storage
+  namespace: cookbook-ydb
+spec:
+  image:
+    name: cr.yandex/crptqonuodf51kdj7a7d/ydb:26.2.1.14
+  nodes: 9
+  erasure: mirror-3-dc
+  dataStore:
+    - volumeMode: Filesystem
+      storageClassName: nfs-csi
+      accessModes: [ReadWriteOnce]
+      resources:
+        requests:
+          storage: 20Gi
+  # PDisk — файл, SYS_RAWIO ему не нужен, но оператор 0.8.0 добавляет эту capability всегда,
+  # даже поверх drop: ALL. Поэтому namespace cookbook-ydb — с политикой Pod Security privileged.
+  securityContext:
+    privileged: false
+    capabilities: {drop: ["ALL"]}
+  resources:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {memory: 1Gi}
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/instance: ydb-storage
+  configuration: |-
+    static_erasure: mirror-3-dc
+    host_configs:
+    - drive:
+      - path: /data/pdisk
+        type: SSD
+      host_config_id: 1
+    grpc_config:
+      port: 2135
+    domains_config:
+      domain:
+        - name: Root
+          storage_pool_types:
+            - kind: ssd
+              pool_config:
+                box_id: 1
+                erasure_species: mirror-3-dc
+                kind: ssd
+                pdisk_filter:
+                  - property:
+                      - type: SSD
+                vdisk_kind: Default
+      state_storage:
+        - ring:
+            node: [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ]
+            nto_select: 5
+          ssid: 1
+    actor_system_config:
+      batch_executor: 2
+      io_executor: 3
+      executor:
+        - name: System
+          spin_threshold: 0
+          threads: 2
+          type: BASIC
+        - name: User
+          spin_threshold: 0
+          threads: 3
+          type: BASIC
+        - name: Batch
+          spin_threshold: 0
+          threads: 2
+          type: BASIC
+        - name: IO
+          threads: 1
+          time_per_mailbox_micro_secs: 100
+          type: IO
+        - name: IC
+          spin_threshold: 10
+          threads: 1
+          time_per_mailbox_micro_secs: 100
+          type: BASIC
+      scheduler:
+        progress_threshold: 10000
+        resolution: 256
+        spin_threshold: 0
+      service_executor:
+        - executor_id: 4
+          service_name: Interconnect
+    blob_storage_config:
+      service_set:
+        availability_domains: 1
+        groups:
+          - erasure_species: mirror-3-dc
+            group_id: 0
+            group_generation: 1
+            rings:
+              - fail_domains:
+                - vdisk_locations:
+                  - node_id: 1
+                    pdisk_category: SSD
+                    path: /data/pdisk
+                - vdisk_locations:
+                  - node_id: 4
+                    pdisk_category: SSD
+                    path: /data/pdisk
+                - vdisk_locations:
+                  - node_id: 7
+                    pdisk_category: SSD
+                    path: /data/pdisk
+              - fail_domains:
+                - vdisk_locations:
+                  - node_id: 2
+                    pdisk_category: SSD
+                    path: /data/pdisk
+                - vdisk_locations:
+                  - node_id: 5
+                    pdisk_category: SSD
+                    path: /data/pdisk
+                - vdisk_locations:
+                  - node_id: 8
+                    pdisk_category: SSD
+                    path: /data/pdisk
+              - fail_domains:
+                - vdisk_locations:
+                  - node_id: 3
+                    pdisk_category: SSD
+                    path: /data/pdisk
+                - vdisk_locations:
+                  - node_id: 6
+                    pdisk_category: SSD
+                    path: /data/pdisk
+                - vdisk_locations:
+                  - node_id: 9
+                    pdisk_category: SSD
+                    path: /data/pdisk
+    channel_profile_config:
+      profile:
+        - channel:
+            - erasure_species: mirror-3-dc
+              pdisk_category: 1
+              storage_pool_kind: ssd
+            - erasure_species: mirror-3-dc
+              pdisk_category: 1
+              storage_pool_kind: ssd
+            - erasure_species: mirror-3-dc
+              pdisk_category: 1
+              storage_pool_kind: ssd
+          profile_id: 0
