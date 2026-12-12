@@ -1,0 +1,181 @@
+{
+ "session": "20261011T213549Z",
+ "published": {
+  "rebuild": {
+   "pg-concurrently": {
+    "tool_cmd": "obench rebuild -engine pg -mode concurrently",
+    "flow~": {
+     "queries": 116662,
+     "errors": 0,
+     "p50_us": 1304,
+     "p99_us": 35715,
+     "max_us": 373896,
+     "op_s": 242.7
+    },
+    "errors": 0,
+    "before_p50_us~": 1019,
+    "after~": {
+     "recall_at_10": 0.9915,
+     "p50_us": 794,
+     "p99_us": 1376
+    },
+    "no_errors": true,
+    "not_blocked": true,
+    "outcome": "match"
+   },
+   "pg-plain": {
+    "tool_cmd": "obench rebuild -engine pg -mode plain",
+    "flow~": {
+     "queries": 4996,
+     "errors": 0,
+     "p50_us": 756,
+     "p99_us": 1799,
+     "max_us": 177260282,
+     "op_s": 177.3
+    },
+    "errors": 0,
+    "before_p50_us~": 760,
+    "after~": {
+     "recall_at_10": 0.9915,
+     "p50_us": 722,
+     "p99_us": 1345
+    },
+    "blocked": true,
+    "outcome": "match"
+   },
+   "qdrant": {
+    "tool_cmd": "obench rebuild -engine qdrant",
+    "flow~": {
+     "queries": 378901,
+     "errors": 0,
+     "p50_us": 577,
+     "p99_us": 22879,
+     "max_us": 245496,
+     "op_s": 417.6
+    },
+    "errors": 0,
+    "before~": {
+     "recall_at_10": 0.981,
+     "p50_us": 359,
+     "p99_us": 481
+    },
+    "after~": {
+     "recall_at_10": 0.9865,
+     "p50_us": 509,
+     "p99_us": 1173
+    },
+    "load_v2~": {
+     "cmd": "load",
+     "collection": "docs_v2",
+     "engine": "qdrant",
+     "m": 32,
+     "ready_s": 417.6,
+     "rows": 522931
+    },
+    "switched": true,
+    "outcome": "match"
+   }
+  },
+  "backup": {
+   "pg": {
+    "tool_cmd": "pg_dump -Fc -d vdb -t docs -f /tmp/docs.dump; pg_restore -d vdb2 /tmp/docs.dump",
+    "dump_s~": 84.4,
+    "dump_bytes~": 956421061,
+    "restore_s~": 612.6,
+    "recall_before~": 0.9915,
+    "recall_after~": 0.9915,
+    "same_recall": true,
+    "outcome": "match"
+   },
+   "qdrant": {
+    "tool_cmd": "obench snapshot",
+    "snapshot_bytes~": 907177984,
+    "create_s~": 1.8,
+    "restore_s~": 1.9,
+    "recall_before~": 0.984,
+    "recall_after~": 0.984,
+    "same_recall": true,
+    "faster_than_pg_restore": true,
+    "outcome": "match"
+   }
+  },
+  "monitor": {
+   "canary": {
+    "tool_cmd": "obench monitor",
+    "checks~": {
+     "baseline": {
+      "recall_at_10": 0.994,
+      "p50_us": 718,
+      "p99_us": 1207
+     },
+     "ef_search_10": {
+      "recall_at_10": 0.959,
+      "p50_us": 326,
+      "p99_us": 642
+     },
+     "restored": {
+      "recall_at_10": 0.995,
+      "p50_us": 726,
+      "p99_us": 1173
+     },
+     "stale_truth": {
+      "recall_at_10": 0.697,
+      "p50_us": 661,
+      "p99_us": 1202
+     },
+     "wrong_opclass": {
+      "recall_at_10": 1,
+      "p50_us": 56317,
+      "p99_us": 84393
+     }
+    },
+    "alarms": {
+     "baseline": false,
+     "ef_search_10": true,
+     "restored": false,
+     "stale_truth": true,
+     "wrong_opclass": true
+    },
+    "alarms_abs": {
+     "baseline": false,
+     "ef_search_10": false,
+     "restored": false,
+     "stale_truth": true,
+     "wrong_opclass": true
+    },
+    "abs_rule_missed": [
+     "ef_search_10"
+    ],
+    "quiet_without_regressions": true,
+    "all_caught": true,
+    "outcome": "match"
+   },
+   "java": {
+    "tool_cmd": "java vdb.Canary /data/quora jdbc:postgresql://pg:5432/vdb",
+    "go~": 0.995,
+    "java~": 0.995,
+    "same": true,
+    "outcome": "match"
+   }
+  },
+  "model": {
+   "a-vs-b": {
+    "tool_cmd": "obench model",
+    "embed_b~": {
+     "docs": 100000,
+     "queries": 200,
+     "seconds": 193
+    },
+    "a_on_a": 1,
+    "b_on_a~": 0,
+    "mix_recall~": 0.695,
+    "recoded_share_in_results~": 0,
+    "recoded_share_in_truth~": 0.305,
+    "cross_model_useless": true,
+    "mix_loses": true,
+    "recoded_lost": true,
+    "outcome": "match"
+   }
+  }
+ }
+}

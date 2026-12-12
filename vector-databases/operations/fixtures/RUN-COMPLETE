@@ -1,0 +1,10 @@
+{
+ "fixtures": {
+  "rebuild.jsonl": "a57792ef1b6d242e1e183b35013e9dc5cf94732894fbc564a6a9aac6954546f2",
+  "backup.jsonl": "4a05bc346514916d2c43e841723a0b4790425314813a921921c09a70e805c28b",
+  "monitor.jsonl": "d318b95d7f78f1d78238fd737612fc73ed8c7368e685130408c55b67a7dfbd51",
+  "model.jsonl": "f29b09162c9aaf93637641042d1bfafaef473e0c90bc471ac3a8ef5c6432fc13"
+ },
+ "tests": 14,
+ "sabotages": 12
+}

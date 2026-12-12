@@ -551,6 +551,7 @@
       "databases/vector-dedicated-engines.md",
       "databases/vector-filtering-metadata-consistency.md",
       "databases/vector-hybrid-search.md",
+      "databases/vector-operations-and-decision.md",
       "databases/vector-pgvector-deep.md"
     ],
     "vector-databases/dedicated": [
@@ -561,6 +562,9 @@
     ],
     "vector-databases/hybrid": [
       "databases/vector-hybrid-search.md"
+    ],
+    "vector-databases/operations": [
+      "databases/vector-operations-and-decision.md"
     ],
     "vector-databases/pgvector": [
       "databases/vector-pgvector-deep.md"
