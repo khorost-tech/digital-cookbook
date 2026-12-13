@@ -1,0 +1,119 @@
+{
+ "session": "20261014T080749Z",
+ "published": {
+  "checks": {
+   "controls": {
+    "actual": {
+     "foreign_tenant": 404,
+     "own": 200,
+     "rls_enabled": true,
+     "scenarios": 9
+    },
+    "outcome": "match"
+   },
+   "models": {
+    "actual": {
+     "abac": {
+      "artifacts": {
+       "rules": 5
+      },
+      "correct": 8,
+      "of": 9,
+      "unknown_denied": true,
+      "wrong": [
+       "S4"
+      ]
+     },
+     "abac_shared": {
+      "artifacts": {
+       "rules": 5,
+       "shared_attributes": 1
+      },
+      "correct": 9,
+      "of": 9,
+      "unknown_denied": true,
+      "wrong": []
+     },
+     "rbac": {
+      "artifacts": {
+       "role_assignments": 3,
+       "role_permissions": 6
+      },
+      "correct": 6,
+      "of": 9,
+      "unknown_denied": true,
+      "wrong": [
+       "S2",
+       "S4",
+       "S7"
+      ]
+     },
+     "rebac": {
+      "artifacts": {
+       "tuples": 21
+      },
+      "correct": 8,
+      "of": 9,
+      "unknown_denied": true,
+      "wrong": [
+       "S7"
+      ]
+     },
+     "rebac_condition": {
+      "artifacts": {
+       "conditions": 1,
+       "tuples": 21
+      },
+      "correct": 9,
+      "of": 9,
+      "unknown_denied": true,
+      "wrong": []
+     }
+    },
+    "outcome": "match"
+   },
+   "enforcement": {
+    "actual": {
+     "handler_only": {
+      "foreign_tenant": 3,
+      "rows": 6
+     },
+     "middleware": {
+      "editor_foreign_tenant": 3,
+      "editor_rows": 6,
+      "no_role_status": 403
+     },
+     "rls": {
+      "foreign_tenant": 0,
+      "rows": 3,
+      "same_tenant_not_own": 2
+     }
+    },
+    "outcome": "match"
+   },
+   "tenancy": {
+    "actual": {
+     "app_role": 3,
+     "bypassrls_role": 6,
+     "local_set_leak": 0,
+     "missing_setting": 0,
+     "owner_force": 3,
+     "owner_no_force": 6,
+     "session_set_leak": 3,
+     "write_foreign_rejected": true,
+     "write_own_allowed": true
+    },
+    "outcome": "match"
+   },
+   "least_privilege": {
+    "actual": {
+     "bypassrls": false,
+     "owns_table": false,
+     "superuser": false
+    },
+    "outcome": "match",
+    "elapsed_us~": 60842
+   }
+  }
+ }
+}

@@ -1,0 +1,14 @@
+{
+  "golang": {
+    "ref": "golang:1.27",
+    "digest": "sha256:e432b43af23a9328d56a7c499be0476810aa344acbcf65fc7c455d4ff5a40602"
+  },
+  "busybox": {
+    "ref": "busybox:1.37.0",
+    "digest": "sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e"
+  },
+  "postgres": {
+    "ref": "postgres:18.6",
+    "digest": "sha256:74935e72241653ca55e0414067e6d8763aceb8a810eb51b452253ec3dcfc4336"
+  }
+}

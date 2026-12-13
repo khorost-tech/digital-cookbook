@@ -521,6 +521,9 @@
       "security/auth-session-models-opaque-vs-jwt.md",
       "security/auth-single-service-opaque-sessions-redis.md"
     ],
+    "security/authz-models": [
+      "security/authz-models-rbac-abac-rebac.md"
+    ],
     "security/keycloak": [
       "security/auth-oauth2-oidc-flows.md",
       "security/keycloak-login-themes-federation.md",

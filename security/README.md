@@ -10,6 +10,7 @@
 | [`tls-fundamentals/`](tls-fundamentals/) | Фундамент TLS: матрица сломов цепочки доверия на четырёх клиентах, взаимное рукопожатие, имя сервера открытым текстом до шифрования, метка о понижении версии, число сообщений в 1.2 против 1.3 | [статья](https://khorost.tech/security/tls-fundamentals/) |
 | [`mtls/`](mtls/) | mTLS между сервисами на Go и Java: identity по SPIFFE ID против проверки одной цепочки, отзыв по CRL и просроченный CRL, ротация серверного сертификата без перезапуска, обновление cert-manager и когда его видит под | [статья](https://khorost.tech/security/backend-mtls-certificates/) |
 | [`untrusted-input/`](untrusted-input/) | Недоверенный ввод: инвентаризация источников, обнаружение тихого повреждения данных и трёхролевой конвейер обработки файлов с изоляцией | [статья](https://khorost.tech/security/vendored-dependencies-blind-spot/) |
+| [`authz-models/`](authz-models/) | RBAC, ABAC и ReBAC на одних сценариях, забытая проверка против RLS, изоляция арендаторов в PostgreSQL и настройка сессии в пуле | 🔜 скоро |
 
 ---
 

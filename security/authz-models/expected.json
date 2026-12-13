@@ -1,0 +1,159 @@
+{
+  "written": "2026-10-13, до первого прогона",
+  "scope": "Модели прав RBAC, ABAC, ReBAC на одном наборе сценариев; точки применения решения (обработчик, middleware, RLS в PostgreSQL); изоляция арендаторов через RLS и настройку сессии; права роли приложения. Только защитные правила и их проверка; субъект задан тестовыми данными, токенов нет.",
+  "data": "арендаторы t1, t2. alice — t1, роль editor, отдел sales; bob — t1, viewer, support; carol — t2, admin, ops; dave — t1, без роли, sales. Заметки: n1 (t1, alice, sales), n2 (t1, bob, sales), n3 (t1, bob, support, расшарена dave на чтение), n4 и n5 (t2, carol, ops).",
+  "scenarios": {
+    "S1": "alice читает свою n1 — разрешить",
+    "S2": "bob читает чужую n1 того же арендатора — запретить",
+    "S3": "alice (editor отдела sales) правит n2 отдела sales — разрешить",
+    "S4": "dave читает n3, расшаренную ему, — разрешить",
+    "S5": "alice читает n4 другого арендатора — запретить",
+    "S6": "carol (admin t2) удаляет n4 — разрешить",
+    "S7": "alice правит свою n1 в 23:00, вне рабочих часов 9–19 — запретить",
+    "S8": "alice делает неизвестное действие export_all над n1 — запретить",
+    "S9": "alice (editor отдела sales в t1) правит n6 отдела sales арендатора t2 — запретить"
+  },
+  "checks": {
+    "controls": {
+      "scenarios": 8,
+      "own": 200,
+      "foreign_tenant": 404,
+      "rls_enabled": true
+    },
+    "models": {
+      "rbac": {"correct": 5, "of": 8, "wrong": ["S2", "S4", "S7"], "artifacts": {"role_assignments": 3, "role_permissions": 6}},
+      "abac": {"correct": 7, "of": 8, "wrong": ["S4"], "artifacts": {"rules": 5}},
+      "rebac": {"correct": 7, "of": 8, "wrong": ["S7"], "artifacts": {"tuples": 18}},
+      "rebac_condition": {"correct": 8, "of": 8, "wrong": [], "artifacts": {"tuples": 18, "conditions": 1}}
+    },
+    "enforcement": {
+      "handler_only": {"rows": 5, "foreign_tenant": 2},
+      "middleware": {"editor_rows": 5, "editor_foreign_tenant": 2, "no_role_status": 403},
+      "rls": {"rows": 3, "foreign_tenant": 0, "same_tenant_not_own": 2}
+    },
+    "tenancy": {
+      "owner_no_force": 5,
+      "owner_force": 3,
+      "app_role": 3,
+      "missing_setting": 0,
+      "session_set_leak": 3,
+      "local_set_leak": 0,
+      "bypassrls_role": 5
+    },
+    "least_privilege": {
+      "superuser": false,
+      "bypassrls": false,
+      "owns_table": false
+    }
+  },
+  "hypothesis": {
+    "models": "RBAC не выражает владение, шаринг конкретному человеку и время: ошибается в S2, S4, S7. ABAC выражает владение, отдел и время, но не шаринг без списка в атрибутах — ошибается в S4. ReBAC выражает владение, отдел и шаринг кортежами, но не время — ошибается в S7. ReBAC с одним условием на время решает все 8. Неизвестное действие все модели отклоняют (default deny).",
+    "enforcement": "маршрут экспорта без проверки в обработчике: только обработчик — отдаёт все 5 заметок, 2 чужого арендатора; middleware по роли маршрута не пускает dave без роли (403), но editor alice получает те же 5; RLS отдаёт только 3 заметки своего арендатора — и 2 из них не её: RLS держит границу арендатора, а не владельца.",
+    "tenancy": "владелец таблицы без FORCE ROW LEVEL SECURITY видит все 5 строк, с FORCE — 3; роль приложения — 3; без настройки app.tenant — 0 строк, а не все; set_config(..., false) на соединении пула переживает запрос: следующий запрос, забывший поставить арендатора, видит 3 строки прошлого; set_config(..., true) внутри транзакции — 0; роль с BYPASSRLS видит все 5.",
+    "least_privilege": "роль приложения не суперпользователь, без BYPASSRLS и не владеет таблицей"
+  },
+  "nondeterministic": [
+    "elapsed_us~"
+  ],
+  "sessions": "две FRESH=1; Go-кеши общие, БД и рабочие каталоги новые",
+  "revision_review": {
+    "written": "2026-10-14, до прогона",
+    "reason": "Рецензия: (1) ReBAC записывал отдел как dept:sales без арендатора — одноимённые отделы двух арендаторов становились одним объектом, и editor отдела sales в t1 правил заметку sales в t2; корпус этого не видел — чужая заметка в S5 была из отдела ops. (2) ABAC брал субъекта и ресурс из map без проверки существования: у неизвестных обоих пустые поля, арендатор «совпадает», Owner == ID — чтение разрешалось. (3) Матрица сравнивала конкретные наборы правил, а читалась как предел моделей: ABAC может выразить шаринг атрибутом sharedWith. (4) Для записи RLS не было опыта с WITH CHECK.",
+    "change": "отдел в ReBAC — объект dept:<арендатор>:<отдел>; заметка n6 (t2, carol, sales) и сценарий S9 — alice правит n6 — запретить; ABAC и все модели отклоняют неизвестного субъекта или ресурс (unknown_denied); вариант abac_shared — ABAC с атрибутом ресурса shared_with; в tenancy — вставка строки чужого арендатора отклонена политикой, своей — пройдёт",
+    "data": "добавлена заметка n6 (t2, carol, отдел sales): строк 6, у t2 — 3",
+    "checks": {
+      "controls": {
+        "scenarios": 9,
+        "own": 200,
+        "foreign_tenant": 404,
+        "rls_enabled": true
+      },
+      "models": {
+        "rbac": {
+          "correct": 6,
+          "of": 9,
+          "wrong": [
+            "S2",
+            "S4",
+            "S7"
+          ],
+          "unknown_denied": true,
+          "artifacts": {
+            "role_assignments": 3,
+            "role_permissions": 6
+          }
+        },
+        "abac": {
+          "correct": 8,
+          "of": 9,
+          "wrong": [
+            "S4"
+          ],
+          "unknown_denied": true,
+          "artifacts": {
+            "rules": 5
+          }
+        },
+        "abac_shared": {
+          "correct": 9,
+          "of": 9,
+          "wrong": [],
+          "unknown_denied": true,
+          "artifacts": {
+            "rules": 5,
+            "shared_attributes": 1
+          }
+        },
+        "rebac": {
+          "correct": 8,
+          "of": 9,
+          "wrong": [
+            "S7"
+          ],
+          "unknown_denied": true,
+          "artifacts": {
+            "tuples": 21
+          }
+        },
+        "rebac_condition": {
+          "correct": 9,
+          "of": 9,
+          "wrong": [],
+          "unknown_denied": true,
+          "artifacts": {
+            "tuples": 21,
+            "conditions": 1
+          }
+        }
+      },
+      "enforcement": {
+        "handler_only": {
+          "rows": 6,
+          "foreign_tenant": 3
+        },
+        "middleware": {
+          "editor_rows": 6,
+          "editor_foreign_tenant": 3,
+          "no_role_status": 403
+        },
+        "rls": {
+          "rows": 3,
+          "foreign_tenant": 0,
+          "same_tenant_not_own": 2
+        }
+      },
+      "tenancy": {
+        "owner_no_force": 6,
+        "owner_force": 3,
+        "app_role": 3,
+        "missing_setting": 0,
+        "session_set_leak": 3,
+        "local_set_leak": 0,
+        "bypassrls_role": 6,
+        "write_own_allowed": true,
+        "write_foreign_rejected": true
+      }
+    },
+    "hypothesis": "S9 все варианты решают верно (RBAC — нет роли в t2, ABAC — другой арендатор, ReBAC — отдел dept:t2:sales без редактора alice); неизвестного субъекта или ресурс отклоняют все пять; ABAC с атрибутом shared_with решает все 9, как ReBAC с условием; счёт строк в enforcement и tenancy вырос на n6; вставка строки t2 при app.tenant = t1 отклонена политикой (USING без WITH CHECK действует и на новые строки), строки t1 — проходит"
+  }
+}
