@@ -1,0 +1,13 @@
+{
+ "fixtures": {
+  "leaks.jsonl": "8b5cc7c32c64419d7d4ac1d18606856e5a8a2cdd08729b61ca2b89689143c669",
+  "kv.jsonl": "7f6b5a5a03495a9417e5252bf4a6e12bcdfc76859d6249162ac702345bf1ae68",
+  "dynamic.jsonl": "ef0ba750d482304df6dd74bf04ffc3ba48c313b9a41939994333ff6221eab0bf",
+  "transit.jsonl": "d4054172e2405bcf4abb14337e2713568b1b0940134100899195338c3532af94",
+  "approle.jsonl": "d01b76ba047183f12634db743e38be9c3665137c3d6e657f65ea91ef36fdf23a",
+  "k8sauth.jsonl": "a013ed0d91fba20de118404d4b36b61530a1fa90a381ae5c867b935569a7eaee",
+  "agent.jsonl": "f1e2d9e24886bea5317735b73ec16e2330a3337ab104e4bcc7c35cdfcb802d40"
+ },
+ "tests": 28,
+ "sabotages": 40
+}

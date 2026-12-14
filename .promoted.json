@@ -546,6 +546,9 @@
       "security/untrusted-file-pipeline-architecture.md",
       "security/vendored-dependencies-blind-spot.md"
     ],
+    "security/vault": [
+      "security/backend-secrets-vault.md"
+    ],
     "vector-databases/ann": [
       "databases/vector-ann-algorithms-deep.md"
     ],

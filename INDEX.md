@@ -49,7 +49,7 @@
 | [`databases/timeseries`](databases/timeseries) | TimescaleDB, Prometheus и VictoriaMetrics на одних рядах: отсечение чанков, continuous aggregate на свежих, опоздавших и удалённых данных, байт на точку, память на ряд, increase() в двух системах, бесплатные сборки | [статья](https://khorost.tech/databases/timeseries-databases/) |
 | [`databases/transactions`](databases/transactions) | Транзакции и изоляция: реляционные, KV/документные, брокеры, мульти-хранилище | [статья](https://khorost.tech/databases/transactions-brokers-rabbitmq-kafka/) |
 | [`databases/wal`](databases/wal) | WAL и его аналоги: PostgreSQL, MySQL, MongoDB, SQLite, Redis, CDC/Debezium | [статья](https://khorost.tech/databases/) |
-| [`databases/ydb`](databases/ydb) | YDB 26.2: один узел и кластер mirror-3-dc на Kubernetes — таблетки и поколения, деление таблиц, Distributed Storage, отказ вычислительного узла, потеря зоны; дальше — транзакции, YQL, row/column, топики и CDC, эксплуатация | 🔜 скоро |
+| [`databases/ydb`](databases/ydb) | YDB 26.2: один узел и кластер mirror-3-dc на Kubernetes — таблетки и поколения, деление таблиц, Distributed Storage, отказ вычислительного узла, потеря зоны; дальше — транзакции, YQL, row/column, топики и CDC, эксплуатация | [статья](https://khorost.tech/databases/ydb-architecture-tablets-storage/) |
 
 ## Vector databases
 
@@ -214,6 +214,7 @@
 | [`security/pixelsmash`](security/pixelsmash) | CVE-2026-8461 в декодерах FFmpeg: оборонительный стенд — аудит-скрипты и песочница для декодирования недоверенного видео | [статья](https://khorost.tech/security/pixelsmash-ffmpeg/) |
 | [`security/tls-fundamentals`](security/tls-fundamentals) | Фундамент TLS: матрица сломов цепочки доверия на четырёх клиентах, взаимное рукопожатие, имя сервера открытым текстом до шифрования, метка о понижении версии, число сообщений в 1.2 против 1.3 | [статья](https://khorost.tech/security/tls-fundamentals/) |
 | [`security/mtls`](security/mtls) | mTLS между сервисами на Go и Java: identity по SPIFFE ID против проверки одной цепочки, отзыв по CRL и просроченный CRL, ротация серверного сертификата без перезапуска, обновление cert-manager и когда его видит под | [статья](https://khorost.tech/security/backend-mtls-certificates/) |
+| [`security/vault`](security/vault) | Vault 2.1 на практике: где остаётся секрет из env и слоя образа, версии KV, креды PostgreSQL с lease и отзывом при открытом соединении, transit с ротацией ключа, AppRole, Kubernetes auth против JWT auth при удалённом ServiceAccount, Vault Agent и приложение, которое не перечитывает креды | 🔜 скоро |
 | [`security/untrusted-input`](security/untrusted-input) | Недоверенный ввод: инвентаризация источников, обнаружение тихого повреждения данных и трёхролевой конвейер обработки файлов с изоляцией | [статья](https://khorost.tech/security/vendored-dependencies-blind-spot/) |
 | [`security/authz-models`](security/authz-models) | RBAC, ABAC и ReBAC на одних сценариях, забытая проверка против RLS, изоляция арендаторов в PostgreSQL и настройка сессии в пуле | 🔜 скоро |
 

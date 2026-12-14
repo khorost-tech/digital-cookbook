@@ -1,0 +1,45 @@
+# Vault 2.1.2 (server, файловое хранилище) и PostgreSQL 18 — по дайджестам из
+# images.json. Агент поднимается отдельно, профилем agent.
+services:
+  vault:
+    image: hashicorp/vault:2.1.2@sha256:c2f666266f383d2cf424d86b8bb8ce7d065562173ffec2b476d762943608bb55
+    command: [vault, server, -config=/config/vault.hcl]
+    volumes:
+      - ./config:/config:ro
+      - vaultdata:/vault/file
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+    mem_limit: 512m
+  pg:
+    image: postgres:18.4@sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636
+    environment:
+      POSTGRES_USER: vaultadmin
+      POSTGRES_PASSWORD: vaultadmin-stand-only
+      POSTGRES_DB: app
+    volumes:
+      - ./config/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "vaultadmin", "-d", "app"]
+      interval: 2s
+      retries: 30
+  agent:
+    profiles: [agent]
+    image: hashicorp/vault:2.1.2@sha256:c2f666266f383d2cf424d86b8bb8ce7d065562173ffec2b476d762943608bb55
+    # том secrets общий с приложением и создаётся root'ом; в Kubernetes это
+    # emptyDir с fsGroup, здесь — агент от root. Штатный entrypoint образа
+    # под root зовёт setcap, которого в образе нет, — поэтому vault напрямую
+    entrypoint: [vault]
+    command: [agent, -config=/config/agent.hcl]
+    user: "0:0"
+    volumes:
+      - ./config:/config:ro
+      - ./out:/out
+      - secrets:/secrets
+    mem_limit: 256m
+
+volumes:
+  vaultdata:
+  pgdata:
+  secrets:

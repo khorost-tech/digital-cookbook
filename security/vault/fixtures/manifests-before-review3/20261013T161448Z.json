@@ -1,0 +1,445 @@
+{
+ "session": "20261013T161448Z",
+ "published": {
+  "leaks": {
+   "docker": {
+    "env_in_inspect": true,
+    "env_inherited_by_child": true,
+    "env_in_proc_environ": true,
+    "tmpfs_readable": true,
+    "tmpfs_in_inspect": false,
+    "tmpfs_layers_in_image": 0,
+    "layer_final_fs_has_file": false,
+    "layer_count_with_secret": 1,
+    "history_shows_copy": true,
+    "outcome": "match"
+   }
+  },
+  "kv": {
+   "versions": {
+    "cas_error": "error writing secret to kv/data/exp/db: Error making API request.\n\nURL: PUT http://vault:8200/v1/kv/data/exp/db\nCode: 400. Errors:\n\n* check-and-set parameter did not match the current version",
+    "cas_rejected": true,
+    "current_version": 4,
+    "deleted_read_empty": true,
+    "destroyed_unreadable": true,
+    "max_versions": 3,
+    "oldest_pruned": true,
+    "undelete_restores": true,
+    "version1_read": true,
+    "versions_kept": [
+     2,
+     3,
+     4
+    ],
+    "outcome": "match"
+   }
+  },
+  "dynamic": {
+   "default": {
+    "distinct_users": true,
+    "first_query_ok": true,
+    "lease_ttl": 20,
+    "new_login_rejected": true,
+    "open_conn_alive": true,
+    "open_query_ok": false,
+    "renew1_ttl": 20,
+    "renew_capped": true,
+    "role": "app",
+    "role_dropped": true,
+    "new_login_error~": "failed to connect to `user=v-root-app-X1iqViCryQ57vwTaKIEP-1791907740 database=app`: 172.30.0.3:5432 (pg): failed SASL auth: FATAL: password authentication failed for user \"v-root-app-X1iqViCryQ57vwTa",
+    "open_conn_error~": "",
+    "open_query_error~": "ERROR: permission denied for table orders (SQLSTATE 42501)",
+    "renew2_ttl~": 15,
+    "outcome": "match"
+   },
+   "terminate": {
+    "distinct_users": true,
+    "first_query_ok": true,
+    "lease_ttl": 20,
+    "new_login_rejected": true,
+    "open_conn_alive": false,
+    "open_query_ok": false,
+    "renew1_ttl": 20,
+    "renew_capped": true,
+    "role": "app-terminate",
+    "role_dropped": true,
+    "new_login_error~": "failed to connect to `user=v-root-app-term-ZJslKMnnukijcVzwiGhp-1791907785 database=app`: 172.30.0.3:5432 (pg): failed SASL auth: FATAL: password authentication failed for user \"v-root-app-term-ZJslKM",
+    "open_conn_error~": "FATAL: terminating connection due to administrator command (SQLSTATE 57P01)",
+    "open_query_error~": "conn closed",
+    "renew2_ttl~": 15,
+    "outcome": "match"
+   },
+   "restricted": {
+    "distinct_users": true,
+    "first_query_ok": true,
+    "lease_ttl": 20,
+    "new_login_rejected": true,
+    "open_conn_alive": false,
+    "open_query_ok": false,
+    "renew1_ttl": 20,
+    "renew_capped": true,
+    "role": "app-restricted",
+    "role_dropped": true,
+    "new_login_error~": "failed to connect to `user=v-root-app-rest-OvFQSvIfKAG7c87gBU4F-1791907829 database=app`: 172.30.0.3:5432 (pg): failed SASL auth: FATAL: password authentication failed for user \"v-root-app-rest-OvFQSv",
+    "open_conn_error~": "FATAL: terminating connection due to administrator command (SQLSTATE 57P01)",
+    "open_query_error~": "conn closed",
+    "renew2_ttl~": 15,
+    "outcome": "match"
+   },
+   "nogrant": {
+    "creds_rejected": true,
+    "permission_denied_on_orders": true,
+    "role": "app-nogrant",
+    "roles_left": 0,
+    "error~": "Error making API request.\n\nURL: GET http://vault:8200/v1/db/creds/app-nogrant\nCode: 500. Errors:\n\n* 1 error occurred:\n\t* failed to execute query: ERROR: permission denied for table orders (SQLSTATE 42",
+    "outcome": "match"
+   },
+   "emergency": {
+    "after_error_classes": [
+     "вход отклонён",
+     "соединение разорвано"
+    ],
+    "after_errors_present": true,
+    "after_ok": 0,
+    "before_errors": 0,
+    "before_ok": true,
+    "new_connect_class": "вход отклонён",
+    "new_connect_rejected": true,
+    "revoked_long_before_valid_until": true,
+    "role": "app-emergency",
+    "role_dropped": true,
+    "valid_until_left_s~": 601.328363865,
+    "revoke_ms~": 4,
+    "outcome": "match"
+   },
+   "emergency_soft": {
+    "after_error_classes": [
+     "permission denied"
+    ],
+    "after_errors_present": true,
+    "after_ok": 0,
+    "before_errors": 0,
+    "before_ok": true,
+    "new_connect_class": "вход отклонён",
+    "new_connect_rejected": true,
+    "revoked_long_before_valid_until": true,
+    "role": "app-emergency-soft",
+    "role_dropped": true,
+    "valid_until_left_s~": 601.052959987,
+    "revoke_ms~": 16,
+    "outcome": "match"
+   }
+  },
+  "transit": {
+   "keys": {
+    "export_error": "Error making API request.\n\nURL: GET http://vault:8200/v1/transit/export/encryption-key/exp\nCode: 400. Errors:\n\n* private key material is not exportable",
+    "export_rejected": true,
+    "min_version_error": "Error making API request.\n\nURL: PUT http://vault:8200/v1/transit/decrypt/exp\nCode: 400. Errors:\n\n* ciphertext or signature version is disallowed by policy (too old)",
+    "min_version_rejects": true,
+    "old_decrypts": true,
+    "rewrap_decrypts": true,
+    "rewrap_prefix": "vault:v2",
+    "v1_prefix": "vault:v1",
+    "v2_prefix": "vault:v2",
+    "outcome": "match"
+   }
+  },
+  "approle": {
+   "roles": {
+    "expired_secret_error": "Error making API request.\n\nURL: PUT http://vault:8200/v1/auth/approle/login\nCode: 400. Errors:\n\n* invalid role or secret ID",
+    "expired_secret_rejected": true,
+    "first_login_ok": true,
+    "policies": [
+     "app-db",
+     "app-transit",
+     "default"
+    ],
+    "renew_capped": true,
+    "renewed_ttl": 20,
+    "role_id_only_rejected": true,
+    "second_login_error": "Error making API request.\n\nURL: PUT http://vault:8200/v1/auth/approle/login\nCode: 400. Errors:\n\n* invalid role or secret ID",
+    "second_login_rejected": true,
+    "token_ttl": 10,
+    "secret_last_ok_s~": 40.0,
+    "secret_first_reject_s~": 41.0,
+    "expired_secret_usable_past_ttl": true,
+    "expired_secret_rejected_in_window": true,
+    "outcome": "match"
+   }
+  },
+  "k8sauth": {
+   "volga": {
+    "jwks_keys": 1,
+    "app": {
+     "kubernetes": true,
+     "jwt": true
+    },
+    "intruder": {
+     "kubernetes": false,
+     "jwt": false
+    },
+    "app_after_sa_deleted": {
+     "kubernetes": false,
+     "jwt": true
+    },
+    "kubernetes_rejects_after_delete": true,
+    "jwt_accepts_whole_window": true,
+    "kubernetes_first_reject_s~": 10.2,
+    "tokenreview_first_reject_s~": 10.2,
+    "kubernetes_accepted_after_delete_s~": 8.5,
+    "series~": [
+     {
+      "t": 0.0,
+      "kubernetes": true,
+      "jwt": true,
+      "tokenreview": true
+     },
+     {
+      "t": 1.7,
+      "kubernetes": true,
+      "jwt": true,
+      "tokenreview": true
+     },
+     {
+      "t": 3.5,
+      "kubernetes": true,
+      "jwt": true,
+      "tokenreview": true
+     },
+     {
+      "t": 5.2,
+      "kubernetes": true,
+      "jwt": true,
+      "tokenreview": true
+     },
+     {
+      "t": 6.8,
+      "kubernetes": true,
+      "jwt": true,
+      "tokenreview": true
+     },
+     {
+      "t": 8.5,
+      "kubernetes": true,
+      "jwt": true,
+      "tokenreview": true
+     },
+     {
+      "t": 10.2,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 11.9,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 13.6,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 15.4,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 17.1,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 18.8,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 20.5,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 22.2,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 23.8,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 25.5,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 27.3,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 28.9,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 30.6,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 32.4,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 34.1,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 35.8,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 37.5,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 39.2,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 40.9,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 42.6,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 44.3,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 46.0,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 47.7,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 49.4,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 51.1,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 52.8,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 54.5,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 56.2,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 57.9,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     },
+     {
+      "t": 59.6,
+      "kubernetes": false,
+      "jwt": true,
+      "tokenreview": false
+     }
+    ],
+    "errors~": {
+     "intruder": {
+      "kubernetes": "Error making API request.\n\nURL: PUT http://vault:8200/v1/auth/kubernetes/login\nCode: 403. Errors:\n\n* service account name not authorized",
+      "jwt": "Error making API request.\n\nURL: PUT http://vault:8200/v1/auth/jwt/login\nCode: 400. Errors:\n\n* error validating token: invalid subject (sub) claim"
+     },
+     "after": {
+      "kubernetes": "Error making API request.\n\nURL: PUT http://vault:8200/v1/auth/kubernetes/login\nCode: 403. Errors:\n\n* permission denied",
+      "jwt": ""
+     }
+    },
+    "outcome": "match"
+   }
+  },
+  "agent": {
+   "approle": {
+    "once_failed": true,
+    "reread_errors": 0,
+    "reread_users_ge_2": true,
+    "once~": {
+     "attempts": 120,
+     "errors": 80,
+     "first_error_s": 40,
+     "mode": "once",
+     "users_seen": 1
+    },
+    "reread~": {
+     "attempts": 120,
+     "errors": 0,
+     "first_error_s": -1,
+     "mode": "reread",
+     "users_seen": 5
+    },
+    "agent_render_lines~": 5,
+    "outcome": "match"
+   }
+  }
+ }
+}
