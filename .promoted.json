@@ -252,7 +252,8 @@
       "databases/wal-what-and-reliability.md"
     ],
     "databases/ydb": [
-      "databases/ydb-architecture-tablets-storage.md"
+      "databases/ydb-architecture-tablets-storage.md",
+      "databases/ydb-calvin-transactions.md"
     ],
     "docker/rootless": [
       "docker/rootless-docker.md"
