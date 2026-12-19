@@ -1,0 +1,187 @@
+{
+ "session": "20261108T120921Z",
+ "published": {
+  "checks": {
+   "forgotten": {
+    "actual": {
+     "scalatest_failing_effect_green": true,
+     "munit_failing_effect_green": true,
+     "effect_aware_red_on_named_error": true,
+     "controls_pass": true,
+     "failed_check_in_successful_effect_red": true
+    },
+    "outcome": "match",
+    "results": {
+     "scalatest": {
+      "effect-fails": "passed",
+      "zio-fails": "passed",
+      "control-fails": "failure"
+     },
+     "munit": {
+      "effect-fails": "passed",
+      "control-fails": "failure"
+     },
+     "munit_cats_effect": {
+      "effect-fails": "failure",
+      "control-passes": "passed"
+     },
+     "weaver": {
+      "control-passes": "passed",
+      "effect-fails": "error",
+      "check-fails": "failure"
+     },
+     "zio_test": {
+      "zio - effect-fails": "failure",
+      "zio - control-passes": "passed",
+      "zio - check-fails": "failure"
+     }
+    }
+   },
+   "properties": {
+    "actual": {
+     "correct_passes": true,
+     "example_misses_bug": true,
+     "correct_accepts_covered_orders": true,
+     "always_left_passes_non_negative": true,
+     "always_left_fails_acceptance": true,
+     "property_finds_bug": true,
+     "seed_reproduces": true,
+     "shrink_leaves_generator": true,
+     "no_shrink_stays_in_generator": true,
+     "rare_filter_exhausts": true
+    },
+    "outcome": "match",
+    "always_left_accepted_status": "failed",
+    "bugged": {
+     "prop": "bugged",
+     "status": "failed",
+     "succeeded": 30,
+     "shrunk": "List(Line(b,3,100), Line(b,3,100))",
+     "orig": "List(Line(b,3,100), Line(b,3,100))",
+     "shrinks": 0
+    },
+    "even_shrink": {
+     "prop": "even_shrink",
+     "status": "failed",
+     "succeeded": 0,
+     "shrunk": "1",
+     "orig": "64",
+     "shrinks": 2
+    },
+    "even_no_shrink": {
+     "prop": "even_no_shrink",
+     "status": "failed",
+     "succeeded": 0,
+     "shrunk": "64",
+     "orig": "64",
+     "shrinks": 0
+    },
+    "discarded": {
+     "prop": "discarded",
+     "status": "exhausted$",
+     "succeeded": 6,
+     "discarded": 10001
+    },
+    "minimum_successful": 2000
+   },
+   "virtual_time": {
+    "actual": {
+     "ce_day_runs_virtually": true,
+     "ce_non_termination_detected": true,
+     "ce_real_sleep_red": true,
+     "zio_adjust_runs": true,
+     "zio_no_adjust_red": true
+    },
+    "outcome": "match",
+    "seconds~": {
+     "ce_day": 0.044,
+     "ce_deadline": 0.002,
+     "zio_day": 0.126
+    }
+   },
+   "parallel": {
+    "actual": {
+     "speed_suites_complete": true,
+     "munit_sequential": true,
+     "weaver_parallel": true,
+     "zio_parallel": true,
+     "shared_state_breaks_in_parallel": true,
+     "max_parallelism_1_fixes": true
+    },
+    "outcome": "match",
+    "wall_ms~": {
+     "munit": 2319,
+     "weaver": 65,
+     "zio": 598
+    },
+    "tests": 40,
+    "sleep_ms": 50,
+    "weaver_shared_red~": 19,
+    "shared_tests": 20
+   },
+   "doubles": {
+    "actual": {
+     "all_16_cells_as_expected": true,
+     "controls_pass": true,
+     "mock_red_on_refactor_fakes_green": true,
+     "lost_state_needs_value_check": true,
+     "save_first_needs_order_check": true,
+     "unstubbed_mock_red": true
+    },
+    "outcome": "match",
+    "results": {
+     "fake-order-correct": "passed",
+     "fake-order-lost-state": "passed",
+     "fake-order-refactored": "passed",
+     "fake-order-save-first": "failure",
+     "fake-state-correct": "passed",
+     "fake-state-lost-state": "failure",
+     "fake-state-refactored": "passed",
+     "fake-state-save-first": "passed",
+     "mock-order-correct": "passed",
+     "mock-order-lost-state": "passed",
+     "mock-order-refactored": "failure",
+     "mock-order-save-first": "failure",
+     "mock-paid-arg-correct": "passed",
+     "mock-paid-arg-lost-state": "failure",
+     "mock-paid-arg-refactored": "failure",
+     "mock-paid-arg-save-first": "passed",
+     "mock-unstubbed-npe": "failure"
+    },
+    "variants": [
+     "correct",
+     "refactored",
+     "lost-state",
+     "save-first"
+    ]
+   },
+   "real_db": {
+    "actual": {
+     "analysis_passes_good": true,
+     "analysis_rejects_type": true,
+     "analysis_rejects_column": true,
+     "analysis_allows_option_on_not_null": true,
+     "rollback_leaves_no_row": true,
+     "no_rollback_collides_23505": true
+    },
+    "outcome": "match",
+    "container_start_ms~": 1476,
+    "tests_seconds~": 0.167,
+    "tests": 6,
+    "column_error": "column \"cusomer\" does not exist",
+    "sqlstate": "23505"
+   },
+   "spark": {
+    "actual": {
+     "result_and_final_plan_broadcast": true,
+     "result_and_final_plan_sort_merge": true,
+     "planner_choice_before_run": true,
+     "plan_assertion_can_fail": true
+    },
+    "outcome": "match",
+    "first_test_seconds~": 2.067,
+    "plan_test_seconds~": 0.766
+   }
+  }
+ }
+}

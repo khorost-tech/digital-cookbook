@@ -120,6 +120,12 @@
 |---|---|---|
 | [`java/deep-dive`](java/deep-dive) | Java: глубокое погружение (JDK 25): virtual threads, Spring/Quarkus, GraalVM, JFR, Kafka EOS | [статья](https://khorost.tech/java/java-backend-and-containers-introduction/) |
 
+## Scala
+
+| Пример | Описание | Статья |
+|---|---|---|
+| [`scala/deep-dive`](scala/deep-dive) | Scala 3.9: сервис заказов на JDK-сервере, Cats Effect + http4s и ZIO + ZIO-HTTP; близнецы на Java и Kotlin — что ловит компилятор, размер рантайма, время компиляции, старт и память | 🔜 скоро |
+
 ## Performance
 
 | Пример | Описание | Статья |

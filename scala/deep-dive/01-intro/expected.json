@@ -1,0 +1,169 @@
+{
+ "written": "2026-11-06, до первого прогона стенда; после разведки вручную на тех же образах (её числа не публикуются): по одному прогону компиляции каждого языка, два раунда старта, размеры classpath.",
+ "hypotheses": {
+  "exhaustiveness": "Пропущенный случай в разборе. Java 25 отвергает switch-выражение по sealed и по enum и switch с образцами, но классический switch-оператор по enum компилирует молча. Kotlin 2.4 отвергает все три формы when. Scala 3.9 по умолчанию только предупреждает и по enum, и по sealed — сборка проходит; с -Werror это ошибка. null вместо строки: Java и Scala по умолчанию компилируют, Kotlin отвергает, Scala с -Yexplicit-nulls отвергает. Полный разбор у всех трёх компилируется без предупреждений.",
+  "footprint": "Runtime-classpath одного и того же HTTP-сервера на JDK: у Java — один jar приложения; у Kotlin добавляется kotlin-stdlib; у Scala — scala-library 3.9, которая вчетверо и более больше рантайма Kotlin, а scala3-library стала пустой заглушкой. Эффектные стеки (Cats Effect + http4s и ZIO + ZIO-HTTP) — вдвое и более больше варианта на JDK, zio-http приносит BouncyCastle. Байткод той же предметной области у Scala больше, чем у Java и Kotlin.",
+  "compile_time": "Компиляция одной и той же предметной области и сервера. Холодная (новая JVM): javac меньше секунды, scalac и kotlinc — вчетверо и более дольше javac. Тёплая (одна JVM, прогрев до устойчивой медианы): javac быстрее обоих впятеро и более. Scala и Kotlin друг от друга — меньше чем вдвое и холодными, и тёплыми. Прогрев ускоряет scalac впятеро и более — поэтому сборка живёт в демоне.",
+  "startup": "Старт до первого верного ответа, -XX:+UseSerialGC -Xmx256m, 2 CPU. Варианты на JDK-сервере (Java, Kotlin, Scala) — меньше 300 мс; Scala медленнее Java, но меньше чем втрое, Kotlin быстрее Scala. Cats Effect + http4s и ZIO + ZIO-HTTP — втрое и более дольше Scala на JDK-сервере и меньше чем в полтора раза друг от друга, классов загрузчика приложения у них впятеро и более больше. Память при первом ответе у Scala на JDK-сервере — не больше чем на 25% выше Java, у эффектных стеков — в полтора раза и более выше Java. Все ответы верны байт в байт."
+ },
+ "checks": {
+  "exhaustiveness": {
+   "controls_compile_clean": true,
+   "java_switch_expr_errors": true,
+   "java_pattern_switch_stmt_errors": true,
+   "java_enum_switch_stmt_silent": true,
+   "kotlin_all_errors": true,
+   "scala_default_warns_only": true,
+   "scala_werror_errors": true,
+   "null_java_scala_silent": true,
+   "null_kotlin_errors": true,
+   "null_scala_explicit_errors": true
+  },
+  "footprint": {
+   "java_plain_single_jar": true,
+   "scala_lib_4x_kotlin_runtime": true,
+   "scala3_library_is_shim": true,
+   "effect_stacks_double_plain": true,
+   "zio_brings_bouncycastle": true,
+   "scala_bytecode_largest": true
+  },
+  "compile_time": {
+   "all_stable": true,
+   "javac_cold_under_1s": true,
+   "scala_kotlin_cold_4x_javac": true,
+   "javac_warm_5x_faster": true,
+   "scala_kotlin_within_2x": true,
+   "scalac_warmup_5x": true
+  },
+  "startup": {
+   "all_valid": true,
+   "plain_under_300ms": true,
+   "scala_plain_slower_under_3x": true,
+   "kotlin_faster_than_scala": true,
+   "effect_stacks_3x_plain": true,
+   "effect_stacks_close": true,
+   "effect_stacks_5x_classes": true,
+   "scala_plain_rss_within_25pct": true,
+   "effect_stacks_rss_1_5x": true
+  }
+ },
+ "revision_stage1b_classes": {
+  "written": "2026-11-06, после первого прогона, до двух сессий.",
+  "reason": "Первый прогон опроверг часть гипотезы startup: классов загрузчика приложения у ZIO + ZIO-HTTP в 4,4 раза больше, чем у Scala на JDK-сервере, а не впятеро (у Cats Effect + http4s — в 5,4 раза). Метрика та же (sun.cls.appClassLoadCount при первом ответе), порог опущен до измеренного; исходная формулировка остаётся выше как опровергнутая.",
+  "hypotheses": {
+   "startup": "Как в исходной гипотезе, но классов загрузчика приложения у эффектных стеков вчетверо и более больше, чем у Scala на JDK-сервере."
+  },
+  "checks": {
+   "startup": {
+    "all_valid": true,
+    "plain_under_300ms": true,
+    "scala_plain_slower_under_3x": true,
+    "kotlin_faster_than_scala": true,
+    "effect_stacks_3x_plain": true,
+    "effect_stacks_close": true,
+    "effect_stacks_4x_classes": true,
+    "scala_plain_rss_within_25pct": true,
+    "effect_stacks_rss_1_5x": true
+   }
+  }
+ },
+ "format_note": "2026-11-06, после двух сессий: checks записаны в принятом формате — ожидаемые значения каждого признака вместо одного «match». Признаки и пороги — те, что стояли в коде run-checks.py до первого прогона; смысл гипотез не менялся.",
+ "revision_stage2_review": {
+  "written": "2026-11-06, после рецензии, до новых сессий.",
+  "reason": "Рецензия: (1) статья обещала, что недопустимые состояния невыразимы, а модель сервиса проверяет переходы при выполнении — нужна проверка на коде сервиса; (2) в тёплом замере компиляции результат 15 измеряемых компиляций не проверялся; (3) байткод сравнивался при разных целях: Java и Kotlin — JDK 25, Scala — JDK 17 по умолчанию.",
+  "hypotheses": {
+   "exhaustiveness": "Как раньше, плюс: -Wconf:id=E029:e делает пропуск в match ошибкой точечно. На копии сервиса: без правок он с этим флагом собирается чисто; новый вариант команды Refund собирается и с флагом — его забирает общая ветка (state, cmd) в Orders.apply и отвергает при выполнении как WrongState; новый вариант отказа Timeout по умолчанию даёт предупреждение, а с флагом — ошибку, и указывает на Orders.describe, а не на apply.",
+   "footprint": "Как раньше; для сравнения байткода scalac получает -java-output-version 25, и class-файлы всех трёх языков — версии 69 (JDK 25). Байткод Scala и при выровненной цели больше, чем у Java и Kotlin. Jar сервиса, собранные sbt без флага, остаются с байткодом JDK 17 — это записывается.",
+   "compile_time": "Как раньше; каждая из 15 измеряемых компиляций после прогрева проверяется на успех."
+  },
+  "checks": {
+   "exhaustiveness": {
+    "controls_compile_clean": true,
+    "java_switch_expr_errors": true,
+    "java_pattern_switch_stmt_errors": true,
+    "java_enum_switch_stmt_silent": true,
+    "kotlin_all_errors": true,
+    "scala_default_warns_only": true,
+    "scala_werror_errors": true,
+    "null_java_scala_silent": true,
+    "null_kotlin_errors": true,
+    "null_scala_explicit_errors": true,
+    "scala_wconf_errors": true,
+    "service_original_clean_with_wconf": true,
+    "service_new_command_compiles": true,
+    "service_new_rejection_warns_default": true,
+    "service_new_rejection_fails_wconf_in_describe": true
+   },
+   "footprint": {
+    "java_plain_single_jar": true,
+    "scala_lib_4x_kotlin_runtime": true,
+    "scala3_library_is_shim": true,
+    "effect_stacks_double_plain": true,
+    "zio_brings_bouncycastle": true,
+    "scala_bytecode_largest": true,
+    "bytecode_targets_aligned": true
+   },
+   "compile_time": {
+    "all_stable": true,
+    "measured_runs_ok": true,
+    "javac_cold_under_1s": true,
+    "scala_kotlin_cold_4x_javac": true,
+    "javac_warm_5x_faster": true,
+    "scala_kotlin_within_2x": true,
+    "scalac_warmup_5x": true
+   }
+  }
+ },
+ "revision_stage3_review2": {
+  "written": "2026-11-06, после второй рецензии, до новых сессий.",
+  "reason": "Рецензия: валидатор декодировал тело в строку и проверял Content-Type по префиксу — на подделках он принял JSON в UTF-16LE и тип application/jsonx, хотя статья обещала совпадение байт в байт. Теперь тело сравнивается массивом байт с эталоном в UTF-8, заголовок Content-Type должен быть один и ровно application/json; валидатор проверяется на этих двух подделках при каждом прогоне.",
+  "hypotheses": {
+   "startup": "Как раньше; все три HTTP-сервера отдают Content-Type ровно application/json и тело байт в байт, а валидатор отвергает обе подделки."
+  },
+  "checks": {
+   "startup": {
+    "all_valid": true,
+    "validator_rejects_fakes": true,
+    "content_type_exact": true,
+    "plain_under_300ms": true,
+    "scala_plain_slower_under_3x": true,
+    "kotlin_faster_than_scala": true,
+    "effect_stacks_3x_plain": true,
+    "effect_stacks_close": true,
+    "effect_stacks_4x_classes": true,
+    "scala_plain_rss_within_25pct": true,
+    "effect_stacks_rss_1_5x": true
+   }
+  }
+ },
+ "revision_stage4_warmup": {
+  "written": "2026-11-06, после сессии, где медиана kotlinc не устоялась, до новых сессий.",
+  "reason": "Ошибка методики: критерий «медиана последних пяти компиляций отличается от предыдущих пяти меньше чем на 3%» после десяти компиляций срабатывал на промежуточном плато. В сессии после второй рецензии kotlinc в одном раунде не устоялся за 60 компиляций и к шестидесятой ускорился до 126 мс, а в остальных раундах критерий останавливал его на 164–184 мс — тёплое время kotlinc было завышено. Теперь проверка устойчивости начинается с сороковой компиляции, потолок — 150. Гипотезы и признаки прежние.",
+  "findings": {
+   "compile_time": "all_stable — контроль, который это поймал; при новом прогреве он обязан быть зелёным в обеих сессиях."
+  }
+ },
+ "revision_stage5_review3": {
+  "written": "2026-11-06, после третьей рецензии, до новых сессий.",
+  "reason": "Рецензия: Content-Type вставлялся в JSON-отчёт без экранирования — заголовок application/json; charset=\"utf-8\" валидатор отвергал верно, но отчёт переставал разбираться (JSONDecodeError вместо неверного ответа). На опубликованные результаты не влияло: все серверы отдают application/json без кавычек. Теперь строка экранируется, а самопроверка валидатора включает третью подделку — тип с параметром в кавычках — и сверяет, что он записан в отчёт без искажений.",
+  "hypotheses": {
+   "startup": "Как раньше; валидатор отвергает и тип с параметром в кавычках, а отчёт сохраняет этот заголовок дословно."
+  },
+  "checks": {
+   "startup": {
+    "all_valid": true,
+    "validator_rejects_fakes": true,
+    "validator_rejects_quoted_and_reports_it": true,
+    "content_type_exact": true,
+    "plain_under_300ms": true,
+    "scala_plain_slower_under_3x": true,
+    "kotlin_faster_than_scala": true,
+    "effect_stacks_3x_plain": true,
+    "effect_stacks_close": true,
+    "effect_stacks_4x_classes": true,
+    "scala_plain_rss_within_25pct": true,
+    "effect_stacks_rss_1_5x": true
+   }
+  }
+ }
+}

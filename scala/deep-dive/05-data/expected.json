@@ -1,0 +1,104 @@
+{
+ "written": "2026-11-07, до первого прогона стенда; после разведки вручную на тех же образах (её числа не публикуются): по одному запуску проб Doobie и Quill, одной компиляции фрагментов, одному замеру задержки каждого варианта, сборке проекта conflict с переопределением и без.",
+ "hypotheses": {
+  "compile": "Quill отвергает при компиляции опечатку в поле и сравнение Long со String; для верного запроса печатает готовый SQL; динамический запрос собирается с одной информационной строкой «Dynamic Query Detected», без предупреждения. Doobie: опечатка в столбце и чтение text как Long компилируются — SQL для компилятора строка.",
+  "doobie_check": "У живой базы опечатка Doobie падает при выполнении с «column does not exist»; analysis на тестовой базе ловит и опечатку, и чужой тип столбца, а верный запрос пропускает.",
+  "transactions": "Резерв двух товаров, где второго не хватает: и в Doobie, и в Quill откатывается и первый — остаток не меняется; успешный резерв уменьшает остаток.",
+  "n_plus_one": "Сто заказов со строками: запрос на заказ даёт 101 оператор, соединение — один, результаты совпадают; соединение втрое и более быстрее — у обеих библиотек.",
+  "latency": "Заказ по номеру (два запроса): Quill — меньше чем в полтора раза медленнее голого JDBC; Doobie — вдвое и более; без транзакции на вызов Doobie быстрее, но всё ещё вдвое и более медленнее JDBC.",
+  "conflict": "Проект с ZIO-HTTP и Quill: без переопределения sbt отказывает в update из-за zio-json 1.0.0 против 0.7.1; с libraryDependencySchemes — собирается, на classpath одна zio-json 1.0.0, и jsonb в Quill записывается и читается."
+ },
+ "checks": {
+  "compile": {
+   "quill_typo_rejected": true,
+   "quill_type_mismatch_rejected": true,
+   "quill_prints_sql_at_compile": true,
+   "quill_dynamic_only_info": true,
+   "doobie_typo_compiles": true,
+   "doobie_wrong_type_compiles": true
+  },
+  "doobie_check": {
+   "runtime_typo_fails": true,
+   "analysis_catches_typo": true,
+   "analysis_catches_wrong_type": true,
+   "analysis_passes_correct": true
+  },
+  "transactions": {
+   "doobie_rolls_back": true,
+   "quill_rolls_back": true
+  },
+  "n_plus_one": {
+   "doobie_n_plus_one_101_vs_1": true,
+   "quill_n_plus_one_101_vs_1": true,
+   "join_3x_faster": true
+  },
+  "latency": {
+   "all_stable": true,
+   "quill_within_1_5x_jdbc": true,
+   "doobie_2x_jdbc": true,
+   "autocommit_helps_doobie": true,
+   "doobie_autocommit_still_2x_jdbc": true
+  },
+  "conflict": {
+   "update_fails_without_override": true,
+   "override_builds": true,
+   "one_zio_json_on_classpath": true,
+   "quill_jsonb_roundtrip_with_override": true
+  }
+ },
+ "revision_stage2_review": {
+  "written": "2026-11-07, после рецензии, до новых сессий; разведка новых проб — вручную, её числа не публикуются.",
+  "reason": "Рецензия: (1) Quill проверяет модель, а не схему — верное поле с отображением на несуществующий столбец компилируется и падает у базы; граница динамического режима уточнена в статье; (2) замер сравнивал разные версии пула и драйвера (Doobie и JDBC — HikariCP 7.0.2 и pgjdbc 42.7.10, Quill — 5.1.0 и 42.7.14), а JDBC-ориентир не собирал Order — версии выровнены на 7.0.2 и 42.7.14, ориентир собирает тот же Order; (3) соединение через INNER JOIN теряет заказ без строк, которого не было в данных — заказ 50 теперь без строк, соединение — LEFT JOIN, INNER JOIN оставлен контрпримером; (4) у резерва было неявное предусловие qty > 0 и тест отката засчитывал любую ошибку — предусловие проверяется в reserve, проверяется причина отказа по второму товару; (5) после переопределения zio-json проверялся только путь Quill — добавлен HTTP-запрос с JSON через ZIO-HTTP в том же процессе.",
+  "hypotheses": {
+   "compile": "Как раньше, плюс: Quill компилирует верное поле с отображением на несуществующий столбец и выводит SQL с этим столбцом.",
+   "doobie_check": "Как раньше, плюс: тот же запрос Quill с неверным отображением падает у базы с ошибкой о столбце.",
+   "transactions": "Как раньше, но отказ — именно по второму товару; отрицательное количество отвергается до UPDATE, остаток не меняется — в обеих библиотеках.",
+   "n_plus_one": "Как раньше, плюс: среди ста заказов один без строк — запрос на заказ и LEFT JOIN возвращают его с пустым списком, INNER JOIN теряет.",
+   "conflict": "Как раньше, плюс: в том же процессе HTTP-эндпоинт ZIO-HTTP с JSON на входе и выходе отвечает 200 и верным телом."
+  },
+  "checks": {
+   "compile": {
+    "quill_typo_rejected": true,
+    "quill_type_mismatch_rejected": true,
+    "quill_prints_sql_at_compile": true,
+    "quill_dynamic_only_info": true,
+    "quill_mapped_wrong_column_compiles": true,
+    "doobie_typo_compiles": true,
+    "doobie_wrong_type_compiles": true
+   },
+   "doobie_check": {
+    "runtime_typo_fails": true,
+    "analysis_catches_typo": true,
+    "analysis_catches_wrong_type": true,
+    "analysis_passes_correct": true,
+    "quill_mapped_column_fails_at_db": true
+   },
+   "transactions": {
+    "doobie_rolls_back": true,
+    "quill_rolls_back": true,
+    "negative_qty_rejected": true
+   },
+   "n_plus_one": {
+    "doobie_n_plus_one_101_vs_1": true,
+    "quill_n_plus_one_101_vs_1": true,
+    "join_3x_faster": true,
+    "inner_join_loses_empty_order": true
+   },
+   "conflict": {
+    "update_fails_without_override": true,
+    "override_builds": true,
+    "one_zio_json_on_classpath": true,
+    "quill_jsonb_roundtrip_with_override": true,
+    "http_json_in_same_process": true
+   }
+  }
+ },
+ "revision_stage3_timing": {
+  "written": "2026-11-07, после пары сессий, где признак join_3x_faster разошёлся, до новых сессий.",
+  "reason": "Ошибка методики: время N+1 и соединения мерилось одним холодным прогоном в начале JVM; в одной сессии соединение оказалось быстрее меньше чем втрое, в другой — больше. Одиночный холодный замер в булевом признаке — ненадёжен. Теперь — 10 прогревочных пар, затем 15 измеряемых, варианты вперемежку, медиана. Гипотезы и признаки прежние; число операторов и совпадение результатов по-прежнему по отдельному прогону."
+ },
+ "revision_stage4_review2": {
+  "written": "2026-11-07, после второй рецензии, до новых сессий.",
+  "reason": "Рецензия: признак динамического Quill допускал SQL в выводе компилятора — теперь вывод обязан быть без SQL; проверка резерва смотрела остаток только первого товара — теперь и второго: после отказа он не меняется, после успешного резерва уменьшается на 3. Гипотезы и признаки прежние, условия строже."
+ }
+}

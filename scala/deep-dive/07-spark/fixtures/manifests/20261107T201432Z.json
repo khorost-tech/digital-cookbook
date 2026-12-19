@@ -1,0 +1,2043 @@
+{
+ "session": "20261107T201432Z",
+ "published": {
+  "checks": {
+   "laziness": {
+    "actual": {
+     "parquet_read_launches_job": true,
+     "transformations_lazy": true,
+     "action_runs_jobs": true,
+     "typo_fails_at_analysis_without_job": true,
+     "csv_infer_schema_costs_jobs": true
+    },
+    "outcome": "match",
+    "parquet_read_jobs": 1,
+    "jobs_after_transformations": 0,
+    "jobs_after_collect": 2,
+    "result_rows": 10,
+    "typo_failed": true,
+    "typo_condition": "UNRESOLVED_COLUMN.WITH_SUGGESTION",
+    "typo_jobs": 0,
+    "csv_infer_schema_jobs": 2,
+    "csv_header_only_jobs": 1,
+    "csv_explicit_schema_jobs": 0
+   },
+   "catalyst": {
+    "actual": {
+     "frame_filter_pushed_and_pruned": true,
+     "typed_lambda_not_pushed_reads_all": true,
+     "udf_not_pushed_but_pruned": true,
+     "same_result": true
+    },
+    "outcome": "match",
+    "frame_pushed": "IsNotNull(country), EqualTo(country,DE)",
+    "frame_read_columns": 2,
+    "typed_pushed": "",
+    "typed_read_columns": 6,
+    "udf_pushed": "",
+    "udf_read_columns": 2,
+    "same_result": true,
+    "qty_sum": 1201597
+   },
+   "shuffle": {
+    "actual": {
+     "partial_aggregation_hides_skew": true,
+     "skewed_join_one_task": true,
+     "salting_spreads_join": true,
+     "hot_key_spread_over_16_salts": true,
+     "modulo_salt_lopsided": true,
+     "aqe_splits_skewed_join": true,
+     "same_result": true,
+     "aqe_coalesces_partitions": true
+    },
+    "outcome": "match",
+    "group_tasks": 16,
+    "join_tasks": 16,
+    "salted_tasks": 16,
+    "hot_key_salts": 16,
+    "hot_key_mod_values": 16,
+    "hot_key_mod_heavy": 8,
+    "hot_key_mod_heavy_min": 250000,
+    "hot_key_mod_light_max": 4,
+    "hot_key_mod_light": [
+     1,
+     1,
+     1,
+     2,
+     2,
+     3,
+     3,
+     4
+    ],
+    "aqe_off_split": false,
+    "aqe_on_split": true,
+    "same_result": true,
+    "orders_joined": 4000000,
+    "reduce_tasks_aqe_off": 200,
+    "reduce_tasks_aqe_on": 1,
+    "group_max_share~": 0.064,
+    "join_max_share~": 0.52,
+    "salted_max_share~": 0.129,
+    "aqe_off_max_share~": 0.49,
+    "aqe_on_max_share~": 0.123,
+    "aqe_on_tasks~": 41,
+    "hot_key_salt_min~": 124057,
+    "hot_key_salt_max~": 125864
+   },
+   "joins": {
+    "actual": {
+     "broadcast_by_default": true,
+     "sort_merge_without_broadcast": true,
+     "broadcast_shuffles_100x_less": true,
+     "same_count": true
+    },
+    "outcome": "match",
+    "default_broadcast_hash_join": true,
+    "default_shuffles": 1,
+    "default_broadcasts": 1,
+    "disabled_sort_merge_join": true,
+    "disabled_shuffles": 3,
+    "disabled_broadcasts": 0,
+    "same_count": true,
+    "orders_joined": 4000000,
+    "default_shuffle_bytes~": 912,
+    "disabled_shuffle_bytes~": 20916358
+   },
+   "cache": {
+    "actual": {
+     "plain_scans_parquet_each_action": true,
+     "cache_scans_parquet_once": true,
+     "same_result": true
+    },
+    "outcome": "match",
+    "rows": 1600270,
+    "plain_scans": [
+     [
+      4000000,
+      0
+     ],
+     [
+      4000000,
+      0
+     ]
+    ],
+    "cached_scans": [
+     [
+      0,
+      4000000
+     ],
+     [
+      0,
+      4000000
+     ]
+    ],
+    "records_read_plain~": 8000000,
+    "records_read_cached~": 4000163
+   },
+   "formats": {
+    "actual": {
+     "parquet_half_of_csv": true,
+     "qty_column_under_5_percent": true,
+     "csv_reads_whole_file": true,
+     "same_sum": true
+    },
+    "outcome": "match",
+    "parquet_bytes": 53771019,
+    "csv_bytes": 129204478,
+    "same_sum": true,
+    "parquet_column_bytes": {
+     "country": 2015567,
+     "customer": 17974420,
+     "order_id": 19773625,
+     "price": 7392799,
+     "qty": 1516507,
+     "sku": 5049261
+    },
+    "csv_one_column_bytes_read": 130214002
+   },
+   "apis": {
+    "actual": {
+     "all_stable": true,
+     "all_full_work": true,
+     "same_result_by_country": true,
+     "scala_udf_close_to_dataframe": true,
+     "rdd_1_5x_dataframe": true,
+     "dataset_2x_dataframe": true
+    },
+    "outcome": "match",
+    "rounds": 4,
+    "median~": {
+     "dataframe": 91.8,
+     "udf": 103.2,
+     "rdd": 229.7,
+     "dataset": 408.3
+    },
+    "runs~": {
+     "dataframe": [
+      {
+       "lang": "scala",
+       "mode": "dataframe",
+       "ms": 99.7,
+       "warmup": 20,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 0
+      },
+      {
+       "lang": "scala",
+       "mode": "dataframe",
+       "ms": 90.2,
+       "warmup": 25,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 1
+      },
+      {
+       "lang": "scala",
+       "mode": "dataframe",
+       "ms": 92.1,
+       "warmup": 21,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 2
+      },
+      {
+       "lang": "scala",
+       "mode": "dataframe",
+       "ms": 91.5,
+       "warmup": 25,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 3
+      }
+     ],
+     "udf": [
+      {
+       "lang": "scala",
+       "mode": "udf",
+       "ms": 101.9,
+       "warmup": 18,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 0
+      },
+      {
+       "lang": "scala",
+       "mode": "udf",
+       "ms": 104.5,
+       "warmup": 26,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 1
+      },
+      {
+       "lang": "scala",
+       "mode": "udf",
+       "ms": 112.8,
+       "warmup": 17,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 2
+      },
+      {
+       "lang": "scala",
+       "mode": "udf",
+       "ms": 97.9,
+       "warmup": 24,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 3
+      }
+     ],
+     "rdd": [
+      {
+       "lang": "scala",
+       "mode": "rdd",
+       "ms": 236.9,
+       "warmup": 15,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 0
+      },
+      {
+       "lang": "scala",
+       "mode": "rdd",
+       "ms": 232.9,
+       "warmup": 13,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 1
+      },
+      {
+       "lang": "scala",
+       "mode": "rdd",
+       "ms": 226.5,
+       "warmup": 16,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 2
+      },
+      {
+       "lang": "scala",
+       "mode": "rdd",
+       "ms": 226.3,
+       "warmup": 17,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 3
+      }
+     ],
+     "dataset": [
+      {
+       "lang": "scala",
+       "mode": "dataset",
+       "ms": 408.6,
+       "warmup": 18,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 0
+      },
+      {
+       "lang": "scala",
+       "mode": "dataset",
+       "ms": 420.8,
+       "warmup": 15,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 1
+      },
+      {
+       "lang": "scala",
+       "mode": "dataset",
+       "ms": 399.1,
+       "warmup": 15,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 2
+      },
+      {
+       "lang": "scala",
+       "mode": "dataset",
+       "ms": 408.0,
+       "warmup": 18,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 3
+      }
+     ]
+    }
+   },
+   "pyspark": {
+    "actual": {
+     "all_stable": true,
+     "all_full_work": true,
+     "same_result_by_country_as_scala": true,
+     "pyspark_dataframe_close_to_scala": true,
+     "pickle_udf_5x_scala_udf": true,
+     "pandas_udf_faster_than_pickle": true,
+     "pandas_udf_2x_scala_udf": true
+    },
+    "outcome": "match",
+    "rounds": 4,
+    "median~": {
+     "dataframe": 105.5,
+     "udf_pickle": 994.5,
+     "udf_pandas": 418.65
+    },
+    "scala_median~": {
+     "dataframe": 91.8,
+     "udf": 103.2,
+     "rdd": 229.7,
+     "dataset": 408.3
+    },
+    "runs~": {
+     "dataframe": [
+      {
+       "lang": "python",
+       "mode": "dataframe",
+       "ms": 105.3,
+       "warmup": 21,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 0
+      },
+      {
+       "lang": "python",
+       "mode": "dataframe",
+       "ms": 105.8,
+       "warmup": 16,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 1
+      },
+      {
+       "lang": "python",
+       "mode": "dataframe",
+       "ms": 98.5,
+       "warmup": 17,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 2
+      },
+      {
+       "lang": "python",
+       "mode": "dataframe",
+       "ms": 105.7,
+       "warmup": 10,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 3
+      }
+     ],
+     "udf_pickle": [
+      {
+       "lang": "python",
+       "mode": "udf_pickle",
+       "ms": 894.1,
+       "warmup": 8,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 0
+      },
+      {
+       "lang": "python",
+       "mode": "udf_pickle",
+       "ms": 974.3,
+       "warmup": 8,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 1
+      },
+      {
+       "lang": "python",
+       "mode": "udf_pickle",
+       "ms": 1035.9,
+       "warmup": 8,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 2
+      },
+      {
+       "lang": "python",
+       "mode": "udf_pickle",
+       "ms": 1014.7,
+       "warmup": 10,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 3
+      }
+     ],
+     "udf_pandas": [
+      {
+       "lang": "python",
+       "mode": "udf_pandas",
+       "ms": 427.9,
+       "warmup": 14,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 0
+      },
+      {
+       "lang": "python",
+       "mode": "udf_pandas",
+       "ms": 400.9,
+       "warmup": 12,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 1
+      },
+      {
+       "lang": "python",
+       "mode": "udf_pandas",
+       "ms": 439.0,
+       "warmup": 8,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 2
+      },
+      {
+       "lang": "python",
+       "mode": "udf_pandas",
+       "ms": 409.4,
+       "warmup": 16,
+       "stop": "stable",
+       "full_work": true,
+       "reference": [
+        [
+         "AT",
+         400084,
+         5988818904
+        ],
+        [
+         "CZ",
+         400401,
+         6009190920
+        ],
+        [
+         "DE",
+         400174,
+         6016137748
+        ],
+        [
+         "ES",
+         400493,
+         6013735212
+        ],
+        [
+         "FR",
+         399398,
+         5992550015
+        ],
+        [
+         "IT",
+         400085,
+         6012720159
+        ],
+        [
+         "NL",
+         399737,
+         5997007805
+        ],
+        [
+         "PL",
+         400539,
+         6005516028
+        ],
+        [
+         "PT",
+         399524,
+         5985754267
+        ],
+        [
+         "SE",
+         399565,
+         5991723699
+        ]
+       ],
+       "round": 3
+      }
+     ]
+    }
+   },
+   "python_udf_paths": {
+    "actual": {
+     "udf_path_set_at_creation": true,
+     "arrow_udf_hangs_on_vectorized_parquet": true,
+     "arrow_udf_completes_on_rows": true
+    },
+    "outcome": "match",
+    "timeout_s": 90,
+    "types": {
+     "arrow_default": "true",
+     "before_session": [
+      100,
+      [
+       "BatchEvalPython"
+      ]
+     ],
+     "after_session": [
+      101,
+      [
+       "ArrowEvalPython"
+      ]
+     ]
+    },
+    "vectorized_plan": {
+     "udf_nodes": [
+      "ArrowEvalPython"
+     ],
+     "scan_batched": true
+    },
+    "rows_plan": {
+     "udf_nodes": [
+      "ArrowEvalPython"
+     ],
+     "scan_batched": false
+    },
+    "rows_exit_code": 0,
+    "vectorized_stages": [
+     "types",
+     "plan",
+     "before_collect"
+    ],
+    "rows_stages": [
+     "types",
+     "plan",
+     "before_collect",
+     "completed"
+    ],
+    "executors_waiting_on_python": 4,
+    "dump_threads~": 68,
+    "waiting_stack": [
+     "at sun.nio.ch.EPoll.wait(java.base@25.0.4.1/Native Method)",
+     "at sun.nio.ch.EPollSelectorImpl.doSelect(java.base@25.0.4.1/EPollSelectorImpl.java:117)",
+     "at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@25.0.4.1/SelectorImpl.java:130)",
+     "at sun.nio.ch.SelectorImpl.select(java.base@25.0.4.1/SelectorImpl.java:142)",
+     "at org.apache.spark.api.python.BasePythonRunner$ReaderInputStream.read(PythonRunner.scala:837)",
+     "at java.io.BufferedInputStream.fill(java.base@25.0.4.1/BufferedInputStream.java:289)",
+     "at java.io.BufferedInputStream.read1(java.base@25.0.4.1/BufferedInputStream.java:330)",
+     "at java.io.BufferedInputStream.read(java.base@25.0.4.1/BufferedInputStream.java:388)",
+     "at java.io.DataInputStream.readFully(java.base@25.0.4.1/DataInputStream.java:213)",
+     "at java.io.DataInputStream.readInt(java.base@25.0.4.1/DataInputStream.java:390)",
+     "at org.apache.spark.sql.execution.python.PythonArrowOutput$$anon$1.read(PythonArrowOutput.scala:121)",
+     "at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.hasNext(PythonRunner.scala:602)",
+     "at org.apache.spark.InterruptibleIterator.hasNext(InterruptibleIterator.scala:37)",
+     "at scala.collection.Iterator$$anon$10.hasNext(Iterator.scala:611)",
+     "at scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)",
+     "at org.apache.spark.sql.execution.python.ColumnarArrowEvalPythonEvaluatorFactory$ColumnarArrowEvalPythonPartitionEvaluator$$anon$2.hasNext(ColumnarArrowEvalPythonEvaluatorFactory.scala:319)",
+     "at scala.collection.Iterator$$anon$10.hasNext(Iterator.scala:611)",
+     "at org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithKeys_0$(Unknown Source)",
+     "at org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)",
+     "at org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:44)",
+     "at org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)",
+     "at scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)",
+     "at org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)",
+     "at org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)",
+     "at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)",
+     "at org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)",
+     "at org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:206)",
+     "at org.apache.spark.scheduler.Task.run(Task.scala:147)",
+     "at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:894)",
+     "at org.apache.spark.executor.Executor$TaskRunner$$Lambda/0x….apply(Unknown Source)",
+     "at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)",
+     "at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)",
+     "at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)",
+     "at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:897)",
+     "at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@25.0.4.1/ThreadPoolExecutor.java:1090)",
+     "at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@25.0.4.1/ThreadPoolExecutor.java:614)",
+     "at java.lang.Thread.runWith(java.base@25.0.4.1/Thread.java:1487)",
+     "at java.lang.Thread.run(java.base@25.0.4.1/Thread.java:1474)"
+    ]
+   },
+   "scala3": {
+    "actual": {
+     "implicits_need_typetag": true,
+     "scala39_no_session": true,
+     "scala39_reflection_fails": true,
+     "scala37_dataframe_works": true,
+     "encoders_binary_incompatible": true
+    },
+    "outcome": "match",
+    "implicits_error": "Unable to find encoder for type Order. An implicit Encoder[Order] is needed to store Order instances in a Dataset. Primitive types (Int, String, etc) and Product types (case classes) are supported by importing spark.implicits._  Support for serializing other types will be added in future releases..",
+    "scala39_error": "Cannot find a SparkSession implementation on the Classpath.",
+    "mirror": {
+     "scala39": "CAUSE scala.reflect.internal.FatalError: class Array does not have a member apply",
+     "scala37": "companion object SparkSession"
+    },
+    "scala37": {
+     "probe": "scala3_frames",
+     "countries": 10,
+     "orders": 4000000,
+     "amount": 600131547.57,
+     "rdd_lambda_sum": 1501500,
+     "scala_library": "scala-library-2.13.18.jar"
+    },
+    "encoders_outcome": "java.lang.NoSuchMethodError: 'org.apache.spark.sql.catalyst.encoders.ExpressionEncoder org.apache.spark.sql.catalyst.encoders.ExpressionEncoder$.apply(org.apache.spark.sql.catalyst.expressions.Expression, org.apache.spark.sql.catalyst.expressions.Expression, scala.reflect.ClassTag)'"
+   }
+  }
+ }
+}

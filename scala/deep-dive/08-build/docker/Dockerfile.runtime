@@ -1,0 +1,9 @@
+# Рантайм для образов стенда: jlink из закреплённого JDK (Temurin 25.0.4.1, образ от 02.10.2026) поверх Ubuntu 24.04
+# (noble-20260917, выложен 04.10.2026). Модули — аргументом MODULES (их считает jdeps по classpath приложения).
+FROM eclipse-temurin@sha256:8c0a84ea11c8f6ed52600fc19f1040121f2a162998e9f50a5faebbbad9172dcc AS jre
+ARG MODULES
+RUN jlink --add-modules "$MODULES" --strip-debug --no-header-files --no-man-pages --compress=zip-6 --output /jre
+
+FROM ubuntu@sha256:534baea6a22c03a63003dbc8dbe78fe34bc0d7e595d9a9dc9834884ff530eb55
+COPY --from=jre /jre /opt/jre
+ENV JAVA_HOME=/opt/jre PATH=/opt/jre/bin:$PATH

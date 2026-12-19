@@ -1,0 +1,661 @@
+{
+ "session": "20261106T203819Z",
+ "published": {
+  "checks": {
+   "semantics": {
+    "actual": {
+     "effects_rerun_on_each_run": true,
+     "future_queued_on_creation_runs_once": true,
+     "as_strict_in_ce_lazy_in_zio": true,
+     "release_on_success": true,
+     "release_on_failure": true,
+     "race_loser_cancelled": true,
+     "future_race_loser_completes": true,
+     "ce_race_fails_fast": true,
+     "zio_race_waits_for_success": true,
+     "zio_race_first_fails_fast": true,
+     "written_before_cancel_stays": true,
+     "timeout_returns_after_cleanup": true,
+     "uio_can_die": true,
+     "partial_catch_dies_with_match_error": true,
+     "composite_cause_keeps_fail_and_die": true,
+     "simple_formatter_loses_fail": true,
+     "timeout_stops_reservation": true,
+     "future_timeout_continues": true,
+     "masked_commit_completes": true,
+     "plain_commit_cancelled": true,
+     "cancel_waits_for_masked": true
+    },
+    "outcome": "match",
+    "ledgers": {
+     "ce/as_strictness": {
+      "acquired": 0,
+      "released": 0,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 1,
+      "cancelled": 0
+     },
+     "ce/cancel_masked": {
+      "acquired": 0,
+      "released": 0,
+      "reserved": 0,
+      "committed": 1,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "ce/cancel_plain": {
+      "acquired": 0,
+      "released": 0,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "ce/description": {
+      "acquired": 0,
+      "released": 0,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 2,
+      "cancelled": 0
+     },
+     "ce/failure": {
+      "acquired": 1,
+      "released": 1,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "ce/race": {
+      "acquired": 2,
+      "released": 2,
+      "reserved": 1,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "ce/race_fail_fast": {
+      "acquired": 2,
+      "released": 2,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "ce/race_written_loser": {
+      "acquired": 2,
+      "released": 2,
+      "reserved": 1,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 1
+     },
+     "ce/success": {
+      "acquired": 1,
+      "released": 1,
+      "reserved": 1,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "ce/timeout": {
+      "acquired": 1,
+      "released": 1,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "ce/timeout_slow_cleanup": {
+      "acquired": 1,
+      "released": 1,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "future/description": {
+      "acquired": 0,
+      "released": 0,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 1,
+      "cancelled": 0
+     },
+     "future/race": {
+      "acquired": 2,
+      "released": 2,
+      "reserved": 2,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "future/success": {
+      "acquired": 1,
+      "released": 1,
+      "reserved": 1,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "future/timeout": {
+      "acquired": 1,
+      "released": 1,
+      "reserved": 1,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "zio/as_strictness": {
+      "acquired": 0,
+      "released": 0,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 1,
+      "cancelled": 0
+     },
+     "zio/cancel_masked": {
+      "acquired": 0,
+      "released": 0,
+      "reserved": 0,
+      "committed": 1,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "zio/cancel_plain": {
+      "acquired": 0,
+      "released": 0,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "zio/defects": {
+      "acquired": 0,
+      "released": 0,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "zio/description": {
+      "acquired": 0,
+      "released": 0,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 2,
+      "cancelled": 0
+     },
+     "zio/failure": {
+      "acquired": 1,
+      "released": 1,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "zio/race": {
+      "acquired": 2,
+      "released": 2,
+      "reserved": 1,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "zio/race_fail_fast": {
+      "acquired": 2,
+      "released": 2,
+      "reserved": 1,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "zio/race_first_fail_fast": {
+      "acquired": 2,
+      "released": 2,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "zio/race_written_loser": {
+      "acquired": 2,
+      "released": 2,
+      "reserved": 1,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 1
+     },
+     "zio/success": {
+      "acquired": 1,
+      "released": 1,
+      "reserved": 1,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "zio/timeout": {
+      "acquired": 1,
+      "released": 1,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     },
+     "zio/timeout_slow_cleanup": {
+      "acquired": 1,
+      "released": 1,
+      "reserved": 0,
+      "committed": 0,
+      "evaluated": 0,
+      "cancelled": 0
+     }
+    },
+    "flags": {
+     "ce/as_strictness": {
+      "after_build": 1
+     },
+     "ce/cancel_masked": {},
+     "ce/cancel_plain": {},
+     "ce/description": {
+      "after_build": 0
+     },
+     "ce/failure": {
+      "failed": true
+     },
+     "ce/race": {
+      "winner": "reserved after 50 ms"
+     },
+     "ce/race_fail_fast": {
+      "result": "error: warehouse down"
+     },
+     "ce/race_written_loser": {
+      "winner": "winner"
+     },
+     "ce/success": {},
+     "ce/timeout": {
+      "timed_out": true
+     },
+     "ce/timeout_slow_cleanup": {
+      "timed_out": true
+     },
+     "future/description": {
+      "after_build": 0,
+      "queued_at_creation": 1
+     },
+     "future/race": {
+      "winner": "reserved after 50 ms"
+     },
+     "future/success": {},
+     "future/timeout": {
+      "timed_out": true
+     },
+     "zio/as_strictness": {
+      "after_build": 0
+     },
+     "zio/cancel_masked": {},
+     "zio/cancel_plain": {},
+     "zio/defects": {
+      "uio_die": "die IllegalStateException",
+      "partial_catch": "die MatchError",
+      "composite_simple": "die IllegalStateException",
+      "composite_failures": [
+       "OutOfStock"
+      ],
+      "composite_defects": [
+       "IllegalStateException"
+      ],
+      "composite_is_then": true
+     },
+     "zio/description": {
+      "after_build": 0
+     },
+     "zio/failure": {
+      "failed": true
+     },
+     "zio/race": {
+      "winner": "reserved after 50 ms"
+     },
+     "zio/race_fail_fast": {
+      "result": "reserved after 200 ms"
+     },
+     "zio/race_first_fail_fast": {
+      "result": "error: warehouse down"
+     },
+     "zio/race_written_loser": {
+      "winner": "winner"
+     },
+     "zio/success": {},
+     "zio/timeout": {
+      "timed_out": true
+     },
+     "zio/timeout_slow_cleanup": {
+      "timed_out": true
+     }
+    },
+    "cancel_waited_ms~": {
+     "ce/cancel_masked": 149,
+     "ce/cancel_plain": 1,
+     "zio/cancel_masked": 150,
+     "zio/cancel_plain": 0
+    },
+    "returned_after_ms~": {
+     "ce/timeout_slow_cleanup": 165,
+     "zio/timeout_slow_cleanup": 175
+    }
+   },
+   "typed_errors": {
+    "actual": {
+     "zio_unhandled_rejected": true,
+     "zio_handled_compiles": true,
+     "zio_partial_warns": true,
+     "zio_partial_fails_wconf": true,
+     "ce_untyped_compiles": true
+    },
+    "outcome": "match",
+    "compile": {
+     "zio_unhandled": {
+      "outcome": "error",
+      "flags": "",
+      "reason_found": true
+     },
+     "zio_handled": {
+      "outcome": "ok",
+      "flags": "",
+      "reason_found": null
+     },
+     "zio_partial": {
+      "outcome": "warning",
+      "flags": "",
+      "reason_found": true
+     },
+     "zio_partial_wconf": {
+      "outcome": "error",
+      "flags": "-Wconf:id=E029:e",
+      "reason_found": true
+     },
+     "ce_untyped": {
+      "outcome": "ok",
+      "flags": "",
+      "reason_found": null
+     }
+    }
+   },
+   "cost": {
+    "actual": {
+     "all_stable": true,
+     "platform_spawn_50x": true,
+     "fibers_virtual_spawn_within_10x": true,
+     "virtual_round_trip_fastest": true,
+     "mixed_10x_slower_than_virtual": true,
+     "sleepers_under_2kb": true,
+     "sleepers_within_3x": true
+    },
+    "outcome": "match",
+    "rounds": 4,
+    "tasks": 100000,
+    "platform_tasks": 10000,
+    "round_trips": 20000,
+    "sleepers": 100000,
+    "median~": {
+     "ce": {
+      "spawn_join_ns": 262.15,
+      "round_trip_ns": 3353.95,
+      "sleeper_bytes": 927.5
+     },
+     "zio": {
+      "spawn_join_ns": 653.05,
+      "round_trip_ns": 1121.6,
+      "sleeper_bytes": 490.0
+     },
+     "virtual": {
+      "spawn_join_ns": 93.0,
+      "round_trip_ns": 562.65,
+      "sleeper_bytes": 740.5
+     },
+     "platform": {
+      "spawn_join_ns": 52497.75,
+      "round_trip_ns": 14466.85
+     },
+     "mixed": {
+      "round_trip_ns": 16746.949999999997
+     }
+    },
+    "runs~": {
+     "ce": [
+      {
+       "runtime": "ce",
+       "spawn_join_ns": 273.4,
+       "spawn_warmup": 41,
+       "spawn_stop": "stable",
+       "spawn_units": 100000,
+       "round_trip_ns": 3049.2,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": 928,
+       "round": 0
+      },
+      {
+       "runtime": "ce",
+       "spawn_join_ns": 253.6,
+       "spawn_warmup": 42,
+       "spawn_stop": "stable",
+       "spawn_units": 100000,
+       "round_trip_ns": 3338.0,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": 928,
+       "round": 1
+      },
+      {
+       "runtime": "ce",
+       "spawn_join_ns": 256.9,
+       "spawn_warmup": 40,
+       "spawn_stop": "stable",
+       "spawn_units": 100000,
+       "round_trip_ns": 3369.9,
+       "ping_warmup": 41,
+       "ping_stop": "stable",
+       "sleeper_bytes": 926,
+       "round": 2
+      },
+      {
+       "runtime": "ce",
+       "spawn_join_ns": 267.4,
+       "spawn_warmup": 40,
+       "spawn_stop": "stable",
+       "spawn_units": 100000,
+       "round_trip_ns": 3431.0,
+       "ping_warmup": 43,
+       "ping_stop": "stable",
+       "sleeper_bytes": 927,
+       "round": 3
+      }
+     ],
+     "zio": [
+      {
+       "runtime": "zio",
+       "spawn_join_ns": 659.1,
+       "spawn_warmup": 43,
+       "spawn_stop": "stable",
+       "spawn_units": 100000,
+       "round_trip_ns": 1120.2,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": 490,
+       "round": 0
+      },
+      {
+       "runtime": "zio",
+       "spawn_join_ns": 628.2,
+       "spawn_warmup": 40,
+       "spawn_stop": "stable",
+       "spawn_units": 100000,
+       "round_trip_ns": 1092.8,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": 490,
+       "round": 1
+      },
+      {
+       "runtime": "zio",
+       "spawn_join_ns": 671.0,
+       "spawn_warmup": 51,
+       "spawn_stop": "stable",
+       "spawn_units": 100000,
+       "round_trip_ns": 1189.8,
+       "ping_warmup": 41,
+       "ping_stop": "stable",
+       "sleeper_bytes": 490,
+       "round": 2
+      },
+      {
+       "runtime": "zio",
+       "spawn_join_ns": 647.0,
+       "spawn_warmup": 47,
+       "spawn_stop": "stable",
+       "spawn_units": 100000,
+       "round_trip_ns": 1123.0,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": 490,
+       "round": 3
+      }
+     ],
+     "virtual": [
+      {
+       "runtime": "virtual",
+       "spawn_join_ns": 91.0,
+       "spawn_warmup": 40,
+       "spawn_stop": "stable",
+       "spawn_units": 100000,
+       "round_trip_ns": 564.3,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": 745,
+       "round": 0
+      },
+      {
+       "runtime": "virtual",
+       "spawn_join_ns": 105.5,
+       "spawn_warmup": 41,
+       "spawn_stop": "stable",
+       "spawn_units": 100000,
+       "round_trip_ns": 555.2,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": 730,
+       "round": 1
+      },
+      {
+       "runtime": "virtual",
+       "spawn_join_ns": 94.1,
+       "spawn_warmup": 56,
+       "spawn_stop": "stable",
+       "spawn_units": 100000,
+       "round_trip_ns": 635.6,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": 736,
+       "round": 2
+      },
+      {
+       "runtime": "virtual",
+       "spawn_join_ns": 91.9,
+       "spawn_warmup": 50,
+       "spawn_stop": "stable",
+       "spawn_units": 100000,
+       "round_trip_ns": 561.0,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": 746,
+       "round": 3
+      }
+     ],
+     "platform": [
+      {
+       "runtime": "platform",
+       "spawn_join_ns": 52751.2,
+       "spawn_warmup": 40,
+       "spawn_stop": "stable",
+       "spawn_units": 10000,
+       "round_trip_ns": 14985.9,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": null,
+       "round": 0
+      },
+      {
+       "runtime": "platform",
+       "spawn_join_ns": 52608.1,
+       "spawn_warmup": 40,
+       "spawn_stop": "stable",
+       "spawn_units": 10000,
+       "round_trip_ns": 14511.1,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": null,
+       "round": 1
+      },
+      {
+       "runtime": "platform",
+       "spawn_join_ns": 52387.4,
+       "spawn_warmup": 40,
+       "spawn_stop": "stable",
+       "spawn_units": 10000,
+       "round_trip_ns": 14385.6,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": null,
+       "round": 2
+      },
+      {
+       "runtime": "platform",
+       "spawn_join_ns": 52341.4,
+       "spawn_warmup": 40,
+       "spawn_stop": "stable",
+       "spawn_units": 10000,
+       "round_trip_ns": 14422.6,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "sleeper_bytes": null,
+       "round": 3
+      }
+     ],
+     "mixed": [
+      {
+       "runtime": "mixed",
+       "round_trip_ns": 18794.0,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "round": 0
+      },
+      {
+       "runtime": "mixed",
+       "round_trip_ns": 17032.8,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "round": 1
+      },
+      {
+       "runtime": "mixed",
+       "round_trip_ns": 15741.0,
+       "ping_warmup": 41,
+       "ping_stop": "stable",
+       "round": 2
+      },
+      {
+       "runtime": "mixed",
+       "round_trip_ns": 16461.1,
+       "ping_warmup": 40,
+       "ping_stop": "stable",
+       "round": 3
+      }
+     ]
+    }
+   }
+  }
+ }
+}

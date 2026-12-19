@@ -1,0 +1,7 @@
+# Сборочный образ стенда: Temurin JDK 25 по закреплённому дайджесту (образ от 02.10.2026) и sbt 1.13.0 из релиза на GitHub
+# с проверкой SHA-256. Готовые образы sbtscala/scala-sbt пересобраны 27.10.2026 — моложе двух недель, не используются.
+FROM eclipse-temurin@sha256:8c0a84ea11c8f6ed52600fc19f1040121f2a162998e9f50a5faebbbad9172dcc
+ADD --checksum=sha256:06806805ffd26232727326216766ed4793b549f8c1e6ffeef2e610db7245b698 \
+    https://github.com/sbt/sbt/releases/download/v1.13.0/sbt-1.13.0.tgz /tmp/sbt.tgz
+RUN tar -xzf /tmp/sbt.tgz -C /opt && rm /tmp/sbt.tgz && ln -s /opt/sbt/bin/sbt /usr/local/bin/sbt
+WORKDIR /work

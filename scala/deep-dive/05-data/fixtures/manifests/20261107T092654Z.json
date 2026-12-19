@@ -1,0 +1,299 @@
+{
+ "session": "20261107T092654Z",
+ "published": {
+  "checks": {
+   "compile": {
+    "actual": {
+     "quill_typo_rejected": true,
+     "quill_type_mismatch_rejected": true,
+     "quill_prints_sql_at_compile": true,
+     "quill_dynamic_only_info": true,
+     "quill_mapped_wrong_column_compiles": true,
+     "doobie_typo_compiles": true,
+     "doobie_wrong_type_compiles": true
+    },
+    "outcome": "match",
+    "compile": {
+     "quill_typo": {
+      "outcome": "error",
+      "warnings": 0,
+      "sql": ""
+     },
+     "quill_wrong_type": {
+      "outcome": "error",
+      "warnings": 0,
+      "sql": ""
+     },
+     "quill_dynamic": {
+      "outcome": "ok",
+      "warnings": 0,
+      "sql": ""
+     },
+     "quill_ok": {
+      "outcome": "ok",
+      "warnings": 0,
+      "sql": "SELECT x1.id, x1.customer, x1.state FROM orders x1 WHERE x1.id = ?"
+     },
+     "quill_mapped": {
+      "outcome": "ok",
+      "warnings": 0,
+      "sql": "SELECT x2.id, x2.custmer, x2.state FROM orders x2 WHERE x2.id = ?"
+     },
+     "doobie_typo": {
+      "outcome": "ok",
+      "warnings": 0,
+      "sql": ""
+     },
+     "doobie_wrong_type": {
+      "outcome": "ok",
+      "warnings": 0,
+      "sql": ""
+     }
+    }
+   },
+   "doobie_check": {
+    "actual": {
+     "runtime_typo_fails": true,
+     "analysis_catches_typo": true,
+     "analysis_catches_wrong_type": true,
+     "analysis_passes_correct": true,
+     "quill_mapped_column_fails_at_db": true
+    },
+    "outcome": "match",
+    "quill_mapped_error": "ERROR: column x20.custmer does not exist"
+   },
+   "transactions": {
+    "actual": {
+     "doobie_rolls_back": true,
+     "quill_rolls_back": true,
+     "negative_qty_rejected": true
+    },
+    "outcome": "match",
+    "doobie": {
+     "before": 1000,
+     "failed": true,
+     "fail_reason": "out of stock: sku-2",
+     "after_failed": 1000,
+     "negative_rejected": true,
+     "negative_reason": "qty must be positive: sku-1",
+     "after_negative": 1000,
+     "succeeded": true,
+     "after_ok": 998,
+     "sku2": [
+      1000,
+      1000,
+      997
+     ]
+    },
+    "quill": {
+     "before": 1000,
+     "failed": true,
+     "fail_reason": "out of stock: sku-2",
+     "after_failed": 1000,
+     "negative_rejected": true,
+     "negative_reason": "qty must be positive: sku-1",
+     "after_negative": 1000,
+     "succeeded": true,
+     "after_ok": 998,
+     "sku2": [
+      1000,
+      1000,
+      997
+     ]
+    }
+   },
+   "n_plus_one": {
+    "actual": {
+     "doobie_n_plus_one_101_vs_1": true,
+     "quill_n_plus_one_101_vs_1": true,
+     "join_3x_faster": true,
+     "inner_join_loses_empty_order": true
+    },
+    "outcome": "match",
+    "doobie": {
+     "orders": 100,
+     "same_result": true,
+     "naive_statements": 101,
+     "empty_orders": 1,
+     "inner_join_orders": 99,
+     "join_statements": 1
+    },
+    "quill": {
+     "orders": 100,
+     "same_result": true,
+     "naive_statements": 101,
+     "empty_orders": 1,
+     "inner_join_orders": 99,
+     "join_statements": 1
+    },
+    "ms~": {
+     "doobie": [
+      16.6,
+      1.0
+     ],
+     "quill": [
+      10.0,
+      0.7
+     ]
+    }
+   },
+   "latency": {
+    "actual": {
+     "all_stable": true,
+     "quill_within_1_5x_jdbc": true,
+     "doobie_2x_jdbc": true,
+     "autocommit_helps_doobie": true,
+     "doobie_autocommit_still_2x_jdbc": true
+    },
+    "outcome": "match",
+    "rounds": 4,
+    "calls_per_batch": 500,
+    "median~": {
+     "jdbc": 69.35,
+     "quill": 76.45,
+     "doobie": 237.95,
+     "doobie_autocommit": 192.9
+    },
+    "runs~": {
+     "jdbc": [
+      {
+       "lib": "jdbc",
+       "us_per_call": 72.2,
+       "warmup": 20,
+       "stop": "stable",
+       "round": 0
+      },
+      {
+       "lib": "jdbc",
+       "us_per_call": 66.5,
+       "warmup": 32,
+       "stop": "stable",
+       "round": 1
+      },
+      {
+       "lib": "jdbc",
+       "us_per_call": 72.9,
+       "warmup": 20,
+       "stop": "stable",
+       "round": 2
+      },
+      {
+       "lib": "jdbc",
+       "us_per_call": 65.7,
+       "warmup": 26,
+       "stop": "stable",
+       "round": 3
+      }
+     ],
+     "quill": [
+      {
+       "lib": "quill",
+       "us_per_call": 75.0,
+       "warmup": 22,
+       "stop": "stable",
+       "round": 0
+      },
+      {
+       "lib": "quill",
+       "us_per_call": 75.4,
+       "warmup": 24,
+       "stop": "stable",
+       "round": 1
+      },
+      {
+       "lib": "quill",
+       "us_per_call": 80.8,
+       "warmup": 20,
+       "stop": "stable",
+       "round": 2
+      },
+      {
+       "lib": "quill",
+       "us_per_call": 77.5,
+       "warmup": 31,
+       "stop": "stable",
+       "round": 3
+      }
+     ],
+     "doobie": [
+      {
+       "lib": "doobie",
+       "us_per_call": 252.4,
+       "warmup": 20,
+       "stop": "stable",
+       "round": 0
+      },
+      {
+       "lib": "doobie",
+       "us_per_call": 231.7,
+       "warmup": 20,
+       "stop": "stable",
+       "round": 1
+      },
+      {
+       "lib": "doobie",
+       "us_per_call": 232.7,
+       "warmup": 23,
+       "stop": "stable",
+       "round": 2
+      },
+      {
+       "lib": "doobie",
+       "us_per_call": 243.2,
+       "warmup": 20,
+       "stop": "stable",
+       "round": 3
+      }
+     ],
+     "doobie_autocommit": [
+      {
+       "lib": "doobie_autocommit",
+       "us_per_call": 189.9,
+       "warmup": 25,
+       "stop": "stable",
+       "round": 0
+      },
+      {
+       "lib": "doobie_autocommit",
+       "us_per_call": 195.9,
+       "warmup": 25,
+       "stop": "stable",
+       "round": 1
+      },
+      {
+       "lib": "doobie_autocommit",
+       "us_per_call": 207.0,
+       "warmup": 20,
+       "stop": "stable",
+       "round": 2
+      },
+      {
+       "lib": "doobie_autocommit",
+       "us_per_call": 188.9,
+       "warmup": 30,
+       "stop": "stable",
+       "round": 3
+      }
+     ]
+    }
+   },
+   "conflict": {
+    "actual": {
+     "update_fails_without_override": true,
+     "override_builds": true,
+     "one_zio_json_on_classpath": true,
+     "quill_jsonb_roundtrip_with_override": true,
+     "http_json_in_same_process": true
+    },
+    "outcome": "match",
+    "eviction": "* dev.zio:zio-json_3:1.0.0 (early-semver) is selected over 0.7.1 for compile",
+    "zio_json_jars": [
+     "zio-json_3-1.0.0.jar"
+    ],
+    "jsonb_detail": "Docs(1,JsonbValue(Payload(hello,List(a, b))))",
+    "http_status": 200,
+    "http_body": "{\"note\":\"hi!\",\"tags\":[\"x\"]}"
+   }
+  }
+ }
+}

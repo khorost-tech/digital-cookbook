@@ -1,0 +1,441 @@
+{
+ "session": "20261108T164858Z",
+ "published": {
+  "checks": {
+   "at_least_once": {
+    "actual": {
+     "no_loss_commit_after": true,
+     "duplicates_after_crash": true
+    },
+    "outcome": "match",
+    "cases": {
+     "fs2": {
+      "crash_exit": 137,
+      "restart_exit": 0,
+      "first_run": {
+       "total": 325,
+       "distinct": 325
+      },
+      "after_restart~": {
+       "total": 1074,
+       "distinct": 1000
+      },
+      "lost": 0,
+      "duplicates~": 74
+     },
+     "zio": {
+      "crash_exit": 137,
+      "restart_exit": 0,
+      "first_run": {
+       "total": 325,
+       "distinct": 325
+      },
+      "after_restart~": {
+       "total": 1151,
+       "distinct": 1000
+      },
+      "lost": 0,
+      "duplicates~": 151
+     },
+     "pekko": {
+      "crash_exit": 137,
+      "restart_exit": 0,
+      "first_run": {
+       "total": 325,
+       "distinct": 325
+      },
+      "after_restart~": {
+       "total": 1125,
+       "distinct": 1000
+      },
+      "lost": 0,
+      "duplicates~": 125
+     }
+    },
+    "records": 1000
+   },
+   "at_most_once": {
+    "actual": {
+     "commit_before_loses_record": true
+    },
+    "outcome": "match",
+    "cases": {
+     "fs2": {
+      "crash_exit": 137,
+      "restart_exit": 0,
+      "first_run": {
+       "total": 324,
+       "distinct": 324
+      },
+      "after_restart~": {
+       "total": 999,
+       "distinct": 999
+      },
+      "lost": 1,
+      "duplicates~": 0
+     },
+     "zio": {
+      "crash_exit": 137,
+      "restart_exit": 0,
+      "first_run": {
+       "total": 324,
+       "distinct": 324
+      },
+      "after_restart~": {
+       "total": 999,
+       "distinct": 999
+      },
+      "lost": 1,
+      "duplicates~": 0
+     }
+    }
+   },
+   "backpressure": {
+    "actual": {
+     "raw_loop_kicked_from_group": true,
+     "libraries_stay_in_group": true
+    },
+    "outcome": "match",
+    "raw": {
+     "commit_error": "CommitFailedException",
+     "generations": 1
+    },
+    "cases": {
+     "fs2": {
+      "processed~": 129,
+      "generations": 1
+     },
+     "zio": {
+      "processed~": 130,
+      "generations": 1
+     },
+     "pekko": {
+      "processed~": 126,
+      "generations": 1
+     }
+    },
+    "sleep_ms": 150,
+    "max_poll_ms": 3000,
+    "run_ms": 20000
+   },
+   "ordering": {
+    "actual": {
+     "complete": true,
+     "per_key_order_kept": true,
+     "unordered_breaks_order": true
+    },
+    "outcome": "match",
+    "cases": {
+     "fs2-partitioned": {
+      "distinct": 1000,
+      "out_of_order~": 0
+     },
+     "zio-partitioned": {
+      "distinct": 1000,
+      "out_of_order~": 0
+     },
+     "pekko-after": {
+      "distinct": 1000,
+      "out_of_order~": 0
+     },
+     "fs2-unordered": {
+      "distinct": 1000,
+      "out_of_order~": 4
+     },
+     "zio-unordered": {
+      "distinct": 1000,
+      "out_of_order~": 8
+     },
+     "pekko-unordered": {
+      "distinct": 1000,
+      "out_of_order~": 3
+     }
+    }
+   },
+   "commit_gap": {
+    "actual": {
+     "unordered_commits_past_stalled": true,
+     "unordered_loses_stalled": true,
+     "sequential_keeps_stalled": true
+    },
+    "outcome": "match",
+    "stalled": "0:10",
+    "cases": {
+     "fs2-unordered": {
+      "kill_exit": 137,
+      "restart_exit": 0,
+      "committed_at_kill~": 28,
+      "stalled_before_kill": false,
+      "stalled_after_restart": false,
+      "first_run~": {
+       "total": 312,
+       "distinct": 312
+      },
+      "after_restart~": {
+       "total": 1006,
+       "distinct": 999
+      },
+      "restart_processed~": 694,
+      "lost~": 1
+     },
+     "zio-unordered": {
+      "kill_exit": 137,
+      "restart_exit": 0,
+      "committed_at_kill~": 67,
+      "stalled_before_kill": false,
+      "stalled_after_restart": false,
+      "first_run~": {
+       "total": 106,
+       "distinct": 106
+      },
+      "after_restart~": {
+       "total": 1006,
+       "distinct": 999
+      },
+      "restart_processed~": 900,
+      "lost~": 1
+     },
+     "pekko-unordered": {
+      "kill_exit": 137,
+      "restart_exit": 0,
+      "committed_at_kill~": 30,
+      "stalled_before_kill": false,
+      "stalled_after_restart": false,
+      "first_run~": {
+       "total": 78,
+       "distinct": 78
+      },
+      "after_restart~": {
+       "total": 999,
+       "distinct": 999
+      },
+      "restart_processed~": 921,
+      "lost~": 1
+     },
+     "fs2-partitioned": {
+      "kill_exit": 137,
+      "restart_exit": 0,
+      "committed_at_kill~": 10,
+      "stalled_before_kill": false,
+      "stalled_after_restart": true,
+      "first_run~": {
+       "total": 312,
+       "distinct": 312
+      },
+      "after_restart~": {
+       "total": 1005,
+       "distinct": 1000
+      },
+      "restart_processed~": 693,
+      "lost~": 0
+     },
+     "zio-partitioned": {
+      "kill_exit": 137,
+      "restart_exit": 0,
+      "committed_at_kill~": 10,
+      "stalled_before_kill": false,
+      "stalled_after_restart": true,
+      "first_run~": {
+       "total": 314,
+       "distinct": 314
+      },
+      "after_restart~": {
+       "total": 1001,
+       "distinct": 1000
+      },
+      "restart_processed~": 687,
+      "lost~": 0
+     },
+     "pekko-after": {
+      "kill_exit": 137,
+      "restart_exit": 0,
+      "committed_at_kill~": 10,
+      "stalled_before_kill": false,
+      "stalled_after_restart": true,
+      "first_run~": {
+       "total": 10,
+       "distinct": 10
+      },
+      "after_restart~": {
+       "total": 1000,
+       "distinct": 1000
+      },
+      "restart_processed~": 990,
+      "lost~": 0
+     }
+    }
+   },
+   "rebalance": {
+    "actual": {
+     "no_loss": true,
+     "group_rebalanced": true,
+     "duplicates_traced": true
+    },
+    "outcome": "match",
+    "cases": {
+     "fs2": {
+      "exit": {
+       "a": 0,
+       "b": 0
+      },
+      "after~": {
+       "total": 1143,
+       "distinct": 1000
+      },
+      "lost": 0,
+      "duplicates~": 143,
+      "generations~": 3,
+      "partitions_two_consumers~": 1,
+      "dup_two_consumers~": 143,
+      "dup_same_consumer~": 0,
+      "read_runs~": 5,
+      "runs_from_commit~": 5
+     },
+     "zio": {
+      "exit": {
+       "b": 0,
+       "a": 0
+      },
+      "after~": {
+       "total": 1639,
+       "distinct": 1000
+      },
+      "lost": 0,
+      "duplicates~": 639,
+      "generations~": 3,
+      "partitions_two_consumers~": 2,
+      "dup_two_consumers~": 470,
+      "dup_same_consumer~": 169,
+      "read_runs~": 7,
+      "runs_from_commit~": 7
+     },
+     "pekko": {
+      "exit": {
+       "a": 0,
+       "b": 0
+      },
+      "after~": {
+       "total": 1129,
+       "distinct": 1000
+      },
+      "lost": 0,
+      "duplicates~": 129,
+      "generations~": 2,
+      "partitions_two_consumers~": 0,
+      "dup_two_consumers~": 0,
+      "dup_same_consumer~": 129,
+      "read_runs~": 5,
+      "runs_from_commit~": 5
+     }
+    }
+   },
+   "spark_exactly_once_file": {
+    "actual": {
+     "killed_midway": true,
+     "file_sink_exactly_once": true
+    },
+    "outcome": "match",
+    "batches_at_kill~": 3,
+    "rows": 1000,
+    "distinct": 1000
+   },
+   "spark_foreach": {
+    "actual": {
+     "crash_after_write": true,
+     "foreach_at_least_once": true,
+     "batch_id_no_duplicates": true
+    },
+    "outcome": "match",
+    "batch_id": {
+     "crash_exit": 137,
+     "restart_exit": 0,
+     "retried_batch_replaced": true,
+     "total": 1000,
+     "distinct": 1000
+    },
+    "crash_exit": 137,
+    "restart_exit": 0,
+    "first_run": {
+     "total": 300,
+     "distinct": 300
+    },
+    "after_restart": {
+     "total": 1100,
+     "distinct": 1000
+    },
+    "lost": 0,
+    "duplicates": 100
+   },
+   "spark_watermark": {
+    "actual": {
+     "late_event_dropped": true,
+     "no_watermark_keeps_late": true,
+     "watermark_evicts_state": true
+    },
+    "outcome": "match",
+    "watermark": [
+     {
+      "mode": "watermark",
+      "dropped": 0,
+      "state_rows": 1,
+      "input_rows": 1,
+      "windows": {
+       "12:00": 1
+      },
+      "batches": 2
+     },
+     {
+      "mode": "watermark",
+      "dropped": 0,
+      "state_rows": 1,
+      "input_rows": 1,
+      "windows": {
+       "12:05": 1
+      },
+      "batches": 2
+     },
+     {
+      "mode": "watermark",
+      "dropped": 1,
+      "state_rows": 1,
+      "input_rows": 1,
+      "windows": {},
+      "batches": 1
+     }
+    ],
+    "nowatermark": [
+     {
+      "mode": "nowatermark",
+      "dropped": 0,
+      "state_rows": 1,
+      "input_rows": 1,
+      "windows": {
+       "12:00": 1
+      },
+      "batches": 1
+     },
+     {
+      "mode": "nowatermark",
+      "dropped": 0,
+      "state_rows": 2,
+      "input_rows": 1,
+      "windows": {
+       "12:05": 1
+      },
+      "batches": 1
+     },
+     {
+      "mode": "nowatermark",
+      "dropped": 0,
+      "state_rows": 2,
+      "input_rows": 1,
+      "windows": {
+       "12:00": 2
+      },
+      "batches": 1
+     }
+    ]
+   }
+  }
+ }
+}

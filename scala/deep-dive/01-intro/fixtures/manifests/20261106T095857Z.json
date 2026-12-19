@@ -1,0 +1,1732 @@
+{
+ "session": "20261106T095857Z",
+ "published": {
+  "checks": {
+   "exhaustiveness": {
+    "actual": {
+     "controls_compile_clean": true,
+     "java_switch_expr_errors": true,
+     "java_pattern_switch_stmt_errors": true,
+     "java_enum_switch_stmt_silent": true,
+     "kotlin_all_errors": true,
+     "scala_default_warns_only": true,
+     "scala_werror_errors": true,
+     "null_java_scala_silent": true,
+     "null_kotlin_errors": true,
+     "null_scala_explicit_errors": true,
+     "scala_wconf_errors": true,
+     "service_original_clean_with_wconf": true,
+     "service_new_command_compiles": true,
+     "service_new_rejection_warns_default": true,
+     "service_new_rejection_fails_wconf_in_describe": true
+    },
+    "outcome": "match",
+    "cases": {
+     "java_sealed_switch_expr": {
+      "outcome": "error",
+      "flags": "",
+      "message": "01-intro/snippets/JavaSealedSwitchExpr.java:9: error: the switch expression does not cover all possible input values"
+     },
+     "java_sealed_switch_stmt": {
+      "outcome": "error",
+      "flags": "",
+      "message": "01-intro/snippets/JavaSealedSwitchStmt.java:9: error: the switch statement does not cover all possible input values"
+     },
+     "java_enum_switch_expr": {
+      "outcome": "error",
+      "flags": "",
+      "message": "01-intro/snippets/JavaEnumSwitchExpr.java:6: error: the switch expression does not cover all possible input values"
+     },
+     "java_enum_switch_stmt": {
+      "outcome": "ok",
+      "flags": "",
+      "message": ""
+     },
+     "java_complete": {
+      "outcome": "ok",
+      "flags": "",
+      "message": ""
+     },
+     "java_null": {
+      "outcome": "ok",
+      "flags": "",
+      "message": ""
+     },
+     "kotlin_sealed_when_expr": {
+      "outcome": "error",
+      "flags": "",
+      "message": "01-intro/snippets/KotlinSealedWhenExpr.kt:7:28: error: 'when' expression must be exhaustive. Add the 'is Ship' branch or an 'else' branch."
+     },
+     "kotlin_sealed_when_stmt": {
+      "outcome": "error",
+      "flags": "",
+      "message": "01-intro/snippets/KotlinSealedWhenStmt.kt:8:5: error: 'when' expression must be exhaustive. Add the 'is Ship' branch or an 'else' branch."
+     },
+     "kotlin_enum_when_stmt": {
+      "outcome": "error",
+      "flags": "",
+      "message": "01-intro/snippets/KotlinEnumWhenStmt.kt:5:5: error: 'when' expression must be exhaustive. Add the 'Shipped' branch or an 'else' branch."
+     },
+     "kotlin_complete": {
+      "outcome": "ok",
+      "flags": "",
+      "message": ""
+     },
+     "kotlin_null": {
+      "outcome": "error",
+      "flags": "",
+      "message": "01-intro/snippets/KotlinNull.kt:3:21: error: null cannot be a value of a non-null type 'String'."
+     },
+     "scala_enum_match": {
+      "outcome": "warning",
+      "flags": "",
+      "message": "-- [E029] Pattern Match Exhaustivity Warning: 01-intro/snippets/ScalaEnumMatch.scala:5:29"
+     },
+     "scala_sealed_match": {
+      "outcome": "warning",
+      "flags": "",
+      "message": "-- [E029] Pattern Match Exhaustivity Warning: 01-intro/snippets/ScalaSealedMatch.scala:7:27"
+     },
+     "scala_enum_match_werror": {
+      "outcome": "error",
+      "flags": "-Werror",
+      "message": "-- [E029] Pattern Match Exhaustivity Warning: 01-intro/snippets/ScalaEnumMatch.scala:5:29"
+     },
+     "scala_enum_match_wconf": {
+      "outcome": "error",
+      "flags": "-Wconf:id=E029:e",
+      "message": "-- [E029] Pattern Match Exhaustivity Error: 01-intro/snippets/ScalaEnumMatch.scala:5:29"
+     },
+     "scala_complete": {
+      "outcome": "ok",
+      "flags": "",
+      "message": ""
+     },
+     "scala_null": {
+      "outcome": "ok",
+      "flags": "",
+      "message": ""
+     },
+     "scala_null_explicit": {
+      "outcome": "error",
+      "flags": "-Yexplicit-nulls",
+      "message": "-- [E007] Type Mismatch Error: 01-intro/snippets/ScalaNull.scala:3:18 ----------"
+     }
+    },
+    "service": {
+     "refund_default": {
+      "outcome": "ok",
+      "flags": "",
+      "in_describe": false,
+      "in_apply": false
+     },
+     "refund_wconf": {
+      "outcome": "ok",
+      "flags": "-Wconf:id=E029:e",
+      "in_describe": false,
+      "in_apply": false
+     },
+     "timeout_default": {
+      "outcome": "warning",
+      "flags": "",
+      "in_describe": true,
+      "in_apply": false
+     },
+     "timeout_wconf": {
+      "outcome": "error",
+      "flags": "-Wconf:id=E029:e",
+      "in_describe": true,
+      "in_apply": false
+     },
+     "original_wconf": {
+      "outcome": "ok",
+      "flags": "-Wconf:id=E029:e"
+     }
+    }
+   },
+   "footprint": {
+    "actual": {
+     "java_plain_single_jar": true,
+     "scala_lib_4x_kotlin_runtime": true,
+     "scala3_library_is_shim": true,
+     "effect_stacks_double_plain": true,
+     "zio_brings_bouncycastle": true,
+     "scala_bytecode_largest": true,
+     "bytecode_targets_aligned": true
+    },
+    "outcome": "match",
+    "service_class_majors": {
+     "domain_3-0.1.0-SNAPSHOT.jar": [
+      61
+     ],
+     "plain_3-0.1.0-SNAPSHOT.jar": [
+      61
+     ]
+    },
+    "variants": {
+     "java-plain": {
+      "jars": 1,
+      "bytes": 21928,
+      "largest": [
+       [
+        "app.jar",
+        21928
+       ]
+      ]
+     },
+     "kotlin-plain": {
+      "jars": 3,
+      "bytes": 1902433,
+      "largest": [
+       [
+        "kotlin-stdlib-2.4.21.jar",
+        1853315
+       ],
+       [
+        "app.jar",
+        31582
+       ],
+       [
+        "annotations-13.0.jar",
+        17536
+       ]
+      ]
+     },
+     "scala-plain": {
+      "jars": 4,
+      "bytes": 9897541,
+      "largest": [
+       [
+        "scala-library-3.9.0.jar",
+        9823422
+       ],
+       [
+        "domain_3-0.1.0-SNAPSHOT.jar",
+        69154
+       ],
+       [
+        "plain_3-0.1.0-SNAPSHOT.jar",
+        4621
+       ]
+      ]
+     },
+     "scala-ce": {
+      "jars": 33,
+      "bytes": 34517698,
+      "largest": [
+       [
+        "scala-library-3.9.0.jar",
+        9823422
+       ],
+       [
+        "cats-core_3-2.13.0.jar",
+        7123338
+       ],
+       [
+        "http4s-core_3-0.23.38.jar",
+        3473631
+       ]
+      ]
+     },
+     "scala-zio": {
+      "jars": 45,
+      "bytes": 47578548,
+      "largest": [
+       [
+        "scala-library-3.9.0.jar",
+        9823422
+       ],
+       [
+        "bcprov-jdk18on-1.84.jar",
+        8919063
+       ],
+       [
+        "zio-http_3-3.11.6.jar",
+        7628643
+       ]
+      ]
+     }
+    },
+    "kotlin_runtime_bytes": 1870851,
+    "scala_library_bytes": 9823422,
+    "scala3_library_bytes": 344,
+    "bytecode": {
+     "java": {
+      "class_files": 21,
+      "class_bytes": 38544,
+      "jar_bytes": 21928,
+      "class_majors": [
+       69
+      ]
+     },
+     "kotlin": {
+      "class_files": 20,
+      "class_bytes": 56480,
+      "jar_bytes": 31582,
+      "class_majors": [
+       69
+      ]
+     },
+     "scala": {
+      "class_files": 34,
+      "class_bytes": 95257,
+      "jar_bytes": 73508,
+      "class_majors": [
+       69
+      ]
+     }
+    }
+   },
+   "compile_time": {
+    "actual": {
+     "all_stable": true,
+     "measured_runs_ok": true,
+     "javac_cold_under_1s": true,
+     "scala_kotlin_cold_4x_javac": true,
+     "javac_warm_5x_faster": true,
+     "scala_kotlin_within_2x": true,
+     "scalac_warmup_5x": true
+    },
+    "outcome": "match",
+    "rounds": 4,
+    "median~": {
+     "java": {
+      "cold_process_ms": 297.5,
+      "first_ms": 262.54999999999995,
+      "stable_ms": 15.850000000000001
+     },
+     "kotlin": {
+      "cold_process_ms": 2053.5,
+      "first_ms": 1959.0,
+      "stable_ms": 134.25
+     },
+     "scala": {
+      "cold_process_ms": 1869.5,
+      "first_ms": 1829.35,
+      "stable_ms": 117.1
+     }
+    },
+    "runs~": {
+     "java": [
+      {
+       "cold_process_ms": 326,
+       "lang": "java",
+       "first_ms": 259.9,
+       "warmup_runs": 45,
+       "stop": "stable",
+       "stable_ms": 15.9,
+       "min_ms": 14.2,
+       "measured_ok": 15,
+       "round": 0
+      },
+      {
+       "cold_process_ms": 299,
+       "lang": "java",
+       "first_ms": 244.9,
+       "warmup_runs": 41,
+       "stop": "stable",
+       "stable_ms": 16.3,
+       "min_ms": 14.5,
+       "measured_ok": 15,
+       "round": 1
+      },
+      {
+       "cold_process_ms": 292,
+       "lang": "java",
+       "first_ms": 269.0,
+       "warmup_runs": 44,
+       "stop": "stable",
+       "stable_ms": 15.6,
+       "min_ms": 14.3,
+       "measured_ok": 15,
+       "round": 2
+      },
+      {
+       "cold_process_ms": 296,
+       "lang": "java",
+       "first_ms": 265.2,
+       "warmup_runs": 47,
+       "stop": "stable",
+       "stable_ms": 15.8,
+       "min_ms": 14.9,
+       "measured_ok": 15,
+       "round": 3
+      }
+     ],
+     "kotlin": [
+      {
+       "cold_process_ms": 2005,
+       "lang": "kotlin",
+       "first_ms": 1959.5,
+       "warmup_runs": 40,
+       "stop": "stable",
+       "stable_ms": 140.8,
+       "min_ms": 105.9,
+       "measured_ok": 15,
+       "round": 0
+      },
+      {
+       "cold_process_ms": 2072,
+       "lang": "kotlin",
+       "first_ms": 1966.4,
+       "warmup_runs": 44,
+       "stop": "stable",
+       "stable_ms": 128.9,
+       "min_ms": 105.6,
+       "measured_ok": 15,
+       "round": 1
+      },
+      {
+       "cold_process_ms": 2036,
+       "lang": "kotlin",
+       "first_ms": 1958.5,
+       "warmup_runs": 41,
+       "stop": "stable",
+       "stable_ms": 127.4,
+       "min_ms": 106.2,
+       "measured_ok": 15,
+       "round": 2
+      },
+      {
+       "cold_process_ms": 2071,
+       "lang": "kotlin",
+       "first_ms": 1947.3,
+       "warmup_runs": 47,
+       "stop": "stable",
+       "stable_ms": 139.6,
+       "min_ms": 102.9,
+       "measured_ok": 15,
+       "round": 3
+      }
+     ],
+     "scala": [
+      {
+       "cold_process_ms": 1864,
+       "lang": "scala",
+       "first_ms": 1806.1,
+       "warmup_runs": 40,
+       "stop": "stable",
+       "stable_ms": 118.2,
+       "min_ms": 102.1,
+       "measured_ok": 15,
+       "round": 0
+      },
+      {
+       "cold_process_ms": 1848,
+       "lang": "scala",
+       "first_ms": 1850.4,
+       "warmup_runs": 41,
+       "stop": "stable",
+       "stable_ms": 117.5,
+       "min_ms": 101.3,
+       "measured_ok": 15,
+       "round": 1
+      },
+      {
+       "cold_process_ms": 1930,
+       "lang": "scala",
+       "first_ms": 1969.0,
+       "warmup_runs": 45,
+       "stop": "stable",
+       "stable_ms": 116.7,
+       "min_ms": 100.8,
+       "measured_ok": 15,
+       "round": 2
+      },
+      {
+       "cold_process_ms": 1875,
+       "lang": "scala",
+       "first_ms": 1808.3,
+       "warmup_runs": 43,
+       "stop": "stable",
+       "stable_ms": 115.8,
+       "min_ms": 104.1,
+       "measured_ok": 15,
+       "round": 3
+      }
+     ]
+    }
+   },
+   "startup": {
+    "actual": {
+     "all_valid": true,
+     "validator_rejects_fakes": true,
+     "validator_rejects_quoted_and_reports_it": true,
+     "content_type_exact": true,
+     "plain_under_300ms": true,
+     "scala_plain_slower_under_3x": true,
+     "kotlin_faster_than_scala": true,
+     "effect_stacks_3x_plain": true,
+     "effect_stacks_close": true,
+     "effect_stacks_4x_classes": true,
+     "scala_plain_rss_within_25pct": true,
+     "effect_stacks_rss_1_5x": true
+    },
+    "outcome": "match",
+    "rounds": 10,
+    "load_requests": 5000,
+    "jvm_flags": "-XX:+UseSerialGC -Xmx256m",
+    "validator_selftest": {
+     "selftest": true,
+     "accepts_expected": true,
+     "accepts_utf16le": false,
+     "accepts_jsonx": false,
+     "accepts_quoted": false,
+     "quoted_content_type": "application/json; charset=\"utf-8\""
+    },
+    "content_types": [
+     "application/json"
+    ],
+    "median~": {
+     "java-plain": {
+      "first_ms": 75.05,
+      "rss_first_mb": 81.7,
+      "rss_load_mb": 102.4,
+      "app_classes": 185.0,
+      "parsed_classes": 266.0,
+      "shared_classes": 1207.0,
+      "load_ms": 554.45
+     },
+     "kotlin-plain": {
+      "first_ms": 93.15,
+      "rss_first_mb": 89.1,
+      "rss_load_mb": 105.8,
+      "app_classes": 254.0,
+      "parsed_classes": 321.0,
+      "shared_classes": 1210.0,
+      "load_ms": 548.25
+     },
+     "scala-plain": {
+      "first_ms": 139.65,
+      "rss_first_mb": 93.0,
+      "rss_load_mb": 111.0,
+      "app_classes": 551.0,
+      "parsed_classes": 631.0,
+      "shared_classes": 1174.0,
+      "load_ms": 562.0
+     },
+     "scala-ce": {
+      "first_ms": 627.2,
+      "rss_first_mb": 157.5,
+      "rss_load_mb": 174.8,
+      "app_classes": 2970.0,
+      "parsed_classes": 4656.5,
+      "shared_classes": 1341.0,
+      "load_ms": 1339.7
+     },
+     "scala-zio": {
+      "first_ms": 608.65,
+      "rss_first_mb": 153.2,
+      "rss_load_mb": 159.4,
+      "app_classes": 2432.5,
+      "parsed_classes": 3486.0,
+      "shared_classes": 1255.0,
+      "load_ms": 605.4
+     }
+    },
+    "runs~": [
+     {
+      "variant": "java-plain",
+      "round": 0,
+      "position": 0,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 5,
+      "first_ms": 55.3,
+      "rss_first_kb": 83284,
+      "classes_first": {
+       "parsed": 264,
+       "shared": 1207,
+       "app": 185
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 921.0,
+      "rss_load_kb": 104476,
+      "classes_load": {
+       "parsed": 267,
+       "shared": 1207,
+       "app": 185
+      }
+     },
+     {
+      "variant": "kotlin-plain",
+      "round": 0,
+      "position": 1,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 9,
+      "first_ms": 93.7,
+      "rss_first_kb": 91256,
+      "classes_first": {
+       "parsed": 321,
+       "shared": 1210,
+       "app": 254
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 789.7,
+      "rss_load_kb": 108384,
+      "classes_load": {
+       "parsed": 322,
+       "shared": 1210,
+       "app": 254
+      }
+     },
+     {
+      "variant": "scala-plain",
+      "round": 0,
+      "position": 2,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 20,
+      "first_ms": 151.4,
+      "rss_first_kb": 95136,
+      "classes_first": {
+       "parsed": 631,
+       "shared": 1174,
+       "app": 551
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 689.2,
+      "rss_load_kb": 113612,
+      "classes_load": {
+       "parsed": 632,
+       "shared": 1174,
+       "app": 551
+      }
+     },
+     {
+      "variant": "scala-ce",
+      "round": 0,
+      "position": 3,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 89,
+      "first_ms": 620.7,
+      "rss_first_kb": 161276,
+      "classes_first": {
+       "parsed": 4656,
+       "shared": 1341,
+       "app": 2969
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 1429.0,
+      "rss_load_kb": 174884,
+      "classes_load": {
+       "parsed": 4657,
+       "shared": 1341,
+       "app": 2971
+      }
+     },
+     {
+      "variant": "scala-zio",
+      "round": 0,
+      "position": 4,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 83,
+      "first_ms": 613.6,
+      "rss_first_kb": 155848,
+      "classes_first": {
+       "parsed": 3485,
+       "shared": 1255,
+       "app": 2432
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 615.2,
+      "rss_load_kb": 163216,
+      "classes_load": {
+       "parsed": 3492,
+       "shared": 1255,
+       "app": 2435
+      }
+     },
+     {
+      "variant": "scala-zio",
+      "round": 1,
+      "position": 0,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 76,
+      "first_ms": 609.9,
+      "rss_first_kb": 159820,
+      "classes_first": {
+       "parsed": 3490,
+       "shared": 1255,
+       "app": 2440
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 606.5,
+      "rss_load_kb": 165116,
+      "classes_load": {
+       "parsed": 3494,
+       "shared": 1255,
+       "app": 2440
+      }
+     },
+     {
+      "variant": "scala-ce",
+      "round": 1,
+      "position": 1,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 86,
+      "first_ms": 632.6,
+      "rss_first_kb": 165236,
+      "classes_first": {
+       "parsed": 4648,
+       "shared": 1341,
+       "app": 2968
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 1326.4,
+      "rss_load_kb": 176600,
+      "classes_load": {
+       "parsed": 4649,
+       "shared": 1341,
+       "app": 2970
+      }
+     },
+     {
+      "variant": "scala-plain",
+      "round": 1,
+      "position": 2,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 18,
+      "first_ms": 138.9,
+      "rss_first_kb": 95120,
+      "classes_first": {
+       "parsed": 631,
+       "shared": 1174,
+       "app": 551
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 562.8,
+      "rss_load_kb": 113600,
+      "classes_load": {
+       "parsed": 632,
+       "shared": 1174,
+       "app": 551
+      }
+     },
+     {
+      "variant": "kotlin-plain",
+      "round": 1,
+      "position": 3,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 9,
+      "first_ms": 94.0,
+      "rss_first_kb": 91076,
+      "classes_first": {
+       "parsed": 321,
+       "shared": 1210,
+       "app": 254
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 550.8,
+      "rss_load_kb": 108180,
+      "classes_load": {
+       "parsed": 322,
+       "shared": 1210,
+       "app": 254
+      }
+     },
+     {
+      "variant": "java-plain",
+      "round": 1,
+      "position": 4,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 8,
+      "first_ms": 77.3,
+      "rss_first_kb": 83692,
+      "classes_first": {
+       "parsed": 266,
+       "shared": 1207,
+       "app": 185
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 554.3,
+      "rss_load_kb": 104828,
+      "classes_load": {
+       "parsed": 267,
+       "shared": 1207,
+       "app": 185
+      }
+     },
+     {
+      "variant": "kotlin-plain",
+      "round": 2,
+      "position": 0,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 9,
+      "first_ms": 93.5,
+      "rss_first_kb": 89136,
+      "classes_first": {
+       "parsed": 319,
+       "shared": 1210,
+       "app": 254
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 561.6,
+      "rss_load_kb": 106244,
+      "classes_load": {
+       "parsed": 322,
+       "shared": 1210,
+       "app": 254
+      }
+     },
+     {
+      "variant": "scala-plain",
+      "round": 2,
+      "position": 1,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 20,
+      "first_ms": 147.6,
+      "rss_first_kb": 97292,
+      "classes_first": {
+       "parsed": 631,
+       "shared": 1174,
+       "app": 551
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 570.2,
+      "rss_load_kb": 113712,
+      "classes_load": {
+       "parsed": 632,
+       "shared": 1174,
+       "app": 551
+      }
+     },
+     {
+      "variant": "scala-ce",
+      "round": 2,
+      "position": 2,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 84,
+      "first_ms": 634.4,
+      "rss_first_kb": 159280,
+      "classes_first": {
+       "parsed": 4628,
+       "shared": 1341,
+       "app": 2969
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 1379.5,
+      "rss_load_kb": 176924,
+      "classes_load": {
+       "parsed": 4628,
+       "shared": 1341,
+       "app": 2969
+      }
+     },
+     {
+      "variant": "scala-zio",
+      "round": 2,
+      "position": 3,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 80,
+      "first_ms": 611.5,
+      "rss_first_kb": 153956,
+      "classes_first": {
+       "parsed": 3485,
+       "shared": 1255,
+       "app": 2430
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 603.4,
+      "rss_load_kb": 159252,
+      "classes_load": {
+       "parsed": 3492,
+       "shared": 1255,
+       "app": 2433
+      }
+     },
+     {
+      "variant": "java-plain",
+      "round": 2,
+      "position": 4,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 8,
+      "first_ms": 73.8,
+      "rss_first_kb": 85632,
+      "classes_first": {
+       "parsed": 266,
+       "shared": 1207,
+       "app": 185
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 548.3,
+      "rss_load_kb": 106784,
+      "classes_load": {
+       "parsed": 267,
+       "shared": 1207,
+       "app": 185
+      }
+     },
+     {
+      "variant": "java-plain",
+      "round": 3,
+      "position": 0,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 8,
+      "first_ms": 77.9,
+      "rss_first_kb": 83656,
+      "classes_first": {
+       "parsed": 266,
+       "shared": 1207,
+       "app": 185
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 556.3,
+      "rss_load_kb": 104800,
+      "classes_load": {
+       "parsed": 267,
+       "shared": 1207,
+       "app": 185
+      }
+     },
+     {
+      "variant": "scala-zio",
+      "round": 3,
+      "position": 1,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 79,
+      "first_ms": 580.4,
+      "rss_first_kb": 158036,
+      "classes_first": {
+       "parsed": 3487,
+       "shared": 1255,
+       "app": 2434
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 625.0,
+      "rss_load_kb": 167484,
+      "classes_load": {
+       "parsed": 3494,
+       "shared": 1255,
+       "app": 2437
+      }
+     },
+     {
+      "variant": "scala-ce",
+      "round": 3,
+      "position": 2,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 87,
+      "first_ms": 625.8,
+      "rss_first_kb": 161348,
+      "classes_first": {
+       "parsed": 4657,
+       "shared": 1341,
+       "app": 2967
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 1295.1,
+      "rss_load_kb": 189204,
+      "classes_load": {
+       "parsed": 4658,
+       "shared": 1341,
+       "app": 2969
+      }
+     },
+     {
+      "variant": "scala-plain",
+      "round": 3,
+      "position": 3,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 19,
+      "first_ms": 143.4,
+      "rss_first_kb": 97144,
+      "classes_first": {
+       "parsed": 631,
+       "shared": 1174,
+       "app": 551
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 563.2,
+      "rss_load_kb": 113576,
+      "classes_load": {
+       "parsed": 632,
+       "shared": 1174,
+       "app": 551
+      }
+     },
+     {
+      "variant": "kotlin-plain",
+      "round": 3,
+      "position": 4,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 9,
+      "first_ms": 92.1,
+      "rss_first_kb": 90876,
+      "classes_first": {
+       "parsed": 321,
+       "shared": 1210,
+       "app": 254
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 550.8,
+      "rss_load_kb": 107960,
+      "classes_load": {
+       "parsed": 322,
+       "shared": 1210,
+       "app": 254
+      }
+     },
+     {
+      "variant": "scala-plain",
+      "round": 4,
+      "position": 0,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 18,
+      "first_ms": 137.8,
+      "rss_first_kb": 95240,
+      "classes_first": {
+       "parsed": 631,
+       "shared": 1174,
+       "app": 551
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 543.0,
+      "rss_load_kb": 113712,
+      "classes_load": {
+       "parsed": 632,
+       "shared": 1174,
+       "app": 551
+      }
+     },
+     {
+      "variant": "scala-ce",
+      "round": 4,
+      "position": 1,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 88,
+      "first_ms": 632.9,
+      "rss_first_kb": 163404,
+      "classes_first": {
+       "parsed": 4657,
+       "shared": 1341,
+       "app": 2971
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 1361.8,
+      "rss_load_kb": 181112,
+      "classes_load": {
+       "parsed": 4657,
+       "shared": 1341,
+       "app": 2971
+      }
+     },
+     {
+      "variant": "scala-zio",
+      "round": 4,
+      "position": 2,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 78,
+      "first_ms": 604.2,
+      "rss_first_kb": 157968,
+      "classes_first": {
+       "parsed": 3486,
+       "shared": 1255,
+       "app": 2434
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 608.1,
+      "rss_load_kb": 161240,
+      "classes_load": {
+       "parsed": 3493,
+       "shared": 1255,
+       "app": 2437
+      }
+     },
+     {
+      "variant": "java-plain",
+      "round": 4,
+      "position": 3,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 8,
+      "first_ms": 71.1,
+      "rss_first_kb": 85560,
+      "classes_first": {
+       "parsed": 266,
+       "shared": 1207,
+       "app": 185
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 561.4,
+      "rss_load_kb": 106724,
+      "classes_load": {
+       "parsed": 267,
+       "shared": 1207,
+       "app": 185
+      }
+     },
+     {
+      "variant": "kotlin-plain",
+      "round": 4,
+      "position": 4,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 9,
+      "first_ms": 94.5,
+      "rss_first_kb": 93320,
+      "classes_first": {
+       "parsed": 321,
+       "shared": 1210,
+       "app": 254
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 552.8,
+      "rss_load_kb": 110452,
+      "classes_load": {
+       "parsed": 322,
+       "shared": 1210,
+       "app": 254
+      }
+     },
+     {
+      "variant": "kotlin-plain",
+      "round": 5,
+      "position": 0,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 9,
+      "first_ms": 91.8,
+      "rss_first_kb": 90800,
+      "classes_first": {
+       "parsed": 319,
+       "shared": 1210,
+       "app": 254
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 538.8,
+      "rss_load_kb": 105816,
+      "classes_load": {
+       "parsed": 322,
+       "shared": 1210,
+       "app": 254
+      }
+     },
+     {
+      "variant": "java-plain",
+      "round": 5,
+      "position": 1,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 8,
+      "first_ms": 78.7,
+      "rss_first_kb": 85716,
+      "classes_first": {
+       "parsed": 266,
+       "shared": 1207,
+       "app": 185
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 537.8,
+      "rss_load_kb": 106840,
+      "classes_load": {
+       "parsed": 267,
+       "shared": 1207,
+       "app": 185
+      }
+     },
+     {
+      "variant": "scala-zio",
+      "round": 5,
+      "position": 2,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 81,
+      "first_ms": 607.4,
+      "rss_first_kb": 162012,
+      "classes_first": {
+       "parsed": 3486,
+       "shared": 1255,
+       "app": 2437
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 599.5,
+      "rss_load_kb": 165272,
+      "classes_load": {
+       "parsed": 3493,
+       "shared": 1255,
+       "app": 2440
+      }
+     },
+     {
+      "variant": "scala-ce",
+      "round": 5,
+      "position": 3,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 84,
+      "first_ms": 627.2,
+      "rss_first_kb": 159192,
+      "classes_first": {
+       "parsed": 4652,
+       "shared": 1341,
+       "app": 2970
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 1350.9,
+      "rss_load_kb": 174696,
+      "classes_load": {
+       "parsed": 4652,
+       "shared": 1341,
+       "app": 2970
+      }
+     },
+     {
+      "variant": "scala-plain",
+      "round": 5,
+      "position": 4,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 18,
+      "first_ms": 135.8,
+      "rss_first_kb": 95112,
+      "classes_first": {
+       "parsed": 631,
+       "shared": 1174,
+       "app": 551
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 563.9,
+      "rss_load_kb": 113584,
+      "classes_load": {
+       "parsed": 632,
+       "shared": 1174,
+       "app": 551
+      }
+     },
+     {
+      "variant": "scala-ce",
+      "round": 6,
+      "position": 0,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 79,
+      "first_ms": 610.8,
+      "rss_first_kb": 161344,
+      "classes_first": {
+       "parsed": 4658,
+       "shared": 1341,
+       "app": 2971
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 1325.3,
+      "rss_load_kb": 181072,
+      "classes_load": {
+       "parsed": 4658,
+       "shared": 1341,
+       "app": 2971
+      }
+     },
+     {
+      "variant": "scala-zio",
+      "round": 6,
+      "position": 1,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 77,
+      "first_ms": 641.0,
+      "rss_first_kb": 159976,
+      "classes_first": {
+       "parsed": 3485,
+       "shared": 1255,
+       "app": 2433
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 604.3,
+      "rss_load_kb": 165240,
+      "classes_load": {
+       "parsed": 3492,
+       "shared": 1255,
+       "app": 2436
+      }
+     },
+     {
+      "variant": "java-plain",
+      "round": 6,
+      "position": 2,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 7,
+      "first_ms": 68.2,
+      "rss_first_kb": 83676,
+      "classes_first": {
+       "parsed": 266,
+       "shared": 1207,
+       "app": 185
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 556.9,
+      "rss_load_kb": 104828,
+      "classes_load": {
+       "parsed": 267,
+       "shared": 1207,
+       "app": 185
+      }
+     },
+     {
+      "variant": "kotlin-plain",
+      "round": 6,
+      "position": 3,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 9,
+      "first_ms": 91.7,
+      "rss_first_kb": 93296,
+      "classes_first": {
+       "parsed": 321,
+       "shared": 1210,
+       "app": 254
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 545.6,
+      "rss_load_kb": 110376,
+      "classes_load": {
+       "parsed": 322,
+       "shared": 1210,
+       "app": 254
+      }
+     },
+     {
+      "variant": "scala-plain",
+      "round": 6,
+      "position": 4,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 21,
+      "first_ms": 147.3,
+      "rss_first_kb": 97312,
+      "classes_first": {
+       "parsed": 631,
+       "shared": 1174,
+       "app": 551
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 554.9,
+      "rss_load_kb": 113736,
+      "classes_load": {
+       "parsed": 632,
+       "shared": 1174,
+       "app": 551
+      }
+     },
+     {
+      "variant": "scala-plain",
+      "round": 7,
+      "position": 0,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 19,
+      "first_ms": 136.5,
+      "rss_first_kb": 95240,
+      "classes_first": {
+       "parsed": 631,
+       "shared": 1174,
+       "app": 551
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 560.3,
+      "rss_load_kb": 113716,
+      "classes_load": {
+       "parsed": 632,
+       "shared": 1174,
+       "app": 551
+      }
+     },
+     {
+      "variant": "kotlin-plain",
+      "round": 7,
+      "position": 1,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 9,
+      "first_ms": 92.1,
+      "rss_first_kb": 93300,
+      "classes_first": {
+       "parsed": 321,
+       "shared": 1210,
+       "app": 254
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 543.1,
+      "rss_load_kb": 112444,
+      "classes_load": {
+       "parsed": 322,
+       "shared": 1210,
+       "app": 254
+      }
+     },
+     {
+      "variant": "java-plain",
+      "round": 7,
+      "position": 2,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 9,
+      "first_ms": 77.1,
+      "rss_first_kb": 83660,
+      "classes_first": {
+       "parsed": 264,
+       "shared": 1207,
+       "app": 185
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 554.6,
+      "rss_load_kb": 104804,
+      "classes_load": {
+       "parsed": 267,
+       "shared": 1207,
+       "app": 185
+      }
+     },
+     {
+      "variant": "scala-zio",
+      "round": 7,
+      "position": 3,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 79,
+      "first_ms": 606.5,
+      "rss_first_kb": 155848,
+      "classes_first": {
+       "parsed": 3486,
+       "shared": 1255,
+       "app": 2430
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 601.9,
+      "rss_load_kb": 161156,
+      "classes_load": {
+       "parsed": 3493,
+       "shared": 1255,
+       "app": 2433
+      }
+     },
+     {
+      "variant": "scala-ce",
+      "round": 7,
+      "position": 4,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 82,
+      "first_ms": 611.3,
+      "rss_first_kb": 159304,
+      "classes_first": {
+       "parsed": 4657,
+       "shared": 1341,
+       "app": 2970
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 1384.7,
+      "rss_load_kb": 189360,
+      "classes_load": {
+       "parsed": 4658,
+       "shared": 1341,
+       "app": 2972
+      }
+     },
+     {
+      "variant": "scala-zio",
+      "round": 8,
+      "position": 0,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 80,
+      "first_ms": 618.8,
+      "rss_first_kb": 151728,
+      "classes_first": {
+       "parsed": 3486,
+       "shared": 1255,
+       "app": 2431
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 622.3,
+      "rss_load_kb": 163208,
+      "classes_load": {
+       "parsed": 3493,
+       "shared": 1255,
+       "app": 2434
+      }
+     },
+     {
+      "variant": "java-plain",
+      "round": 8,
+      "position": 1,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 8,
+      "first_ms": 71.4,
+      "rss_first_kb": 83608,
+      "classes_first": {
+       "parsed": 266,
+       "shared": 1207,
+       "app": 185
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 549.4,
+      "rss_load_kb": 104752,
+      "classes_load": {
+       "parsed": 267,
+       "shared": 1207,
+       "app": 185
+      }
+     },
+     {
+      "variant": "kotlin-plain",
+      "round": 8,
+      "position": 2,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 10,
+      "first_ms": 94.1,
+      "rss_first_kb": 91268,
+      "classes_first": {
+       "parsed": 321,
+       "shared": 1210,
+       "app": 254
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 543.4,
+      "rss_load_kb": 108376,
+      "classes_load": {
+       "parsed": 322,
+       "shared": 1210,
+       "app": 254
+      }
+     },
+     {
+      "variant": "scala-plain",
+      "round": 8,
+      "position": 3,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 19,
+      "first_ms": 138.8,
+      "rss_first_kb": 97048,
+      "classes_first": {
+       "parsed": 631,
+       "shared": 1174,
+       "app": 551
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 546.3,
+      "rss_load_kb": 115548,
+      "classes_load": {
+       "parsed": 632,
+       "shared": 1174,
+       "app": 551
+      }
+     },
+     {
+      "variant": "scala-ce",
+      "round": 8,
+      "position": 4,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 89,
+      "first_ms": 634.7,
+      "rss_first_kb": 161016,
+      "classes_first": {
+       "parsed": 4657,
+       "shared": 1341,
+       "app": 2971
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 1328.5,
+      "rss_load_kb": 174596,
+      "classes_load": {
+       "parsed": 4657,
+       "shared": 1341,
+       "app": 2971
+      }
+     },
+     {
+      "variant": "scala-ce",
+      "round": 9,
+      "position": 0,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 86,
+      "first_ms": 627.2,
+      "rss_first_kb": 161336,
+      "classes_first": {
+       "parsed": 4643,
+       "shared": 1341,
+       "app": 2970
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 1302.2,
+      "rss_load_kb": 193296,
+      "classes_load": {
+       "parsed": 4643,
+       "shared": 1341,
+       "app": 2970
+      }
+     },
+     {
+      "variant": "scala-plain",
+      "round": 9,
+      "position": 1,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 18,
+      "first_ms": 140.4,
+      "rss_first_kb": 95232,
+      "classes_first": {
+       "parsed": 631,
+       "shared": 1174,
+       "app": 551
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 561.2,
+      "rss_load_kb": 113732,
+      "classes_load": {
+       "parsed": 632,
+       "shared": 1174,
+       "app": 551
+      }
+     },
+     {
+      "variant": "kotlin-plain",
+      "round": 9,
+      "position": 2,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 9,
+      "first_ms": 92.8,
+      "rss_first_kb": 91260,
+      "classes_first": {
+       "parsed": 321,
+       "shared": 1210,
+       "app": 254
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 545.7,
+      "rss_load_kb": 108332,
+      "classes_load": {
+       "parsed": 322,
+       "shared": 1210,
+       "app": 254
+      }
+     },
+     {
+      "variant": "java-plain",
+      "round": 9,
+      "position": 3,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 8,
+      "first_ms": 76.3,
+      "rss_first_kb": 83660,
+      "classes_first": {
+       "parsed": 264,
+       "shared": 1207,
+       "app": 185
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 552.3,
+      "rss_load_kb": 104812,
+      "classes_load": {
+       "parsed": 267,
+       "shared": 1207,
+       "app": 185
+      }
+     },
+     {
+      "variant": "scala-zio",
+      "round": 9,
+      "position": 4,
+      "first_valid": true,
+      "content_type": "application/json",
+      "attempts": 78,
+      "first_ms": 591.6,
+      "rss_first_kb": 151812,
+      "classes_first": {
+       "parsed": 3486,
+       "shared": 1255,
+       "app": 2431
+      },
+      "load": 5000,
+      "bad": 0,
+      "load_ms": 599.7,
+      "rss_load_kb": 157112,
+      "classes_load": {
+       "parsed": 3493,
+       "shared": 1255,
+       "app": 2434
+      }
+     }
+    ]
+   }
+  }
+ }
+}

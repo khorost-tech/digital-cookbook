@@ -1,0 +1,122 @@
+{
+ "written": "2026-11-07, до первого прогона стенда; после разведки вручную на тех же образах (её числа не публикуются): несколько запусков проб Probe, State, Sharding и по одному замеру каждого режима Fusion.",
+ "hypotheses": {
+  "state": "Восемь потоков по 200 000 прибавлений: общее поле без синхронизации теряет обновления; AtomicLong и актор, который владеет числом и обрабатывает сообщения по одному, дают ровно 1 600 000.",
+  "backpressure": "Быстрый источник и потребитель по элементу в миллисекунду: слитно между ними ничего не копится (одна стадия); с асинхронной границей «в пути» не больше входного буфера по умолчанию (16), с явным буфером 1000 — не больше 1016; источник выдаёт не больше, чем запрошено. Source.queue на 100 при 5000 быстрых предложениях принимает около сотни и сбрасывает остальные. Актор при том же темпе копит в почтовом ящике почти всё отправленное.",
+  "stream_failures": "Исключение в стадии по умолчанию останавливает поток с этой ошибкой после четырёх элементов; с resumingDecider сбойный элемент пропускается, проходят 9 из 10. RestartSource с пределом в три перезапуска запускает источник четыре раза, пропускает все 12 элементов и затем отдаёт последнюю ошибку.",
+  "actor_supervision": "Типизированный актор без надзора после исключения останавливается — ask к нему кончается таймаутом; с restart отвечает 0 (состояние с нуля), с resume — 12 (сохранено). ask к актору, который не отвечает, падает с TimeoutException.",
+  "sharding": "Три узла, десять сущностей-счётчиков по 10: после штатного ухода третьего узла его сущности поднимаются на оставшихся с нулём, остальные сохраняют 10 и не переезжают.",
+  "fusion": "Четыре стадии map: при дешёвой стадии .async после каждой медленнее слитного впятеро и более; при стадии в десятки микросекунд — наоборот, границы дают конвейер, и .async вдвое и более быстрее слитного (4 CPU)."
+ },
+ "checks": {
+  "state": {
+   "shared_var_loses_updates": true,
+   "atomic_exact": true,
+   "actor_exact": true
+  },
+  "backpressure": {
+   "fused_nothing_in_flight": true,
+   "async_bounded_by_input_buffer": true,
+   "buffer_bounds_in_flight": true,
+   "source_emits_on_demand": true,
+   "queue_drops_overflow": true,
+   "actor_mailbox_accumulates": true
+  },
+  "stream_failures": {
+   "default_stops_stream": true,
+   "resume_skips_element": true,
+   "restart_restarts_source": true,
+   "restart_gives_up_with_error": true
+  },
+  "actor_supervision": {
+   "unsupervised_actor_stops": true,
+   "restart_resets_state": true,
+   "resume_keeps_state": true,
+   "ask_times_out": true
+  },
+  "sharding": {
+   "some_entities_moved": true,
+   "moved_entities_reset": true,
+   "other_entities_kept": true
+  },
+  "fusion": {
+   "all_stable": true,
+   "cheap_fused_5x_async": true,
+   "heavy_async_2x_fused": true
+  }
+ },
+ "revision_stage2_marking": {
+  "written": "2026-11-07, после первой сессии, до новых сессий.",
+  "reason": "Ошибка разметки: число принятых очередью Source.queue на 100 — не постоянная устройства опыта: сверх буфера проходят элементы, которые потребитель успел забрать до его заполнения, — 102 в разведке, 103 в первой сессии. Признак queue_drops_overflow проверяет диапазон 100–110 и сумму 5000 и не меняется; величины queue_enqueued и queue_dropped теперь помечены «~» и в сравнение сессий не входят. Гипотезы и признаки прежние; нужны две новые сессии."
+ },
+ "revision_stage3_review": {
+  "written": "2026-11-07, после рецензии, до новых сессий; разведка новых проб — вручную, её числа не публикуются.",
+  "reason": "Рецензия: (1) остановка актора без надзора выводилась только из таймаута ask, а тот же таймаут даёт живой молчащий актор — теперь остановку подтверждает сигнал Terminated наблюдателя (watch), актёры под restart и resume должны остаться живыми; добавлена проба: ask с таймаутом короче работы — отправитель получает таймаут, а актор всё равно выполняет команду; (2) RestartSource.withBackoff перезапускает и штатно завершившийся источник — проверяются оба оператора, withBackoff и onFailuresWithBackoff, на источнике из одного элемента; (3) параллелизм стадии: mapAsync(4) с Future.successful(work(x)) работа идёт в самой стадии последовательно, с Future(work(x)) — в пуле; оба режима добавлены к замеру тяжёлых стадий в том же порядке ABBA. Значения «в пути» (0 / 16 / 1016) снимаются после обработки очередного элемента — это уточнено в статье, проба не меняется.",
+  "hypotheses": {
+   "stream_failures": "Как раньше, плюс: источник из одного элемента, который завершается штатно, под withBackoff с пределом в два перезапуска выдаёт его трижды, под onFailuresWithBackoff — один раз.",
+   "actor_supervision": "Как раньше, но остановка — по сигналу Terminated, актор под restart и resume живы. ask с таймаутом 100 мс к актору, которому на работу нужно 300 мс, кончается таймаутом, а работа выполняется позже — в момент таймаута её нет, через 600 мс есть.",
+   "fusion": "Как раньше, плюс: на тяжёлой работе одна стадия mapAsync(4) с Future(...) в пуле вдвое и более быстрее слитных стадий, с Future.successful(...) — не быстрее слитных больше чем на 30%."
+  },
+  "checks": {
+   "stream_failures": {
+    "default_stops_stream": true,
+    "resume_skips_element": true,
+    "restart_restarts_source": true,
+    "restart_gives_up_with_error": true,
+    "completed_source_restarted_too": true,
+    "on_failures_restarts_only_after_error": true
+   },
+   "actor_supervision": {
+    "unsupervised_actor_stops": true,
+    "supervised_actors_stay_alive": true,
+    "restart_resets_state": true,
+    "resume_keeps_state": true,
+    "ask_times_out": true,
+    "work_done_after_ask_timeout": true
+   },
+   "fusion": {
+    "all_stable": true,
+    "cheap_fused_5x_async": true,
+    "heavy_async_2x_fused": true,
+    "mapasync_future_2x_fused": true,
+    "mapasync_successful_not_parallel": true
+   }
+  }
+ },
+ "revision_stage4_review2": {
+  "written": "2026-11-07, после второй рецензии, до новых сессий; разведка новых проб — вручную, её числа не публикуются.",
+  "reason": "Рецензия: (1) «в момент таймаута работы нет» читалось после возврата Await и зависело от планировщика — теперь работа актора ждёт защёлку, которую проба открывает только после TimeoutException, а выполнение подтверждает сигнал из самого актора; (2) mapAsync описывался как «ограничивает число незавершённых Future» — добавлена проба порядка: первый Future удержан, три следующих готовы сразу, пятый элемент не стартует, пока первый не готов, выдача по порядку; (3) замер Fusion делил заданное число элементов на время и не проверял, что работа выполнена, — каждая серия сравнивает свёртку acc * 31 + x, чувствительную к числу и порядку элементов, со свёрткой простого цикла, контроль — сумма без первого элемента отличается; (4) признак mapasync_successful_not_parallel измерял порог скорости, а не параллельность — переименован в mapasync_successful_no_faster_than_fused, условие прежнее. Формулировки метрики опережения, перегрузки Source.queue и окна лимита перезапусков уточнены в статье.",
+  "hypotheses": {
+   "backpressure": "Как раньше, плюс: mapAsync(4) с удержанным первым Future стартует ровно четыре элемента, пятый — только после готовности первого; выдача — 1, 2, 3, 4, 5.",
+   "actor_supervision": "Как раньше; таймаут ask и отсутствие работы в момент таймаута — при работе, заблокированной до таймаута.",
+   "fusion": "Как раньше; во всех сериях всех режимов работа выполнена полностью — свёртка совпала с ожидаемой."
+  },
+  "checks": {
+   "backpressure": {
+    "fused_nothing_in_flight": true,
+    "async_bounded_by_input_buffer": true,
+    "buffer_bounds_in_flight": true,
+    "source_emits_on_demand": true,
+    "queue_drops_overflow": true,
+    "actor_mailbox_accumulates": true,
+    "mapasync_waits_for_first": true
+   },
+   "fusion": {
+    "all_stable": true,
+    "cheap_fused_5x_async": true,
+    "heavy_async_2x_fused": true,
+    "mapasync_future_2x_fused": true,
+    "mapasync_successful_no_faster_than_fused": true,
+    "all_runs_full_work": true
+   }
+  }
+ },
+ "revision_stage5_review3": {
+  "written": "2026-11-07, после третьей рецензии, до новых сессий.",
+  "reason": "Рецензия: (1) контрольная сумма acc * 31 + x не меняется от лишнего 0 в начале потока — признак all_runs_full_work теперь требует и совпадения числа элементов на выходе с заданным; (2) Try(await(ask, 2 с)) сводил к одному TimeoutException таймаут ask и дедлайн самой пробы — теперь проба ждёт завершения Future от ask (Await.ready), исход берётся из его значения, дедлайн и отсутствие подтверждения из актора роняют пробу. Гипотезы и признаки прежние, условия строже."
+ },
+ "revision_stage6_review4": {
+  "written": "2026-11-07, после четвёртой рецензии, до новых сессий.",
+  "reason": "Рецензия: на аварийном пути lateWork (истёк дедлайн пробы, пока актор ждёт в release.await()) защёлка оставалась закрытой и ActorSystem не завершался — проба висела вместо того, чтобы показать исходную ошибку. Открытие защёлки продублировано в finally; обычное открытие после замера сохранено. Штатный путь, гипотезы и признаки прежние; две новые сессии — на изменённом коде пробы."
+ }
+}

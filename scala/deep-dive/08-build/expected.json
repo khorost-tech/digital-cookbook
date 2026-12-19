@@ -1,0 +1,148 @@
+{
+ "written": "2026-11-07, до первого прогона стенда; после разведки вручную на тех же образах (её числа не публикуются): сборка fat-jar с тремя стратегиями, native image сервисов и зондов с метаданными агента и без, старт на JVM, с AOT-кешем и native, правки исходников под сервером sbt, проекты кросс-версий, образы по слоям.",
+ "hypotheses": {
+  "sbt_server": "Чистая сборка компилирует 1 исходник domain и 4 исходника web; повторная компиляция без правок ничего не компилирует ни в пакетном режиме, ни через клиента. Компиляция без правок через клиента к запущенному серверу sbt в 5 раз и более быстрее, чем пакетный запуск sbt, который каждый раз поднимает JVM и загружает сборку.",
+  "zinc": "Правка тела обычного метода domain перекомпилирует только domain. Тело того же метода, объявленного inline, встроено в места вызова: его правка перекомпилирует и вызывающий Main.scala модуля web. Новый неиспользуемый публичный метод в Order перекомпилирует только domain. Новый вариант enum Rejection при inline-методе describe даёт предупреждение о неполном match не в Domain.scala, а в месте вызова — web, Main.scala:53.",
+  "cross": "Модуль на Scala 2.13.18 поверх модуля domain на Scala 3.9.0 sbt отвергает: scala-library 3.9.0 новее компилятора 2.13 (SIP-51). С allowUnsafeScalaLibUpgrade scalac 2.13 падает на чтении библиотеки 3.9 (обобщённые кортежи Scala 3). Тот же код поверх domain на Scala 3.7.4 компилируется и выводит 7200. circe-core для Scala 3 вместе с circe-parser, взятым через for3Use2_13, sbt отвергает как конфликт суффиксов _3 и _2.13; circe целиком для Scala 3 работает.",
+  "fat_jar": "Стратегия sbt-assembly по умолчанию собирает plain и http4s, но не ZIO-HTTP (класс scala.annotation.unroll — в scala-library и в unroll-annotation_3, файлы Netty META-INF) и не Pekko (module-info.class). «Первый файл для всего» собирает, но Pekko падает при старте: в jar один reference.conf — не из Pekko. Точечные правила (module-info — выбросить, свойства версий Netty — склеить, unroll-annotation — исключить) собирают все четыре, reference.conf склеен из всех источников (их 10 и более), сервисы отвечают верно, Pekko отвечает 42.",
+  "native": "plain, http4s и ZIO-HTTP собираются в native image без собственных метаданных и отвечают верно: метаданные приносят библиотеки (META-INF/native-image в jar). Структурный тип Scala в native без метаданных падает с NoSuchMethodException, Pekko — без конструктора для рефлексии; с метаданными, записанными агентом на JVM, оба работают.",
+  "startup": "Первый верный ответ: с AOT-кешем JDK 25 — не более 0,7 времени JVM, native image — не более 0,25, для plain, http4s и ZIO-HTTP; память native после серии из 1000 запросов — не более 0,6 от JVM. Все ответы верны; AOT-кеш обязателен (AOTMode=on).",
+  "unsafe": "plain на JDK 25 стартует без предупреждения; http4s, ZIO-HTTP и Pekko печатают предупреждение о sun.misc.Unsafe::objectFieldOffset из scala.runtime.LazyVals: lazy val их библиотек собраны по старой схеме. С --sun-misc-unsafe-memory-access=deny они не стартуют (UnsupportedOperationException), а plain и lazy val, собранный Scala 3.9 (VarHandle), работают. Классы старой схемы есть в 5 и более jar'ах http4s, в своих модулях их нет.",
+  "images": "jar проекта и fat-jar от двух чистых сборок совпадают байт в байт. Слои образа по слоям (sbt-native-packager) от двух чистых сборок различаются при одинаковом содержимом, а с SOURCE_DATE_EPOCH и rewrite-timestamp совпадают. Правка текста в domain меняет только слой приложения, который в 50 раз и более меньше слоя зависимостей; у fat-jar меняется слой со всем jar. jdeps находит три модуля, на jlink-рантайме сервис отвечает. Fat-jar поверх образа JDK работает от root, образ по слоям и native — от uid 1001. Все три образа отвечают верно."
+ },
+ "checks": {
+  "sbt_server": {
+   "clean_compiles_both": true,
+   "noop_compiles_nothing": true,
+   "client_5x_faster_than_batch": true
+  },
+  "zinc": {
+   "noop_compiles_nothing": true,
+   "body_change_domain_only": true,
+   "inline_body_recompiles_caller": true,
+   "unused_public_method_domain_only": true,
+   "new_case_warns_at_inlined_call_site": true
+  },
+  "cross": {
+   "scala213_over_39_rejected_by_sbt": true,
+   "forced_upgrade_breaks_scalac": true,
+   "scala213_over_37_works": true,
+   "mixed_suffixes_rejected": true,
+   "single_suffix_works": true
+  },
+  "fat_jar": {
+   "default_builds_plain_and_http4s": true,
+   "default_fails_zio_on_unroll_and_netty": true,
+   "default_fails_pekko_on_module_info": true,
+   "naive_pekko_fails_at_runtime": true,
+   "naive_keeps_one_reference_conf": true,
+   "careful_concatenates_all": true,
+   "careful_all_work": true
+  },
+  "native": {
+   "services_build_without_own_metadata": true,
+   "libraries_ship_metadata": true,
+   "structural_type_needs_metadata": true,
+   "pekko_needs_metadata": true,
+   "agent_metadata_fixes_both": true
+  },
+  "startup": {
+   "all_valid": true,
+   "aot_cache_under_0_7_jvm": true,
+   "native_under_0_25_jvm": true,
+   "native_rss_under_0_6_jvm": true
+  },
+  "unsafe": {
+   "plain_silent": true,
+   "library_stacks_warn": true,
+   "deny_breaks_library_stacks": true,
+   "own_scala39_code_survives_deny": true,
+   "old_lazy_vals_in_libraries": true
+  },
+  "images": {
+   "jars_reproducible": true,
+   "layers_differ_without_timestamp_control": true,
+   "layers_identical_with_rewrite_timestamp": true,
+   "code_change_touches_app_layer_only": true,
+   "fat_jar_change_ships_whole_jar": true,
+   "jlink_three_modules": true,
+   "fat_root_others_unprivileged": true,
+   "all_images_serve": true
+  }
+ },
+ "revision_stage1_debug": {
+  "written": "2026-11-07, после отладочных запусков отдельных осей, до первой сессии; их числа не публикуются.",
+  "reason": "Отладка осей до первой сессии. (1) zinc: при новом варианте enum предупреждение о неполном match появляется в обоих местах — в самом inline-методе (Domain.scala:67) и в месте вызова (Main.scala:53) со ссылкой «inlined from Domain.scala»; разведка фильтровала вывод и первого не видела, гипотеза «не в Domain.scala» не подтвердилась. (2) fat_jar: «первый файл для всего» берёт и META-INF/MANIFEST.MF чужого jar — fat-jar ZIO-HTTP теряет Main-Class и не запускается через java -jar; добавлен признак. (3) Проба Pekko печатает первопричину инициализации Props$ в основном потоке: внутри ActorSystem та же ошибка случается в чужом потоке, и наружу выходит только NoClassDefFoundError без причины; native проверяет первопричину по ней; в unsafe первопричина видна в сообщении причины NoClassDefFoundError. (4) Исправлены ошибки обвязки: команда для одиночного запуска передавалась без кавычек, сообщение об ошибке Pekko обрезалось до ключа.",
+  "hypotheses": {
+   "zinc": "Как раньше, но новый вариант enum при inline-методе describe даёт предупреждение о неполном match и в Domain.scala:67, и в месте вызова web/Main.scala:53 — с указанием, что код встроен из Domain.scala.",
+   "fat_jar": "Как раньше, плюс: при «первом файле для всего» в fat-jar ZIO-HTTP попадает чужой манифест без Main-Class, и java -jar отказывается его запускать.",
+   "native": "Как раньше; первопричина у Pekko без метаданных — IllegalArgumentException: no matching constructor found on class org.apache.pekko.actor.Props$EmptyActor.",
+   "unsafe": "Как раньше; у Pekko с deny наружу выходит NoClassDefFoundError, а в его причине — UnsupportedOperationException: objectFieldOffset."
+  },
+  "checks": {
+   "zinc": {
+    "noop_compiles_nothing": true,
+    "body_change_domain_only": true,
+    "inline_body_recompiles_caller": true,
+    "unused_public_method_domain_only": true,
+    "new_case_warns_at_inlined_call_site": true
+   },
+   "fat_jar": {
+    "default_builds_plain_and_http4s": true,
+    "default_fails_zio_on_unroll_and_netty": true,
+    "default_fails_pekko_on_module_info": true,
+    "naive_pekko_fails_at_runtime": true,
+    "naive_keeps_one_reference_conf": true,
+    "careful_concatenates_all": true,
+    "careful_all_work": true,
+    "naive_loses_main_class": true
+   }
+  }
+ },
+ "revision_stage2_review": {
+  "written": "2026-11-08, после рецензии, до новых сессий; отладочный запуск оси images вручную, его числа не публикуются.",
+  "reason": "Рецензия: в сравнении образов размер изменившегося слоя native image подставлялся из исходного бинарника — native-образ после правки кода не пересобирался; метрика «меняется при правке кода» была размером файлов приложения, а не того, что уходит в registry; совпадение RootFS.Layers не говорит о воспроизводимости всего образа. Теперь native image пересобирается из исправленного fat-jar, все три образа после правки и обе чистые сборки образа по слоям выгружаются в OCI-архивы (gzip, SOURCE_DATE_EPOCH, rewrite-timestamp, без аттестаций): изменившиеся слои определяются по дайджестам, их размер — сжатый, воспроизводимость проверяется и по слоям, и по дайджесту манифеста.",
+  "hypotheses": {
+   "images": "Как раньше, плюс: с SOURCE_DATE_EPOCH и rewrite-timestamp совпадает и дайджест манифеста образа; после правки кода у образа по слоям меняется только последний слой, сжатый в 50 раз и более меньше слоя зависимостей, у fat-jar — слой с jar, у native image — слой с бинарником."
+  },
+  "checks": {
+   "images": {
+    "jars_reproducible": true,
+    "layers_differ_without_timestamp_control": true,
+    "layers_identical_with_rewrite_timestamp": true,
+    "manifest_identical_with_rewrite_timestamp": true,
+    "code_change_touches_app_layer_only": true,
+    "fat_jar_change_ships_whole_jar": true,
+    "native_change_ships_whole_binary": true,
+    "jlink_three_modules": true,
+    "fat_root_others_unprivileged": true,
+    "all_images_serve": true
+   }
+  }
+ },
+ "revision_stage3_review2": {
+  "written": "2026-11-08, после второй рецензии, до новых сессий; отладочный запуск оси images вручную, его числа не публикуются.",
+  "reason": "Рецензия: (1) правка для сравнения образов меняла сообщение AmountMismatch, недоступное через API сервиса, — теперь меняется текст отказа «order has no lines», а старый и новый ответ 422 на POST /orders проверяются во всех вариантах (шесть образов); native-бинарники собираются одним способом (один каталог, одно имя JAR и результата), и добавлена повторная сборка без правки — она показала, что native image сам по себе невоспроизводим и меняет тот же слой. (2) Проверка старта принимала неполную серию — теперь требуется ровно одна запись на пару вариант × раунд и load = 1000. (3) Пробная сборка в начале прогона проверяет, что сборщик Buildx экспортирует OCI и видит локальные образы; требования — в README. (4) Сами дайджесты манифестов сохраняются в фикстуре (с «~»: зависят от дня сборки); разбор слоя показал, что useradd пишет в /etc/shadow номер дня сборки, это теперь признак.",
+  "hypotheses": {
+   "images": "Как раньше, плюс: правка видна через POST /orders во всех вариантах; пересборка native image без правки меняет тот же слой, бинарники различаются; слой с useradd содержит номер дня сборки — совпадение манифеста проверено для сборок одного дня.",
+   "startup": "Как раньше; все пары вариант × раунд присутствуют по одному разу, в каждой — 1000 запросов."
+  },
+  "checks": {
+   "images": {
+    "jars_reproducible": true,
+    "layers_differ_without_timestamp_control": true,
+    "layers_identical_with_rewrite_timestamp": true,
+    "manifest_identical_with_rewrite_timestamp": true,
+    "code_change_touches_app_layer_only": true,
+    "fat_jar_change_ships_whole_jar": true,
+    "native_change_ships_whole_binary": true,
+    "native_rebuild_changes_same_layer": true,
+    "useradd_layer_records_build_day": true,
+    "jlink_three_modules": true,
+    "fat_root_others_unprivileged": true,
+    "all_images_serve": true,
+    "code_change_visible_through_api": true
+   }
+  }
+ }
+}

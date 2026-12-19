@@ -512,6 +512,9 @@
     "rust/web-frameworks": [
       "rust/rust-web-frameworks.md"
     ],
+    "scala/deep-dive": [
+      "scala/scala-jvm-and-functional-backend.md"
+    ],
     "security/auth": [
       "security/auth-client-refresh-multi-device-tabs.md",
       "security/auth-login-registration-oauth-otp-telegram.md",

@@ -1,0 +1,1390 @@
+{
+ "session": "20261108T084458Z",
+ "published": {
+  "checks": {
+   "sbt_server": {
+    "actual": {
+     "clean_compiles_both": true,
+     "noop_compiles_nothing": true,
+     "client_5x_faster_than_batch": true
+    },
+    "outcome": "match",
+    "rounds": 4,
+    "clean_ms~": 6558,
+    "server_start_ms~": 2255,
+    "median_ms~": {
+     "batch": 2631.5,
+     "client": 137.5
+    },
+    "runs~": {
+     "batch": [
+      {
+       "ms": 2683,
+       "compiled": {}
+      },
+      {
+       "ms": 2697,
+       "compiled": {}
+      },
+      {
+       "ms": 2580,
+       "compiled": {}
+      },
+      {
+       "ms": 2484,
+       "compiled": {}
+      }
+     ],
+     "client": [
+      {
+       "ms": 173,
+       "compiled": {}
+      },
+      {
+       "ms": 137,
+       "compiled": {}
+      },
+      {
+       "ms": 138,
+       "compiled": {}
+      },
+      {
+       "ms": 123,
+       "compiled": {}
+      }
+     ]
+    }
+   },
+   "zinc": {
+    "actual": {
+     "noop_compiles_nothing": true,
+     "body_change_domain_only": true,
+     "inline_body_recompiles_caller": true,
+     "unused_public_method_domain_only": true,
+     "new_case_warns_at_inlined_call_site": true
+    },
+    "outcome": "match",
+    "steps": {
+     "initial": {
+      "compiled": {
+       "domain": 1,
+       "web": 4
+      }
+     },
+     "noop": {
+      "compiled": {}
+     },
+     "body": {
+      "compiled": {
+       "domain": 1
+      },
+      "web_tasty_changed": [],
+      "warnings": [],
+      "inline_trace": false,
+      "ms~": 502
+     },
+     "make_inline": {
+      "compiled": {
+       "domain": 1,
+       "web": 1
+      },
+      "web_tasty_changed": [
+       "shop/webce/Main.tasty"
+      ],
+      "warnings": [],
+      "inline_trace": false,
+      "ms~": 1237
+     },
+     "inline_body": {
+      "compiled": {
+       "domain": 1,
+       "web": 1
+      },
+      "web_tasty_changed": [
+       "shop/webce/Main.tasty"
+      ],
+      "warnings": [],
+      "inline_trace": false,
+      "ms~": 978
+     },
+     "unused_public_method": {
+      "compiled": {
+       "domain": 1
+      },
+      "web_tasty_changed": [],
+      "warnings": [],
+      "inline_trace": false,
+      "ms~": 405
+     },
+     "new_enum_case": {
+      "compiled": {
+       "domain": 1,
+       "web": 1
+      },
+      "web_tasty_changed": [
+       "shop/webce/Main.tasty"
+      ],
+      "warnings": [
+       "Domain.scala:67",
+       "Main.scala:53"
+      ],
+      "inline_trace": true,
+      "ms~": 903
+     }
+    }
+   },
+   "cross": {
+    "actual": {
+     "scala213_over_39_rejected_by_sbt": true,
+     "forced_upgrade_breaks_scalac": true,
+     "scala213_over_37_works": true,
+     "mixed_suffixes_rejected": true,
+     "single_suffix_works": true
+    },
+    "outcome": "match",
+    "legacy_error": "java.lang.RuntimeException: Expected `legacy / scalaVersion` to be 3.9.0 or later, but found 2.13.18.",
+    "legacy_unsafe_error": "Unsupported Scala 3 generic tuple type scala.*: in result; found in constructor <init> in class scala.Tuple1.",
+    "mixed_conflicts": [
+     "io.circe:circe-core",
+     "io.circe:circe-numbers",
+     "org.typelevel:cats-core",
+     "org.typelevel:cats-kernel"
+    ]
+   },
+   "fat_jar": {
+    "actual": {
+     "default_builds_plain_and_http4s": true,
+     "default_fails_zio_on_unroll_and_netty": true,
+     "default_fails_pekko_on_module_info": true,
+     "naive_pekko_fails_at_runtime": true,
+     "naive_keeps_one_reference_conf": true,
+     "careful_concatenates_all": true,
+     "naive_loses_main_class": true,
+     "careful_all_work": true
+    },
+    "outcome": "match",
+    "default": {
+     "plain": {
+      "built": true,
+      "conflicts": {}
+     },
+     "web-http4s": {
+      "built": true,
+      "conflicts": {}
+     },
+     "web-zio": {
+      "built": false,
+      "conflicts": {
+       "META-INF/io.netty.versions.properties": [
+        "netty-buffer",
+        "netty-codec-base",
+        "netty-codec-compression",
+        "netty-codec-http",
+        "netty-codec-socks",
+        "netty-common",
+        "netty-handler",
+        "netty-handler-proxy",
+        "netty-pkitesting",
+        "netty-resolver",
+        "netty-transport",
+        "netty-transport-classes-epoll",
+        "netty-transport-classes-kqueue",
+        "netty-transport-native-epoll",
+        "netty-transport-native-kqueue",
+        "netty-transport-native-unix-common"
+       ],
+       "META-INF/versions/11/module-info.class": [
+        "netty-buffer",
+        "netty-codec-base",
+        "netty-codec-compression",
+        "netty-codec-http",
+        "netty-codec-socks",
+        "netty-common",
+        "netty-handler",
+        "netty-handler-proxy",
+        "netty-pkitesting",
+        "netty-resolver",
+        "netty-transport",
+        "netty-transport-classes-epoll",
+        "netty-transport-classes-kqueue",
+        "netty-transport-native-epoll",
+        "netty-transport-native-kqueue",
+        "netty-transport-native-unix-common"
+       ],
+       "META-INF/versions/9/OSGI-INF/MANIFEST.MF": [
+        "bcpkix-jdk18on",
+        "bcprov-jdk18on",
+        "bcutil-jdk18on"
+       ],
+       "META-INF/versions/9/module-info.class": [
+        "bcpkix-jdk18on",
+        "bcprov-jdk18on",
+        "bcutil-jdk18on"
+       ],
+       "scala/annotation/unroll.class": [
+        "scala-library",
+        "unroll-annotation_3"
+       ],
+       "scala/annotation/unroll.tasty": [
+        "scala-library",
+        "unroll-annotation_3"
+       ]
+      }
+     },
+     "probe": {
+      "built": false,
+      "conflicts": {
+       "module-info.class": [
+        "asm",
+        "asm-analysis",
+        "asm-commons",
+        "asm-tree",
+        "asm-util"
+       ]
+      }
+     }
+    },
+    "naive_zio_error": "no main manifest attribute, in /work/08-build/out/naive/web-zio-assembly-0.1.0-SNAPSHOT.jar",
+    "naive_pekko": {
+     "probe": "pekko",
+     "ok": false,
+     "error": "com.typesafe.config.ConfigException$Missing",
+     "root": "com.typesafe.config.ConfigException$Missing",
+     "root_message": "merge of system properties,reference.conf @ jar:file:/work/08-build/out/naive/probe-assembly-0.1.0-SNAPSHOT.jar!/reference.conf: 1: No configuration setting found for key 'pekko'",
+     "props_init": "ok"
+    },
+    "careful_pekko": {
+     "probe": "pekko",
+     "ok": true,
+     "result": 42,
+     "props_init": "ok"
+    },
+    "served": {
+     "plain": {
+      "served": true,
+      "valid": true
+     },
+     "web-http4s": {
+      "served": true,
+      "valid": true
+     },
+     "web-zio": {
+      "served": true,
+      "valid": true
+     }
+    },
+    "reference_conf_sources": [
+     "pekko-actor-typed_3-1.7.1.jar",
+     "pekko-actor_3-1.7.1.jar",
+     "pekko-cluster-sharding-typed_3-1.7.1.jar",
+     "pekko-cluster-sharding_3-1.7.1.jar",
+     "pekko-cluster-tools_3-1.7.1.jar",
+     "pekko-cluster-typed_3-1.7.1.jar",
+     "pekko-cluster_3-1.7.1.jar",
+     "pekko-coordination_3-1.7.1.jar",
+     "pekko-distributed-data_3-1.7.1.jar",
+     "pekko-persistence_3-1.7.1.jar",
+     "pekko-remote_3-1.7.1.jar",
+     "pekko-stream_3-1.7.1.jar",
+     "ssl-config-core_3-0.7.1.jar"
+    ],
+    "reference_conf_lines": {
+     "naive": 166,
+     "careful": 5180
+    },
+    "naive_reference_conf_from": "ssl-config-core_3-0.7.1.jar"
+   },
+   "native": {
+    "actual": {
+     "services_build_without_own_metadata": true,
+     "libraries_ship_metadata": true,
+     "structural_type_needs_metadata": true,
+     "pekko_needs_metadata": true,
+     "agent_metadata_fixes_both": true
+    },
+    "outcome": "match",
+    "builds": {
+     "plain": {
+      "built": true,
+      "seconds~": 33.6,
+      "peak_rss_gib~": 1.24,
+      "bytes~": 14683008
+     },
+     "web-http4s": {
+      "built": true,
+      "seconds~": 68.0,
+      "peak_rss_gib~": 3.3,
+      "bytes~": 39848832
+     },
+     "web-zio": {
+      "built": true,
+      "seconds~": 69.0,
+      "peak_rss_gib~": 3.58,
+      "bytes~": 41749376
+     },
+     "structural": {
+      "built": true,
+      "seconds~": 31.2,
+      "peak_rss_gib~": 1.36,
+      "bytes~": 11340672
+     },
+     "boot": {
+      "built": true,
+      "seconds~": 36.4,
+      "peak_rss_gib~": 1.48,
+      "bytes~": 13765504
+     },
+     "structural-agent": {
+      "built": true,
+      "seconds~": 31.0,
+      "peak_rss_gib~": 1.36,
+      "bytes~": 11340672
+     },
+     "boot-agent": {
+      "built": true,
+      "seconds~": 56.6,
+      "peak_rss_gib~": 2.13,
+      "bytes~": 28904320
+     }
+    },
+    "runs": {
+     "structural": {
+      "probe": "structural",
+      "ok": false,
+      "error": "java.lang.NoSuchMethodException",
+      "exit": 0
+     },
+     "structural-agent": {
+      "probe": "structural",
+      "ok": true,
+      "units": 3,
+      "exit": 0
+     },
+     "boot": {
+      "probe": "pekko",
+      "ok": false,
+      "error": "java.lang.NoClassDefFoundError",
+      "root": "java.lang.NoClassDefFoundError",
+      "root_message": "Could not initialize class org.apache.pekko.actor.Props$",
+      "props_init": "java.lang.IllegalArgumentException: no matching constructor found on class org.apache.pekko.actor.Props$EmptyActor for arguments []",
+      "exit": 1
+     },
+     "boot-agent": {
+      "probe": "pekko",
+      "ok": true,
+      "result": 42,
+      "props_init": "ok",
+      "exit": 0
+     }
+    },
+    "agent_reflection_entries": {
+     "structural": 5,
+     "boot": 176
+    },
+    "library_metadata": {
+     "web-http4s": [
+      "org.typelevel/cats-effect"
+     ],
+     "web-zio": [
+      "dev.zio/zio",
+      "io.netty/netty-buffer",
+      "io.netty/netty-codec-base",
+      "io.netty/netty-codec-compression",
+      "io.netty/netty-codec-http",
+      "io.netty/netty-codec-socks",
+      "io.netty/netty-common",
+      "io.netty/netty-handler",
+      "io.netty/netty-handler-proxy",
+      "io.netty/netty-transport",
+      "io.netty/netty-transport-classes-epoll"
+     ]
+    }
+   },
+   "startup": {
+    "actual": {
+     "all_valid": true,
+     "aot_cache_under_0_7_jvm": true,
+     "native_under_0_25_jvm": true,
+     "native_rss_under_0_6_jvm": true
+    },
+    "outcome": "match",
+    "rounds": 6,
+    "load_requests": 1000,
+    "jvm_flags": "-XX:+UseSerialGC -Xmx256m",
+    "aot_cache_bytes~": {
+     "plain": 22020096,
+     "web-http4s": 62849024,
+     "web-zio": 54263808
+    },
+    "median~": {
+     "plain-jvm": {
+      "first_ms": 152.45,
+      "rss_first_mb": 93.1,
+      "rss_load_mb": 100.6,
+      "load_ms": 179.89999999999998
+     },
+     "plain-aot": {
+      "first_ms": 80.55,
+      "rss_first_mb": 85.4,
+      "rss_load_mb": 99.1,
+      "load_ms": 159.85
+     },
+     "plain-native": {
+      "first_ms": 22.3,
+      "rss_first_mb": 21.2,
+      "rss_load_mb": 34.3,
+      "load_ms": 104.65
+     },
+     "web-http4s-jvm": {
+      "first_ms": 696.6500000000001,
+      "rss_first_mb": 159.6,
+      "rss_load_mb": 174.8,
+      "load_ms": 586.95
+     },
+     "web-http4s-aot": {
+      "first_ms": 358.15,
+      "rss_first_mb": 151.7,
+      "rss_load_mb": 164.2,
+      "load_ms": 463.29999999999995
+     },
+     "web-http4s-native": {
+      "first_ms": 35.3,
+      "rss_first_mb": 35.4,
+      "rss_load_mb": 81.4,
+      "load_ms": 135.45
+     },
+     "web-zio-jvm": {
+      "first_ms": 661.3499999999999,
+      "rss_first_mb": 156.2,
+      "rss_load_mb": 161.3,
+      "load_ms": 288.6
+     },
+     "web-zio-aot": {
+      "first_ms": 364.15,
+      "rss_first_mb": 150.6,
+      "rss_load_mb": 155.3,
+      "load_ms": 266.15
+     },
+     "web-zio-native": {
+      "first_ms": 82.45,
+      "rss_first_mb": 75.5,
+      "rss_load_mb": 81.5,
+      "load_ms": 130.35
+     }
+    },
+    "runs~": [
+     {
+      "variant": "plain-jvm",
+      "round": 0,
+      "position": 0,
+      "first_valid": true,
+      "first_ms": 152.5,
+      "rss_first_kb": 95308,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 284.7,
+      "rss_load_kb": 103032
+     },
+     {
+      "variant": "plain-aot",
+      "round": 0,
+      "position": 1,
+      "first_valid": true,
+      "first_ms": 87.9,
+      "rss_first_kb": 87452,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 344.4,
+      "rss_load_kb": 103568
+     },
+     {
+      "variant": "plain-native",
+      "round": 0,
+      "position": 2,
+      "first_valid": true,
+      "first_ms": 22.9,
+      "rss_first_kb": 21704,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 136.4,
+      "rss_load_kb": 35100
+     },
+     {
+      "variant": "web-http4s-jvm",
+      "round": 0,
+      "position": 3,
+      "first_valid": true,
+      "first_ms": 731.0,
+      "rss_first_kb": 165220,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 743.5,
+      "rss_load_kb": 185536
+     },
+     {
+      "variant": "web-http4s-aot",
+      "round": 0,
+      "position": 4,
+      "first_valid": true,
+      "first_ms": 389.0,
+      "rss_first_kb": 155388,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 553.4,
+      "rss_load_kb": 168096
+     },
+     {
+      "variant": "web-http4s-native",
+      "round": 0,
+      "position": 5,
+      "first_valid": true,
+      "first_ms": 36.3,
+      "rss_first_kb": 36300,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 147.8,
+      "rss_load_kb": 83500
+     },
+     {
+      "variant": "web-zio-jvm",
+      "round": 0,
+      "position": 6,
+      "first_valid": true,
+      "first_ms": 682.3,
+      "rss_first_kb": 157836,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 325.3,
+      "rss_load_kb": 163064
+     },
+     {
+      "variant": "web-zio-aot",
+      "round": 0,
+      "position": 7,
+      "first_valid": true,
+      "first_ms": 377.2,
+      "rss_first_kb": 153264,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 265.9,
+      "rss_load_kb": 157080
+     },
+     {
+      "variant": "web-zio-native",
+      "round": 0,
+      "position": 8,
+      "first_valid": true,
+      "first_ms": 80.3,
+      "rss_first_kb": 77276,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 134.1,
+      "rss_load_kb": 83504
+     },
+     {
+      "variant": "web-zio-native",
+      "round": 1,
+      "position": 0,
+      "first_valid": true,
+      "first_ms": 86.2,
+      "rss_first_kb": 77276,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 137.8,
+      "rss_load_kb": 83500
+     },
+     {
+      "variant": "web-zio-aot",
+      "round": 1,
+      "position": 1,
+      "first_valid": true,
+      "first_ms": 360.8,
+      "rss_first_kb": 155196,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 296.4,
+      "rss_load_kb": 158968
+     },
+     {
+      "variant": "web-zio-jvm",
+      "round": 1,
+      "position": 2,
+      "first_valid": true,
+      "first_ms": 640.4,
+      "rss_first_kb": 159876,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 290.3,
+      "rss_load_kb": 165112
+     },
+     {
+      "variant": "web-http4s-native",
+      "round": 1,
+      "position": 3,
+      "first_valid": true,
+      "first_ms": 42.3,
+      "rss_first_kb": 36312,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 158.8,
+      "rss_load_kb": 83412
+     },
+     {
+      "variant": "web-http4s-aot",
+      "round": 1,
+      "position": 4,
+      "first_valid": true,
+      "first_ms": 355.1,
+      "rss_first_kb": 155300,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 466.2,
+      "rss_load_kb": 170092
+     },
+     {
+      "variant": "web-http4s-jvm",
+      "round": 1,
+      "position": 5,
+      "first_valid": true,
+      "first_ms": 684.7,
+      "rss_first_kb": 161400,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 570.3,
+      "rss_load_kb": 173372
+     },
+     {
+      "variant": "plain-native",
+      "round": 1,
+      "position": 6,
+      "first_valid": true,
+      "first_ms": 22.5,
+      "rss_first_kb": 21704,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 99.7,
+      "rss_load_kb": 35100
+     },
+     {
+      "variant": "plain-aot",
+      "round": 1,
+      "position": 7,
+      "first_valid": true,
+      "first_ms": 68.3,
+      "rss_first_kb": 87544,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 174.3,
+      "rss_load_kb": 101600
+     },
+     {
+      "variant": "plain-jvm",
+      "round": 1,
+      "position": 8,
+      "first_valid": true,
+      "first_ms": 154.2,
+      "rss_first_kb": 95364,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 177.1,
+      "rss_load_kb": 103032
+     },
+     {
+      "variant": "plain-aot",
+      "round": 2,
+      "position": 0,
+      "first_valid": true,
+      "first_ms": 87.9,
+      "rss_first_kb": 87504,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 162.2,
+      "rss_load_kb": 101540
+     },
+     {
+      "variant": "plain-native",
+      "round": 2,
+      "position": 1,
+      "first_valid": true,
+      "first_ms": 22.1,
+      "rss_first_kb": 21680,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 108.4,
+      "rss_load_kb": 35080
+     },
+     {
+      "variant": "web-http4s-jvm",
+      "round": 2,
+      "position": 2,
+      "first_valid": true,
+      "first_ms": 659.7,
+      "rss_first_kb": 161332,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 574.1,
+      "rss_load_kb": 179504
+     },
+     {
+      "variant": "web-http4s-aot",
+      "round": 2,
+      "position": 3,
+      "first_valid": true,
+      "first_ms": 352.4,
+      "rss_first_kb": 155388,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 467.8,
+      "rss_load_kb": 168184
+     },
+     {
+      "variant": "web-http4s-native",
+      "round": 2,
+      "position": 4,
+      "first_valid": true,
+      "first_ms": 38.9,
+      "rss_first_kb": 36304,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 136.8,
+      "rss_load_kb": 83532
+     },
+     {
+      "variant": "web-zio-jvm",
+      "round": 2,
+      "position": 5,
+      "first_valid": true,
+      "first_ms": 685.3,
+      "rss_first_kb": 159940,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 290.5,
+      "rss_load_kb": 163112
+     },
+     {
+      "variant": "web-zio-aot",
+      "round": 2,
+      "position": 6,
+      "first_valid": true,
+      "first_ms": 367.5,
+      "rss_first_kb": 153292,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 266.4,
+      "rss_load_kb": 155032
+     },
+     {
+      "variant": "web-zio-native",
+      "round": 2,
+      "position": 7,
+      "first_valid": true,
+      "first_ms": 81.4,
+      "rss_first_kb": 77264,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 130.2,
+      "rss_load_kb": 83488
+     },
+     {
+      "variant": "plain-jvm",
+      "round": 2,
+      "position": 8,
+      "first_valid": true,
+      "first_ms": 150.7,
+      "rss_first_kb": 95248,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 179.1,
+      "rss_load_kb": 102968
+     },
+     {
+      "variant": "plain-jvm",
+      "round": 3,
+      "position": 0,
+      "first_valid": true,
+      "first_ms": 152.4,
+      "rss_first_kb": 95324,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 180.7,
+      "rss_load_kb": 103000
+     },
+     {
+      "variant": "web-zio-native",
+      "round": 3,
+      "position": 1,
+      "first_valid": true,
+      "first_ms": 84.2,
+      "rss_first_kb": 77264,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 127.9,
+      "rss_load_kb": 83496
+     },
+     {
+      "variant": "web-zio-aot",
+      "round": 3,
+      "position": 2,
+      "first_valid": true,
+      "first_ms": 370.5,
+      "rss_first_kb": 155204,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 288.1,
+      "rss_load_kb": 159020
+     },
+     {
+      "variant": "web-zio-jvm",
+      "round": 3,
+      "position": 3,
+      "first_valid": true,
+      "first_ms": 632.3,
+      "rss_first_kb": 165988,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 286.4,
+      "rss_load_kb": 169280
+     },
+     {
+      "variant": "web-http4s-native",
+      "round": 3,
+      "position": 4,
+      "first_valid": true,
+      "first_ms": 34.0,
+      "rss_first_kb": 36288,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 134.1,
+      "rss_load_kb": 83324
+     },
+     {
+      "variant": "web-http4s-aot",
+      "round": 3,
+      "position": 5,
+      "first_valid": true,
+      "first_ms": 361.2,
+      "rss_first_kb": 159368,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 457.2,
+      "rss_load_kb": 170076
+     },
+     {
+      "variant": "web-http4s-jvm",
+      "round": 3,
+      "position": 6,
+      "first_valid": true,
+      "first_ms": 722.1,
+      "rss_first_kb": 163496,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 592.2,
+      "rss_load_kb": 177008
+     },
+     {
+      "variant": "plain-native",
+      "round": 3,
+      "position": 7,
+      "first_valid": true,
+      "first_ms": 19.4,
+      "rss_first_kb": 21700,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 99.6,
+      "rss_load_kb": 35096
+     },
+     {
+      "variant": "plain-aot",
+      "round": 3,
+      "position": 8,
+      "first_valid": true,
+      "first_ms": 58.0,
+      "rss_first_kb": 87396,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 150.0,
+      "rss_load_kb": 101472
+     },
+     {
+      "variant": "plain-native",
+      "round": 4,
+      "position": 0,
+      "first_valid": true,
+      "first_ms": 23.3,
+      "rss_first_kb": 21700,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 110.2,
+      "rss_load_kb": 35100
+     },
+     {
+      "variant": "web-http4s-jvm",
+      "round": 4,
+      "position": 1,
+      "first_valid": true,
+      "first_ms": 666.7,
+      "rss_first_kb": 163368,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 581.7,
+      "rss_load_kb": 179080
+     },
+     {
+      "variant": "web-http4s-aot",
+      "round": 4,
+      "position": 2,
+      "first_valid": true,
+      "first_ms": 349.1,
+      "rss_first_kb": 155260,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 460.4,
+      "rss_load_kb": 167972
+     },
+     {
+      "variant": "web-http4s-native",
+      "round": 4,
+      "position": 3,
+      "first_valid": true,
+      "first_ms": 34.1,
+      "rss_first_kb": 36296,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 129.7,
+      "rss_load_kb": 83336
+     },
+     {
+      "variant": "web-zio-jvm",
+      "round": 4,
+      "position": 4,
+      "first_valid": true,
+      "first_ms": 695.1,
+      "rss_first_kb": 160036,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 286.9,
+      "rss_load_kb": 165276
+     },
+     {
+      "variant": "web-zio-aot",
+      "round": 4,
+      "position": 5,
+      "first_valid": true,
+      "first_ms": 352.2,
+      "rss_first_kb": 157348,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 265.5,
+      "rss_load_kb": 161108
+     },
+     {
+      "variant": "web-zio-native",
+      "round": 4,
+      "position": 6,
+      "first_valid": true,
+      "first_ms": 79.3,
+      "rss_first_kb": 77252,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 129.7,
+      "rss_load_kb": 83468
+     },
+     {
+      "variant": "plain-jvm",
+      "round": 4,
+      "position": 7,
+      "first_valid": true,
+      "first_ms": 149.2,
+      "rss_first_kb": 95368,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 175.0,
+      "rss_load_kb": 103052
+     },
+     {
+      "variant": "plain-aot",
+      "round": 4,
+      "position": 8,
+      "first_valid": true,
+      "first_ms": 78.1,
+      "rss_first_kb": 87392,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 148.1,
+      "rss_load_kb": 101460
+     },
+     {
+      "variant": "plain-aot",
+      "round": 5,
+      "position": 0,
+      "first_valid": true,
+      "first_ms": 83.0,
+      "rss_first_kb": 87132,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 157.5,
+      "rss_load_kb": 101172
+     },
+     {
+      "variant": "plain-jvm",
+      "round": 5,
+      "position": 1,
+      "first_valid": true,
+      "first_ms": 154.5,
+      "rss_first_kb": 95012,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 180.7,
+      "rss_load_kb": 102700
+     },
+     {
+      "variant": "web-zio-native",
+      "round": 5,
+      "position": 2,
+      "first_valid": true,
+      "first_ms": 83.5,
+      "rss_first_kb": 77252,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 130.5,
+      "rss_load_kb": 83492
+     },
+     {
+      "variant": "web-zio-aot",
+      "round": 5,
+      "position": 3,
+      "first_valid": true,
+      "first_ms": 356.1,
+      "rss_first_kb": 153216,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 264.3,
+      "rss_load_kb": 159120
+     },
+     {
+      "variant": "web-zio-jvm",
+      "round": 5,
+      "position": 4,
+      "first_valid": true,
+      "first_ms": 630.3,
+      "rss_first_kb": 161760,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 283.5,
+      "rss_load_kb": 166984
+     },
+     {
+      "variant": "web-http4s-native",
+      "round": 5,
+      "position": 5,
+      "first_valid": true,
+      "first_ms": 34.3,
+      "rss_first_kb": 36296,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 128.2,
+      "rss_load_kb": 83336
+     },
+     {
+      "variant": "web-http4s-aot",
+      "round": 5,
+      "position": 6,
+      "first_valid": true,
+      "first_ms": 368.3,
+      "rss_first_kb": 155392,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 448.1,
+      "rss_load_kb": 168100
+     },
+     {
+      "variant": "web-http4s-jvm",
+      "round": 5,
+      "position": 7,
+      "first_valid": true,
+      "first_ms": 708.6,
+      "rss_first_kb": 167472,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 617.4,
+      "rss_load_kb": 178936
+     },
+     {
+      "variant": "plain-native",
+      "round": 5,
+      "position": 8,
+      "first_valid": true,
+      "first_ms": 17.7,
+      "rss_first_kb": 21704,
+      "load": 1000,
+      "bad": 0,
+      "load_ms": 100.9,
+      "rss_load_kb": 35100
+     }
+    ]
+   },
+   "unsafe": {
+    "actual": {
+     "plain_silent": true,
+     "library_stacks_warn": true,
+     "deny_breaks_library_stacks": true,
+     "own_scala39_code_survives_deny": true,
+     "old_lazy_vals_in_libraries": true
+    },
+    "outcome": "match",
+    "runs": {
+     "plain-default": {
+      "served": true,
+      "valid": true,
+      "warning": false,
+      "cause": false
+     },
+     "web-http4s-default": {
+      "served": true,
+      "valid": true,
+      "warning": true,
+      "cause": false
+     },
+     "web-zio-default": {
+      "served": true,
+      "valid": true,
+      "warning": true,
+      "cause": false
+     },
+     "pekkoboot-default": {
+      "ok": true,
+      "exit": 0,
+      "warning": true,
+      "root": "",
+      "root_message": ""
+     },
+     "lazy-default": {
+      "ok": true,
+      "exit": 0,
+      "warning": false,
+      "root": "",
+      "root_message": ""
+     },
+     "plain-deny": {
+      "served": true,
+      "valid": true,
+      "warning": false,
+      "cause": false
+     },
+     "web-http4s-deny": {
+      "served": false,
+      "exit": 1,
+      "warning": false,
+      "cause": true
+     },
+     "web-zio-deny": {
+      "served": false,
+      "exit": 1,
+      "warning": false,
+      "cause": true
+     },
+     "pekkoboot-deny": {
+      "ok": false,
+      "exit": 1,
+      "warning": false,
+      "root": "java.lang.ExceptionInInitializerError",
+      "root_message": "Exception java.lang.UnsupportedOperationException: objectFieldOffset [in thread 'main']"
+     },
+     "lazy-deny": {
+      "ok": true,
+      "exit": 0,
+      "warning": false,
+      "root": "",
+      "root_message": ""
+     }
+    },
+    "http4s_jars": 41,
+    "http4s_jars_with_old_lazy_vals": {
+     "co.fs2.fs2-core_3-3.14.0.jar": 5,
+     "co.fs2.fs2-io_3-3.14.0.jar": 9,
+     "io.circe.circe-core_3-0.14.16.jar": 62,
+     "org.http4s.http4s-circe_3-0.23.38.jar": 1,
+     "org.http4s.http4s-core_3-0.23.38.jar": 40,
+     "org.http4s.http4s-dsl_3-0.23.38.jar": 3,
+     "org.http4s.http4s-server_3-0.23.38.jar": 3,
+     "org.scodec.scodec-bits_3-1.2.5.jar": 5,
+     "org.typelevel.case-insensitive_3-1.5.0.jar": 1,
+     "org.typelevel.cats-core_3-2.13.0.jar": 19,
+     "org.typelevel.cats-effect-std_3-3.7.1.jar": 2,
+     "org.typelevel.cats-effect_3-3.7.1.jar": 5,
+     "org.typelevel.cats-parse_3-1.1.0.jar": 2,
+     "org.typelevel.idna4s-core_3-0.1.0.jar": 4,
+     "org.typelevel.log4cats-core_3-2.8.0.jar": 2
+    }
+   },
+   "images": {
+    "actual": {
+     "jars_reproducible": true,
+     "layers_differ_without_timestamp_control": true,
+     "layers_identical_with_rewrite_timestamp": true,
+     "manifest_identical_with_rewrite_timestamp": true,
+     "code_change_touches_app_layer_only": true,
+     "fat_jar_change_ships_whole_jar": true,
+     "native_change_ships_whole_binary": true,
+     "native_rebuild_changes_same_layer": true,
+     "useradd_layer_records_build_day": true,
+     "jlink_three_modules": true,
+     "fat_root_others_unprivileged": true,
+     "all_images_serve": true,
+     "code_change_visible_through_api": true
+    },
+    "outcome": "match",
+    "jdeps_modules": "java.base,java.management,jdk.unsupported",
+    "jar_sha256": {
+     "jar": "500c25b9104d211bfb3254927fa2b4edfe1d702f110f93afa16c50226fef9512",
+     "assembly": "c65a6a4d50576ad237a308c7bb54c5870fd5f4e6bcf9f747bd8a534697640f58"
+    },
+    "layers_a": {
+     "count": 6,
+     "differing": [
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    "layers_rewrite": {
+     "count": 6,
+     "differing": []
+    },
+    "manifest_digests~": [
+     "sha256:717e0fffa622493f1cc809309f3f60daabbc779349c2f3bd425f49f419fec826",
+     "sha256:717e0fffa622493f1cc809309f3f60daabbc779349c2f3bd425f49f419fec826"
+    ],
+    "useradd_lastchg~": 20765,
+    "native_rebuild": {
+     "layers": [
+      2
+     ],
+     "compressed_bytes~": 12417137,
+     "binary_identical": false,
+     "differing_bytes~": 30348615,
+     "edit_differing_bytes~": 24627090
+    },
+    "code_change": {
+     "layered": {
+      "layers": [
+       6
+      ],
+      "compressed_bytes~": 127090
+     },
+     "fat": {
+      "layers": [
+       7
+      ],
+      "compressed_bytes~": 34377735
+     },
+     "native": {
+      "layers": [
+       2
+      ],
+      "compressed_bytes~": 12417078
+     }
+    },
+    "layer_counts": {
+     "layered": 6,
+     "fat": 7,
+     "native": 2
+    },
+    "compressed_bytes~": {
+     "layered": 85887402,
+     "fat": 186333612,
+     "native": 41352541,
+     "layered_deps": 34277474
+    },
+    "stage_bytes~": {
+     "deps_bytes~": 36633983,
+     "app_bytes~": 145930
+    },
+    "fat_jar_bytes~": 37163260,
+    "native_bytes~": 39848832,
+    "image_bytes~": {
+     "fat": 691971677,
+     "layered": 276143401,
+     "native": 191649289,
+     "runtime": 204758325,
+     "ubuntu": 139378930,
+     "jdk": 620418739
+    },
+    "uid": {
+     "fat": "0",
+     "layered": "1001",
+     "native": "1001"
+    },
+    "served": {
+     "fat": {
+      "get": {
+       "valid": true,
+       "status": 200
+      },
+      "reject": {
+       "valid": true,
+       "status": 422
+      },
+      "message": "order has no lines"
+     },
+     "layered": {
+      "get": {
+       "valid": true,
+       "status": 200
+      },
+      "reject": {
+       "valid": true,
+       "status": 422
+      },
+      "message": "order has no lines"
+     },
+     "native": {
+      "get": {
+       "valid": true,
+       "status": 200
+      },
+      "reject": {
+       "valid": true,
+       "status": 422
+      },
+      "message": "order has no lines"
+     },
+     "fat_edit": {
+      "get": {
+       "valid": true,
+       "status": 200
+      },
+      "reject": {
+       "valid": true,
+       "status": 422
+      },
+      "message": "order has no order lines"
+     },
+     "layered_edit": {
+      "get": {
+       "valid": true,
+       "status": 200
+      },
+      "reject": {
+       "valid": true,
+       "status": 422
+      },
+      "message": "order has no order lines"
+     },
+     "native_edit": {
+      "get": {
+       "valid": true,
+       "status": 200
+      },
+      "reject": {
+       "valid": true,
+       "status": 422
+      },
+      "message": "order has no order lines"
+     }
+    }
+   }
+  }
+ }
+}

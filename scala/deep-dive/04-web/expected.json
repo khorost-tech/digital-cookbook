@@ -1,0 +1,125 @@
+{
+ "written": "2026-11-06, до первого прогона стенда; после разведки вручную на тех же образах (её числа не публикуются): по одному прогону контракта и потоков, четыре раунда нагрузки с прогревом не короче десяти серий, по одной компиляции фрагментов. По разведке минимум прогрева поднят до двадцати серий: замеры останавливались почти на минимуме.",
+ "hypotheses": {
+  "contract": "Один API заказов на http4s (Ember, circe) и ZIO-HTTP (zio-json). Статусы совпадают на всех запросах контракта, JSON-тела совпадают. Нечисловой номер в пути — 404 у обоих (шаблон пути не совпал), чужой метод на существующем пути — 404, а не 405, у обоих. Невалидный заказ — 422, битый JSON и чужой тип поля — 400. Тела 404 по умолчанию различаются. С CirceEntityCodec.* в области видимости http4s отдаёт строку как JSON-строку, ZIO-HTTP — текстом.",
+  "streaming": "Два миллиона строк событий: все ответы полные и одинаковой длины; поток идёт чанками. Поток http4s поэлементно — в десять раз и более медленнее потока кусками по 4096 строк; потоки кусками у http4s и ZIO-HTTP — в пределах трёх раз. Тело, собранное в памяти, поднимает пик памяти сервера больше потока — на 50 МиБ и более.",
+  "load": "GET заказа, 64 одновременных запроса, сервер и клиент по 2 CPU. Все ответы верны байт в байт, пропускная способность устоялась; пропускная способность стеков — в пределах двух раз; пик памяти — меньше кучи 256 МБ плюс 200 МиБ.",
+  "compile": "http4s: обращение с Long-параметром пути как со строкой — ошибка компиляции; недостижимый маршрут — предупреждение о недостижимом случае (маршруты — обычный match). ZIO-HTTP: обработчик со String вместо Long — ошибка компиляции; повторный маршрут на тот же путь — молча. Согласованные маршруты компилируются."
+ },
+ "checks": {
+  "contract": {
+   "statuses_match": true,
+   "json_bodies_match": true,
+   "bad_id_is_404": true,
+   "wrong_method_is_404_not_405": true,
+   "validation_is_422": true,
+   "malformed_and_wrong_type_400": true,
+   "default_404_bodies_differ": true,
+   "circe_codec_quotes_strings": true
+  },
+  "streaming": {
+   "all_complete": true,
+   "same_bytes": true,
+   "stream_is_chunked": true,
+   "per_element_10x_slower": true,
+   "chunked_streams_within_3x": true,
+   "buffered_grows_peak_more": true
+  },
+  "load": {
+   "all_correct": true,
+   "all_stable": true,
+   "throughput_within_2x": true,
+   "memory_under_heap_plus_200mib": true
+  },
+  "compile": {
+   "http4s_param_type_checked": true,
+   "zio_handler_signature_checked": true,
+   "http4s_shadowed_route_warns": true,
+   "zio_duplicate_route_silent": true,
+   "controls_compile": true
+  }
+ },
+ "revision_stage2_review": {
+  "written": "2026-11-07, после рецензии, до новых сессий; разведка новых запросов и пробы — вручную, её числа не публикуются.",
+  "reason": "Рецензия: (2) контракт сравнивал стеки между собой и пропускал подмену — одинаковые 500 вместо успехов и text/plain у JSON оставались зелёными; теперь каждый ответ сверяется с ожидаемыми статусом, Content-Type и телом для своего стека, добавлены нечисловой n, n сверх предела, мусор после JSON и повтор маршрута; (3) поведение повторных маршрутов не доводилось до HTTP-ответа; (4) полнота потока проверялась по последней строке и длине — теперь потоковый SHA-256 ожидаемого содержимого; число кусков fs2 до сервера меряется пробой; (5) маршруты событий без предела n. Найдено разведкой: zio-json fromJson принимает мусор после закрывающей скобки — заказ создаётся (201). (1) Добавлена проверка следующего уровня гарантий — Endpoint ZIO-HTTP.",
+  "hypotheses": {
+   "contract": "Каждый ответ совпадает с ожидаемым для своего стека. Нечисловой номер и чужой метод — 404 у обоих, невалидный заказ — 422, n сверх предела — 400. Расходятся: нечисловой n — у http4s 404 (матчер не совпал), у ZIO-HTTP 200 с десятью строками (так написан разбор); мусор после JSON — у http4s 400, у ZIO-HTTP 201; повтор маршрута — у http4s отвечает первый случай, у ZIO-HTTP последний обработчик, и ZIO-HTTP пишет предупреждение о повторе. Строка под CirceEntityCodec.* уходит JSON-строкой.",
+   "streaming": "Как раньше, но полнота — по SHA-256 ожидаемого содержимого; проба fs2 на 10 000 строк: поэлементно — кусок на строку, chunkN(4096) — три куска, байты одинаковые.",
+   "compile": "Как раньше, плюс: Endpoint ZIO-HTTP с объявленным ответом View не принимает реализацию, возвращающую строку, — ошибка компиляции; правильная реализация и генерация OpenAPI компилируются."
+  },
+  "checks": {
+   "contract": {
+    "all_calls_as_expected": true,
+    "bad_id_is_404": true,
+    "wrong_method_is_404_not_405": true,
+    "validation_is_422": true,
+    "bad_query_param_diverges": true,
+    "trailing_json_diverges": true,
+    "duplicate_first_vs_last": true,
+    "line_limit_400": true,
+    "zio_logs_duplicate_warning": true,
+    "circe_codec_quotes_strings": true
+   },
+   "streaming": {
+    "all_complete": true,
+    "same_bytes": true,
+    "stream_is_chunked": true,
+    "per_element_10x_slower": true,
+    "chunked_streams_within_3x": true,
+    "fs2_per_element_chunk_per_line": true,
+    "buffered_grows_peak_more": true
+   },
+   "compile": {
+    "http4s_param_type_checked": true,
+    "zio_handler_signature_checked": true,
+    "http4s_shadowed_route_warns": true,
+    "zio_duplicate_route_silent": true,
+    "controls_compile": true,
+    "zio_endpoint_output_checked": true,
+    "zio_endpoint_openapi_compiles": true
+   }
+  }
+ },
+ "revision_stage3_review2": {
+  "written": "2026-11-07, после второй рецензии, до новых сессий; разведка пробы Endpoint — вручную, её числа не публикуются.",
+  "reason": "Рецензия: (1) предел n проверялся только на числах в диапазоне Int — n=2147483648 у http4s даёт 404, у ZIO-HTTP 200 с десятью строками, как нечисловой; (2) сравнение JSON через json.loads принимало true вместо 1 и повторный ключ — теперь строгое, с самопроверкой на этих подменах; (3) нагрузочный клиент сверял ответы только с первым — теперь первый ответ каждой JVM сверяется с ожидаемым заказом; (4) Endpoint проверялся только на тип успешного ответа — добавлена проба с объявленным 404 через outError: ответ и OpenAPI.",
+  "hypotheses": {
+   "contract": "Как раньше, плюс: сравнение JSON отвергает true вместо 1, 1.0 вместо 1 и повторный ключ; n=2147483648 ведёт себя как нечисловой n — 404 и 200.",
+   "load": "Как раньше; первый ответ каждой JVM совпадает с ожидаемым заказом, остальные — с ним байт в байт.",
+   "compile": "Как раньше, плюс: Endpoint с outError 404 отвечает 200 с View на существующий заказ, 404 с телом ошибки на отсутствующий, а OpenAPI описывает для пути коды 200 и 404."
+  },
+  "checks": {
+   "contract": {
+    "json_compare_strict": true,
+    "all_calls_as_expected": true,
+    "bad_id_is_404": true,
+    "wrong_method_is_404_not_405": true,
+    "validation_is_422": true,
+    "bad_query_param_diverges": true,
+    "trailing_json_diverges": true,
+    "duplicate_first_vs_last": true,
+    "line_limit_400": true,
+    "int_overflow_like_bad_n": true,
+    "zio_logs_duplicate_warning": true,
+    "circe_codec_quotes_strings": true
+   },
+   "load": {
+    "first_response_as_expected": true,
+    "all_match_first": true,
+    "all_stable": true,
+    "throughput_within_2x": true,
+    "memory_under_heap_plus_200mib": true
+   },
+   "compile": {
+    "http4s_param_type_checked": true,
+    "zio_handler_signature_checked": true,
+    "http4s_shadowed_route_warns": true,
+    "zio_duplicate_route_silent": true,
+    "controls_compile": true,
+    "zio_endpoint_output_checked": true,
+    "zio_endpoint_openapi_compiles": true,
+    "zio_endpoint_404_in_response_and_openapi": true
+   }
+  }
+ }
+}

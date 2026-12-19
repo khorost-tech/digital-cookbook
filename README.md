@@ -13,6 +13,7 @@
 - [**messaging/**](messaging/) — Брокеры сообщений и потоковая обработка: RabbitMQ, NATS, Kafka, Flink.
 - [**go/**](go/) — Язык Go вглубь: конкурентность, память, дженерики, net/http, slog, итераторы, рефлексия, ассемблер, ORM.
 - [**java/**](java/) — JVM/Java вглубь: многомодульный стенд к серии «Java: глубокое погружение».
+- [**scala/**](scala/) — Scala 3 вглубь: один сервис на всю серию «Scala: глубокое погружение» — Cats Effect и ZIO, http4s и ZIO-HTTP, Doobie и Quill, Pekko, Spark, сборка, тестирование.
 - [**performance/**](performance/) — Высокая нагрузка и низкая задержка, вероятностные структуры данных.
 - [**infrastructure/**](infrastructure/) — Инфраструктура как код и деплой: Ansible, Terraform, Proxmox.
 - [**ebpf/**](ebpf/) — Программы в ядре Linux: точки подключения, карты, verifier, CO-RE; наблюдаемость, сеть и рантайм-безопасность на eBPF.

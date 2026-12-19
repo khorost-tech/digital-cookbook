@@ -1,0 +1,192 @@
+{
+ "written": "2026-11-06, до первого прогона стенда; после разведки вручную на тех же образах (её числа не публикуются): по одной компиляции каждого фрагмента, один запуск пробы, по одному замеру компиляции записей.",
+ "hypotheses": {
+  "typestate": "Заказ с состоянием в параметре типа. Отгрузить только что созданный заказ — ошибка компиляции с требуемым Order[Paid]; создать оплаченный заказ через new или copy снаружи пакета — ошибка доступа: закрытый конструктор case class закрывает и copy. Допустимый путь компилируется (контроль). Нетипизированная модель возвращает тот же отказ только при выполнении. На границе — строка из базы и команда из HTTP — тип восстанавливается разбором при выполнении, и отказ тот же; забытое при восстановлении состояние без флагов — предупреждение, с -Wconf:id=E029:e — ошибка. Состояние стирается: заказ в любом состоянии — один класс. Внутри типизированной модели путь даёт тот же JSON, что Sample.walk.",
+  "opaque": "Opaque-типы Sku и CustomerId: перепутанные аргументы — ошибка, методы String снаружи недоступны; с псевдонимами type те же перепутанные аргументы компилируются молча; правильный вызов компилируется (контроль). Во время выполнения массив opaque Cents — long[] по 8 байт на элемент, как массив Long; case class и value class в массиве — по 28 байт: value class в массиве упакован. В List все четыре представления стоят одинаково: opaque в обобщённой коллекции упаковывается, как Long.",
+  "derivation": "Свой typeclass Encoder с выводом через Mirror: выведенный JSON заказа совпадает с ручным Orders.toJson байт в байт. Нет экземпляра для поля — ошибка компиляции с названием недостающего экземпляра; два равноправных given одного типа — ошибка неоднозначности; полный набор экземпляров компилируется (контроль). Сто записей по шесть полей с derives компилируются дольше, чем с ручными экземплярами, и холодными, и тёплыми, но меньше чем в полтора раза; байткод больше, но меньше чем в полтора раза."
+ },
+ "checks": {
+  "typestate": {
+   "illegal_transition_rejected": true,
+   "forge_by_new_rejected": true,
+   "forge_by_copy_rejected": true,
+   "legal_path_compiles": true,
+   "untyped_rejects_at_runtime": true,
+   "boundary_rejects_at_runtime_same": true,
+   "recover_missing_warns_default": true,
+   "recover_missing_fails_wconf": true,
+   "state_erased": true,
+   "typed_walk_json_matches": true
+  },
+  "opaque": {
+   "mixed_args_rejected": true,
+   "alias_mixed_args_silent": true,
+   "string_methods_hidden": true,
+   "correct_call_compiles": true,
+   "array_opaque_is_primitive": true,
+   "array_opaque_8_bytes": true,
+   "array_wrappers_28_bytes": true,
+   "value_class_boxed_in_array": true,
+   "list_all_equal": true
+  },
+  "derivation": {
+   "derived_matches_handwritten": true,
+   "missing_instance_rejected": true,
+   "ambiguous_given_rejected": true,
+   "complete_instances_compile": true,
+   "all_stable": true,
+   "measured_runs_ok": true,
+   "derived_slower_cold_under_1_5x": true,
+   "derived_slower_warm_under_1_5x": true,
+   "derived_bytecode_larger_under_1_5x": true
+  }
+ },
+ "revision_stage2_review": {
+  "written": "2026-11-06, после рецензии, до новых сессий.",
+  "reason": "Рецензия: (1) Order был case class с закрытым конструктором — new и copy закрыты, но компилятор выводит Mirror.ProductOf, и Mirror.fromProduct создавал Order[Paid] в обход pay, а ship принимал его; (2) публичный fromRow тоже выдавал Order[Paid] из произвольного состояния, неизвестный статус из базы не обрабатывался; (3) кодировщик строки не экранировал, совпадение с ручным toJson скрывало общую ошибку; (5) вывод про List верен для Cents поверх Long, но не для строковых идентификаторов. Исправления: Order — обычный класс с конструктором private[Typed]; восстановление закрыто внутри пакета, снаружи — Repository с разбором статуса-строки; Encoder.quote по RFC 8259; замер Sku поверх String. Пример забытого варианта на границе перенесён на запись состояния в базу: восстановление строит Order и снаружи Typed теперь недоступно.",
+  "hypotheses": {
+   "typestate": "Как раньше, плюс: подделка Order[Paid] через Mirror.fromProduct — ошибка (у обычного класса Mirror нет), а тот же приём против case class с закрытым конструктором (LeakyOrder) компилируется; копирования у Order нет вовсе; восстановление из состояния снаружи пакета — ошибка доступа; неизвестный статус из базы — отказ. Забытый вариант при записи AnyOrder в базу без флагов — предупреждение, с -Wconf:id=E029:e — ошибка.",
+   "opaque": "Как раньше для Cents; для Sku поверх String: массив — String[] той же стоимости, что String, а в List opaque Sku стоит как String и дешевле case class SkuBox — обёртка экономится и в обобщённой коллекции, потому что строка и так ссылка.",
+   "derivation": "Как раньше, плюс: ручной given для Line совпадает с выведенным; выведенный JSON на кавычке, обратной косой и переводе строки разбирается парсером в исходное значение, а ручной Orders.toJson статьи 1 на тех же данных даёт невалидный JSON."
+  },
+  "checks": {
+   "typestate": {
+    "illegal_transition_rejected": true,
+    "forge_by_new_rejected": true,
+    "forge_by_copy_rejected": true,
+    "forge_by_mirror_rejected": true,
+    "case_class_mirror_forge_compiles": true,
+    "restore_outside_rejected": true,
+    "unknown_state_rejected": true,
+    "legal_path_compiles": true,
+    "untyped_rejects_at_runtime": true,
+    "boundary_rejects_at_runtime_same": true,
+    "persist_missing_warns_default": true,
+    "persist_missing_fails_wconf": true,
+    "state_erased": true,
+    "typed_walk_json_matches": true
+   },
+   "opaque": {
+    "mixed_args_rejected": true,
+    "alias_mixed_args_silent": true,
+    "string_methods_hidden": true,
+    "correct_call_compiles": true,
+    "array_opaque_is_primitive": true,
+    "array_opaque_8_bytes": true,
+    "array_wrappers_28_bytes": true,
+    "value_class_boxed_in_array": true,
+    "list_all_equal": true,
+    "array_sku_is_string_array": true,
+    "list_sku_saves_wrapper": true
+   },
+   "derivation": {
+    "derived_matches_handwritten": true,
+    "manual_given_matches_derived": true,
+    "derived_escapes_special": true,
+    "handwritten_breaks_on_special": true,
+    "missing_instance_rejected": true,
+    "ambiguous_given_rejected": true,
+    "complete_instances_compile": true,
+    "all_stable": true,
+    "measured_runs_ok": true,
+    "derived_slower_cold_under_1_5x": true,
+    "derived_slower_warm_under_1_5x": true,
+    "derived_bytecode_larger_under_1_5x": true
+   }
+  }
+ },
+ "revision_stage3_review2": {
+  "written": "2026-11-06, после второй рецензии, до новых сессий.",
+  "reason": "Рецензия: (1) публичный Repository.load(OrderRow) принимал строку, созданную вызывающим кодом, — Order[Paid] подделывался без pay и без базы; (2) ограничения private[Typed] действуют в Scala, а в байткоде конструктор и to публичны — из Java они доступны; формулировка о выводе Mirror «для любого case class» шире проверенного; (3) замер выделений отбрасывал заполненные коллекции — при другом прогреве JIT мог бы их выбросить. Исправления: у репозитория публичны только load(id) и save(AnyOrder), разбор строки закрыт; Java-фрагмент проверяет доступ из Java; коллекции уходят в @volatile-приёмник.",
+  "hypotheses": {
+   "typestate": "Как раньше, плюс: подсунуть репозиторию свою строку через parse или putRaw снаружи — ошибка доступа; публичный путь save и load компилируется; неизвестный номер — отказ; из Java конструктор Order и to доступны — ограничения Scala на Java не распространяются."
+  },
+  "checks": {
+   "typestate": {
+    "illegal_transition_rejected": true,
+    "forge_by_new_rejected": true,
+    "forge_by_copy_rejected": true,
+    "forge_by_mirror_rejected": true,
+    "case_class_mirror_forge_compiles": true,
+    "restore_outside_rejected": true,
+    "unknown_state_rejected": true,
+    "repository_row_forge_rejected": true,
+    "repository_public_path_compiles": true,
+    "missing_id_rejected": true,
+    "java_bypasses_scala_access": true,
+    "legal_path_compiles": true,
+    "untyped_rejects_at_runtime": true,
+    "boundary_rejects_at_runtime_same": true,
+    "persist_missing_warns_default": true,
+    "persist_missing_fails_wconf": true,
+    "state_erased": true,
+    "typed_walk_json_matches": true
+   }
+  }
+ },
+ "revision_stage4_review3": {
+  "written": "2026-11-06, после третьей рецензии, до новых сессий.",
+  "reason": "Рецензия: Mirror.fromProduct у обёртки AnyOrder.Settled (и у любого своего case class с полем Order[Paid]) собирал «оплаченный» вариант из созданного заказа — параметр типа стёрт, fromProduct видит только класс Order; save и ship его приняли. Утверждение «стенд проверяет все пути подделки» было шире проверенного. Исправление: заказ несёт фактическое состояние значением (закрытое поле, его ставят только переходы); переходы сверяют его, save сверяет вариант обёртки с ним. Подделка обёрткой по-прежнему компилируется, но отвергается при сохранении и отгрузке. Из Java поле можно задать любым — оговорка остаётся.",
+  "hypotheses": {
+   "typestate": "Как раньше, плюс: Mirror обёртки AnyOrder.Settled и своего case class принимает созданный заказ — компилируется; честное сохранение проходит; сохранение подделки и отгрузка из обеих обёрток отвергаются во время выполнения по фактическому состоянию."
+  },
+  "checks": {
+   "typestate": {
+    "illegal_transition_rejected": true,
+    "forge_by_new_rejected": true,
+    "forge_by_copy_rejected": true,
+    "forge_by_mirror_rejected": true,
+    "case_class_mirror_forge_compiles": true,
+    "restore_outside_rejected": true,
+    "unknown_state_rejected": true,
+    "repository_row_forge_rejected": true,
+    "repository_public_path_compiles": true,
+    "missing_id_rejected": true,
+    "java_bypasses_scala_access": true,
+    "wrapper_mirror_forge_compiles": true,
+    "honest_save_accepted": true,
+    "forged_wrapper_rejected_at_runtime": true,
+    "legal_path_compiles": true,
+    "untyped_rejects_at_runtime": true,
+    "boundary_rejects_at_runtime_same": true,
+    "persist_missing_warns_default": true,
+    "persist_missing_fails_wconf": true,
+    "state_erased": true,
+    "typed_walk_json_matches": true
+   }
+  }
+ },
+ "revision_stage5_review4": {
+  "written": "2026-11-06, после четвёртой рецензии, до новых сессий.",
+  "reason": "Рецензия: запасная ветка handle брала состояние в отказе из варианта обёртки, и поддельный Settled с командой Reserve получал WrongState(Paid, Reserve), хотя фактическое состояние — Created. Отказ срабатывал, сообщение было неточным. Теперь в отказе — фактическое состояние заказа.",
+  "hypotheses": {
+   "typestate": "Как раньше, плюс: команда Reserve на поддельном Settled отвергается с фактическим состоянием Created."
+  },
+  "checks": {
+   "typestate": {
+    "illegal_transition_rejected": true,
+    "forge_by_new_rejected": true,
+    "forge_by_copy_rejected": true,
+    "forge_by_mirror_rejected": true,
+    "case_class_mirror_forge_compiles": true,
+    "restore_outside_rejected": true,
+    "unknown_state_rejected": true,
+    "repository_row_forge_rejected": true,
+    "repository_public_path_compiles": true,
+    "missing_id_rejected": true,
+    "java_bypasses_scala_access": true,
+    "wrapper_mirror_forge_compiles": true,
+    "honest_save_accepted": true,
+    "forged_wrapper_rejected_at_runtime": true,
+    "forged_handle_reports_actual_state": true,
+    "legal_path_compiles": true,
+    "untyped_rejects_at_runtime": true,
+    "boundary_rejects_at_runtime_same": true,
+    "persist_missing_warns_default": true,
+    "persist_missing_fails_wconf": true,
+    "state_erased": true,
+    "typed_walk_json_matches": true
+   }
+  }
+ }
+}

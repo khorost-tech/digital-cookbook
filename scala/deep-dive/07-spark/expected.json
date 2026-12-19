@@ -1,0 +1,180 @@
+{
+ "written": "2026-11-07, до первого прогона стенда; после разведки вручную на тех же образах (её числа не публикуются): по одному-два запуска каждой пробы, одному замеру каждого варианта API на Scala и PySpark, сборке проектов на Scala 3.",
+ "hypotheses": {
+  "laziness": "Чтение Parquet само запускает задачу (схема из футера); фильтр и агрегация после него задач не запускают; collect — запускает. Опечатка в имени столбца падает при описании DataFrame с UNRESOLVED_COLUMN.WITH_SUGGESTION, без единой задачи. CSV со схемой из файла (inferSchema) запускает больше задач, чем только с заголовком, а с явной схемой — ни одной.",
+  "catalyst": "Фильтр выражением DataFrame проталкивается в Parquet (EqualTo(country,DE)) и читает 2 столбца из 6; тот же фильтр лямбдой над Dataset[Order] не проталкивается и читает все 6; Scala UDF не проталкивается, но читает 2. Результат у всех трёх одинаков.",
+  "shuffle": "Половина заказов — у одного покупателя. Группировка с count не перекошена: частичная агрегация сворачивает строки до перемешивания, доля самой большой задачи меньше 15%. Соединение с перекосом: одна задача получает 40% строк и больше. Соль из 16 значений снижает долю ниже 30%; AQE с порогами под объём стенда разбивает перекошенную партицию (skew=true) и снижает долю больше чем вдвое; результат у всех вариантов один. AQE сводит 200 партиций перемешивания по 10 странам к меньшему числу задач.",
+  "joins": "Справочник на 100 000 строк по умолчанию соединяется через BroadcastHashJoin: одно перемешивание (для группировки) и одна рассылка; без broadcast — SortMergeJoin и три перемешивания, а записанных при перемешивании байт — в 100 раз и более больше. Число строк одинаково.",
+  "cache": "Два действия над одним отфильтрованным набором: без кеша источник читается дважды (8 000 000 строк), с кешем — один раз (от 4 000 000 до 4 400 000 строк). Результаты одинаковы.",
+  "formats": "Parquet меньше CSV вдвое и более; столбец qty занимает меньше 5% файла Parquet; ради одного столбца CSV читается целиком. Сумма qty одинакова.",
+  "apis": "Выручка по странам на Scala: DataFrame и Scala UDF — в пределах 1,3 раза друг от друга; RDD — в 1,5 раза и более медленнее DataFrame, типизированный Dataset — вдвое и более. Медиана устоялась, работа полная, суммы совпадают.",
+  "pyspark": "Та же задача на PySpark: DataFrame — от 0,7 до 1,3 времени DataFrame на Scala; Python UDF с pickle — в 5 раз и более медленнее Scala UDF; pandas UDF быстрее pickle-UDF, но вдвое и более медленнее Scala UDF. Медиана устоялась, работа полная, суммы совпадают со Scala.",
+  "python_udf_paths": "UDF, созданный до сессии, получает путь pickle (тип 100, BatchEvalPython), созданный при сессии — Arrow (101, ArrowEvalPython): умолчание PySpark 4.2. Arrow-UDF над Parquet с векторным читателем зависает на исполнении запроса (таймаут 90 с), с выключенным векторным читателем — отрабатывает.",
+  "scala3": "Из Scala 3.9.0: Dataset через spark.implicits не компилируется — нет TypeTag; сессия Spark не создаётся (Cannot find a SparkSession implementation), потому что рефлексия Scala 2 не читает стандартную библиотеку Scala 3.9. Тот же код на Scala 3.7.4 (стандартная библиотека 2.13) работает и даёт результат модуля на Scala 2.13. Энкодеры spark-scala3-encoders 0.3.2 со Spark 4.2.0 бинарно несовместимы (NoSuchMethodError)."
+ },
+ "checks": {
+  "laziness": {
+   "parquet_read_launches_job": true,
+   "transformations_lazy": true,
+   "action_runs_jobs": true,
+   "typo_fails_at_analysis_without_job": true,
+   "csv_infer_schema_costs_jobs": true
+  },
+  "catalyst": {
+   "frame_filter_pushed_and_pruned": true,
+   "typed_lambda_not_pushed_reads_all": true,
+   "udf_not_pushed_but_pruned": true,
+   "same_result": true
+  },
+  "shuffle": {
+   "partial_aggregation_hides_skew": true,
+   "skewed_join_one_task": true,
+   "salting_spreads_join": true,
+   "aqe_splits_skewed_join": true,
+   "same_result": true,
+   "aqe_coalesces_partitions": true
+  },
+  "joins": {
+   "broadcast_by_default": true,
+   "sort_merge_without_broadcast": true,
+   "broadcast_shuffles_100x_less": true,
+   "same_count": true
+  },
+  "cache": {
+   "plain_reads_source_twice": true,
+   "cache_reads_source_once": true,
+   "same_result": true
+  },
+  "formats": {
+   "parquet_half_of_csv": true,
+   "qty_column_under_5_percent": true,
+   "csv_reads_whole_file": true,
+   "same_sum": true
+  },
+  "apis": {
+   "all_stable": true,
+   "all_full_work": true,
+   "same_amount": true,
+   "scala_udf_close_to_dataframe": true,
+   "rdd_1_5x_dataframe": true,
+   "dataset_2x_dataframe": true
+  },
+  "pyspark": {
+   "all_stable": true,
+   "all_full_work": true,
+   "same_amount_as_scala": true,
+   "pyspark_dataframe_close_to_scala": true,
+   "pickle_udf_5x_scala_udf": true,
+   "pandas_udf_faster_than_pickle": true,
+   "pandas_udf_2x_scala_udf": true
+  },
+  "python_udf_paths": {
+   "udf_path_set_at_creation": true,
+   "arrow_udf_hangs_on_vectorized_parquet": true,
+   "arrow_udf_completes_on_rows": true
+  },
+  "scala3": {
+   "implicits_need_typetag": true,
+   "scala39_no_session": true,
+   "scala39_reflection_fails": true,
+   "scala37_dataframe_works": true,
+   "encoders_binary_incompatible": true
+  }
+ },
+ "revision_stage2_review": {
+  "written": "2026-11-07, после рецензии, до новых сессий; разведка новых проб — вручную, её числа не публикуются.",
+  "reason": "Рецензия: (1) соль считалась как order_id % 16, а у горячего покупателя только чётные номера — ему доставалось 8 значений соли из 16; теперь соль — от хеша номера, и проверяется, что горячий ключ лёг на все 16 значений почти поровну; (2) кеш проверялся общим счётчиком recordsRead, который учитывает и чтение блоков кеша, — теперь для каждого действия снимаются строки скана Parquet в плане действия и в плане кеша, общий счётчик оставлен как «~»; (3) замеры сверяли только число стран и заказов и одну общую выручку — перестановка стран её не меняла; теперь каждая серия сверяется с эталоном по каждой стране (заказы и выручка целыми копейками, эталон — вне измеряемого интервала), эталоны совпадают между вариантами и языками.",
+  "hypotheses": {
+   "shuffle": "Как раньше, плюс: соль от хеша номера заказа распределяет 2 млн строк горячего покупателя по всем 16 значениям, разница между значениями — меньше 10%.",
+   "cache": "Без кеша оба действия сканируют Parquet целиком (по 4 000 000 строк); с кешем действия Parquet не сканируют, а скан в плане кеша выдал 4 000 000 строк один раз — после второго действия метрика не выросла.",
+   "apis": "Как раньше, но работа считается полной, только если каждая серия совпала с эталоном по каждой стране; эталоны всех вариантов одинаковы.",
+   "pyspark": "Как раньше, но с той же сверкой по странам; эталон PySpark совпадает с эталоном Scala."
+  },
+  "checks": {
+   "shuffle": {
+    "partial_aggregation_hides_skew": true,
+    "skewed_join_one_task": true,
+    "salting_spreads_join": true,
+    "aqe_splits_skewed_join": true,
+    "same_result": true,
+    "aqe_coalesces_partitions": true,
+    "hot_key_spread_over_16_salts": true
+   },
+   "cache": {
+    "plain_scans_parquet_each_action": true,
+    "cache_scans_parquet_once": true,
+    "same_result": true
+   },
+   "apis": {
+    "all_stable": true,
+    "all_full_work": true,
+    "scala_udf_close_to_dataframe": true,
+    "rdd_1_5x_dataframe": true,
+    "dataset_2x_dataframe": true,
+    "same_result_by_country": true
+   },
+   "pyspark": {
+    "all_stable": true,
+    "all_full_work": true,
+    "pyspark_dataframe_close_to_scala": true,
+    "pickle_udf_5x_scala_udf": true,
+    "pandas_udf_faster_than_pickle": true,
+    "pandas_udf_2x_scala_udf": true,
+    "same_result_by_country_as_scala": true
+   }
+  }
+ },
+ "revision_stage3_review2": {
+  "written": "2026-11-07, после второй рецензии, до новых сессий; разведка новых проб — вручную, её числа не публикуются.",
+  "reason": "Рецензия: (1) зависание Arrow-UDF проверялось без плана самой агрегации в зависающей ветке — подставленный BatchEvalPython оставлял признак зелёным, а код выхода контроля не проверялся; теперь обе ветки печатают план агрегации до collect (узел UDF и Batched скана), признак требует ArrowEvalPython и Batched: true в зависающей ветке, ArrowEvalPython, Batched: false и код выхода 0 в контрольной, а при таймауте снимается дамп потоков JVM и считаются исполнители, ждущие ответа процесса Python; (2) у покупателя 0 кроме всех чётных заказов есть несколько нечётных — остаток order_id % 16 даёт все 16 значений, но 8 из них получают почти всё; это распределение теперь снимается и проверяется рядом с солью от хеша.",
+  "hypotheses": {
+   "shuffle": "Как раньше, плюс: остаток order_id % 16 даёт горячему ключу 16 значений, из которых 8 получают по сотням тысяч строк, а остальные — единицы.",
+   "python_udf_paths": "Как раньше, но с планом самой агрегации: в обеих ветках ArrowEvalPython, скан с векторным читателем — Batched: true, без него — false; зависшая ветка в дампе потоков держит исполнителей в ожидании ответа процесса Python; контроль завершается с кодом 0."
+  },
+  "checks": {
+   "shuffle": {
+    "partial_aggregation_hides_skew": true,
+    "skewed_join_one_task": true,
+    "salting_spreads_join": true,
+    "aqe_splits_skewed_join": true,
+    "same_result": true,
+    "aqe_coalesces_partitions": true,
+    "hot_key_spread_over_16_salts": true,
+    "modulo_salt_lopsided": true
+   },
+   "python_udf_paths": {
+    "udf_path_set_at_creation": true,
+    "arrow_udf_hangs_on_vectorized_parquet": true,
+    "arrow_udf_completes_on_rows": true
+   }
+  }
+ },
+ "revision_stage4_review3": {
+  "written": "2026-11-07, после третьей рецензии, до новых сессий; путь таймаута проверен вручную подставным docker, его числа не публикуются. Первая сессия после записи отброшена: в стеке остался адрес класса лямбды (Lambda/0x…), разный от запуска к запуску; он нормализуется, гипотезы не менялись. Вторая сессия отброшена из-за посторонней нагрузки хоста (load average ~25 во время замеров, медиана DataFrame 159 мс против 89 в первой) и повторена на спокойном хосте.",
+  "reason": "Рецензия: после таймаута пробы стенд синхронно ждал docker exec … jcmd, docker rm и завершения клиента docker run без собственных сроков — медленный дамп откладывал удаление контейнера. Теперь у дампа свой таймаут, удаление контейнера — в finally с таймаутом, ожидание клиента ограничено, после него клиент убивается. В артефакт сохраняется полный стек (кадры «at …») одного из распознанных потоков-исполнителей, а не одна строка.",
+  "hypotheses": {
+   "python_udf_paths": "Как в revision_stage3_review2; полный стек ждущего исполнителя проходит через ArrowEvalPython-исполнитель (PythonArrowOutput) к BasePythonRunner$ReaderInputStream.read и чтению сокета, и одинаков в обеих сессиях."
+  },
+  "checks": {
+   "python_udf_paths": {
+    "udf_path_set_at_creation": true,
+    "arrow_udf_hangs_on_vectorized_parquet": true,
+    "arrow_udf_completes_on_rows": true
+   }
+  }
+ },
+ "revision_stage5_review4": {
+  "written": "2026-11-07, после четвёртой рецензии, до новых сессий; отбор JVM и отказ docker rm проверены вручную на подставном /proc и подставном docker, их числа не публикуются.",
+  "reason": "Рецензия: (1) remove() игнорировал код выхода и stderr docker rm — отказ удаления оставлял контейнер, а проба возвращала обычный результат таймаута; теперь отсутствие контейнера — норма, остальные ошибки и таймаут docker rm роняют стенд. (2) Отбор JVM для дампа искал подстроку SparkSubmit в cmdline и захватывал собственный bash -c, тратя на него бюджет дампа; теперь JVM драйвера выбирается по отдельному аргументу org.apache.spark.deploy.SparkSubmit без внешних процессов.",
+  "hypotheses": {
+   "python_udf_paths": "Как в revision_stage4_review3: дамп снимается только с JVM драйвера, в нём те же 4 ждущих исполнителя и тот же стек."
+  },
+  "checks": {
+   "python_udf_paths": {
+    "udf_path_set_at_creation": true,
+    "arrow_udf_hangs_on_vectorized_parquet": true,
+    "arrow_udf_completes_on_rows": true
+   }
+  }
+ }
+}

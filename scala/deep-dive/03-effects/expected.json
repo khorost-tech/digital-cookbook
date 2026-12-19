@@ -1,0 +1,140 @@
+{
+ "written": "2026-11-06, до первого прогона стенда; после разведки вручную на тех же образах (её числа не публикуются): один запуск каждого сценария, по одному замеру цены каждого рантайма, по одной компиляции фрагментов.",
+ "hypotheses": {
+  "semantics": "Один сценарий резерва на Cats Effect, ZIO и Future. Описание IO и ZIO при построении не выполняется и при каждом запуске выполняется заново; Future выполняется при создании один раз. IO.as в Cats Effect вычисляет аргумент при построении эффекта, ZIO.as — при выполнении. Соединение со складом освобождается при успехе и при ошибке. В гонке двух складов проигравший отменяется: его резерв не записывается, соединение освобождено; у Future проигравший дорабатывает и записывает резерв. Таймаут останавливает резерв в IO и ZIO, а Future продолжает и записывает. Фиксация оплаты под uncancelable/uninterruptible доходит до конца при отмене, отмена ждёт её; без маски отмена её прерывает.",
+  "typed_errors": "ZIO держит ошибку в типе: эффект IO[ReserveError, Unit] не передаётся туда, где нужен UIO[Unit] — ошибка компиляции; обработка обеих ошибок компилируется (контроль); обработка одной — предупреждение о неполном разборе, с -Wconf:id=E029:e — ошибка. В Cats Effect IO[Unit] с той же ошибкой передаётся молча: в типе её нет.",
+  "cost": "Запуск и ожидание задачи: платформенный поток дороже файберов и виртуальных потоков в сто раз и более; Cats Effect, ZIO и виртуальные потоки — в пределах десяти раз друг от друга. Передача значения туда и обратно через очередь на один элемент: очереди Cats Effect и ZIO быстрее блокирующей очереди на виртуальных потоках втрое и более. Память на спящую задачу — меньше 2 КБ у всех трёх и в пределах трёх раз друг от друга."
+ },
+ "checks": {
+  "semantics": {
+   "effects_rerun_on_each_run": true,
+   "future_runs_once_on_creation": true,
+   "as_strict_in_ce_lazy_in_zio": true,
+   "release_on_success": true,
+   "release_on_failure": true,
+   "race_loser_cancelled": true,
+   "future_race_loser_completes": true,
+   "timeout_stops_reservation": true,
+   "future_timeout_continues": true,
+   "masked_commit_completes": true,
+   "plain_commit_cancelled": true,
+   "cancel_waits_for_masked": true
+  },
+  "typed_errors": {
+   "zio_unhandled_rejected": true,
+   "zio_handled_compiles": true,
+   "zio_partial_warns": true,
+   "zio_partial_fails_wconf": true,
+   "ce_untyped_compiles": true
+  },
+  "cost": {
+   "all_stable": true,
+   "platform_spawn_100x": true,
+   "fibers_virtual_spawn_within_10x": true,
+   "effect_queues_3x_faster_than_virtual": true,
+   "sleepers_under_2kb": true,
+   "sleepers_within_3x": true
+  }
+ },
+ "revision_stage1b_warmup": {
+  "written": "2026-11-06, после первой сессии, до двух новых.",
+  "reason": "Ошибка методики, найденная до публикации: в первой сессии большинство замеров цены остановились ровно на минимуме прогрева (20 повторов) — так же, как в статье 1, где ранний стоп оказался промежуточным плато kotlinc. Проверка устойчивости теперь начинается с сорокового повтора, потолок — 120. Первая сессия отброшена. Гипотезы и признаки прежние."
+ },
+ "revision_stage2_platform": {
+  "written": "2026-11-06, после двух сессий с прогревом не короче сорока повторов, до двух новых.",
+  "reason": "Обе сессии опровергли часть гипотезы cost: платформенный поток дороже самой дорогой лёгкой задачи (запуска файбера ZIO) примерно в 85 раз (53–55 мкс против 605–638 нс), а не в сто. На отброшенной сессии с коротким прогревом запуск ZIO мерился как 488 нс, и отношение выходило около 108 — после исправления прогрева запуск файбера ZIO подорожал. Метрика та же, порог опущен до «в пятьдесят раз и более»; исходная формулировка остаётся опровергнутой.",
+  "hypotheses": {
+   "cost": "Как раньше, но платформенный поток дороже файберов и виртуальных потоков в пятьдесят раз и более."
+  },
+  "checks": {
+   "cost": {
+    "all_stable": true,
+    "platform_spawn_50x": true,
+    "fibers_virtual_spawn_within_10x": true,
+    "effect_queues_3x_faster_than_virtual": true,
+    "sleepers_under_2kb": true,
+    "sleepers_within_3x": true
+   }
+  }
+ },
+ "revision_stage3_review": {
+  "written": "2026-11-06, после рецензии, до новых сессий; разведка нового замера обмена — вручную, её числа не публикуются.",
+  "reason": "Рецензия: (1) гонка проверялась только на двух успехах — при ранней ошибке IO.race и ZIO.race ведут себя по-разному; (2) не показано, что отмена не откатывает уже записанный резерв и что таймаут возвращает управление только после очистки; (3) «UIO не падает» шире правды — дефект и MatchError неполного catchAll проходят; (4) в замере обмена у виртуальных потоков одна сторона была вызывающим платформенным потоком — асимметрия против Cats Effect и ZIO; (5) «Future выполнен к построению» читалось после Await.ready. Исправления: новые случаи гонки, записанного проигравшего, медленной очистки и дефектов; Future через управляемый ExecutionContext; обмен на виртуальных и платформенных потоках — обе стороны одного вида, прежний смешанный вариант оставлен как mixed. Ошибка методики: с исправленным обменом виртуальные потоки на разведке быстрее обеих очередей, и гипотеза «очереди Cats Effect и ZIO быстрее блокирующей на виртуальных потоках втрое» опровергнута — она описывала смешанный обмен.",
+  "hypotheses": {
+   "semantics": "Как раньше, плюс: при ранней ошибке первого склада IO.race возвращает ошибку и отменяет второй склад, ZIO.race дожидается успеха второго, ZIO.raceFirst возвращает ошибку; резерв, записанный проигравшим до отмены, остаётся, хотя соединения возвращены; таймаут с медленной очисткой возвращает управление только после неё; UIO с ZIO.die и неполный catchAll на пропущенном варианте завершаются дефектом. Future при создании ставит работу в очередь и выполняется один раз.",
+   "cost": "Как раньше, но обмен между двумя виртуальными потоками быстрее очередей Cats Effect и ZIO; смешанный обмен — вызывающий платформенный поток против виртуального — медленнее чисто виртуального в десять раз и более."
+  },
+  "checks": {
+   "semantics": {
+    "effects_rerun_on_each_run": true,
+    "future_queued_on_creation_runs_once": true,
+    "as_strict_in_ce_lazy_in_zio": true,
+    "release_on_success": true,
+    "release_on_failure": true,
+    "race_loser_cancelled": true,
+    "future_race_loser_completes": true,
+    "ce_race_fails_fast": true,
+    "zio_race_waits_for_success": true,
+    "zio_race_first_fails_fast": true,
+    "written_before_cancel_stays": true,
+    "timeout_returns_after_cleanup": true,
+    "uio_can_die": true,
+    "partial_catch_dies_with_match_error": true,
+    "timeout_stops_reservation": true,
+    "future_timeout_continues": true,
+    "masked_commit_completes": true,
+    "plain_commit_cancelled": true,
+    "cancel_waits_for_masked": true
+   },
+   "cost": {
+    "all_stable": true,
+    "platform_spawn_50x": true,
+    "fibers_virtual_spawn_within_10x": true,
+    "virtual_round_trip_fastest": true,
+    "mixed_10x_slower_than_virtual": true,
+    "sleepers_under_2kb": true,
+    "sleepers_within_3x": true
+   }
+  }
+ },
+ "revision_stage4_review2": {
+  "written": "2026-11-06, после второй рецензии, до новых сессий; разведка — вручную, её числа не публикуются.",
+  "reason": "Рецензия: (2) опыт «резерв записан до отмены» принимал любые две записи и два освобождения, даже если обе ветки завершились штатно — порядок теперь зафиксирован сигналом: проигравший пишет резерв, сигналит победителю через Deferred/Promise и ждёт бесконечно; проверяются имя победителя, отмена проигравшего, одна запись и два освобождения; (3) Cause может быть составным — бизнес-ошибка и дефект освобождения в Cause.Then; разбор только по дефекту теряет ошибку; (4) смешанный обмен запускался по другой схеме — вызывающий поток сам участвовал в обмене; теперь обе стороны запускаются отдельно, как у остальных.",
+  "hypotheses": {
+   "semantics": "Как раньше, плюс: проигравший после записи и сигнала отменён, запись осталась; составная причина хранит и Fail, и Die, а разбор только по дефекту теряет Fail.",
+   "cost": "Как раньше; смешанный обмен с той же схемой запуска медленнее чисто виртуального в десять раз и более."
+  },
+  "checks": {
+   "semantics": {
+    "effects_rerun_on_each_run": true,
+    "future_queued_on_creation_runs_once": true,
+    "as_strict_in_ce_lazy_in_zio": true,
+    "release_on_success": true,
+    "release_on_failure": true,
+    "race_loser_cancelled": true,
+    "future_race_loser_completes": true,
+    "ce_race_fails_fast": true,
+    "zio_race_waits_for_success": true,
+    "zio_race_first_fails_fast": true,
+    "written_before_cancel_stays": true,
+    "timeout_returns_after_cleanup": true,
+    "uio_can_die": true,
+    "partial_catch_dies_with_match_error": true,
+    "composite_cause_keeps_fail_and_die": true,
+    "simple_formatter_loses_fail": true,
+    "timeout_stops_reservation": true,
+    "future_timeout_continues": true,
+    "masked_commit_completes": true,
+    "plain_commit_cancelled": true,
+    "cancel_waits_for_masked": true
+   }
+  }
+ },
+ "revision_stage5_review3": {
+  "written": "2026-11-06, после третьей рецензии, до новых сессий.",
+  "findings": {
+   "semantics": "В опыте с медленной очисткой Cats Effect признак timed_out выставлялся для любой ошибки (r.isLeft); теперь — только для TimeoutException, как в соседнем сценарии таймаута. Гипотезы и признаки прежние.",
+   "cost": "Порядок замеров внутри JVM разный: смешанный обмен — в своей JVM первым и единственным замером, обмен между двумя виртуальными потоками — после замера пакета задач в той же JVM. Оговорка добавлена в статью и README; отношение — результат двух сессий при этом порядке."
+  }
+ }
+}

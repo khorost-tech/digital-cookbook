@@ -1,0 +1,148 @@
+{
+ "written": "2026-11-08, до первой сессии стенда; после разведки вручную и отладочных запусков каждой оси (их числа не публикуются). Гипотезы фиксируют разведанное поведение, сессии проверяют воспроизводимость.",
+ "hypotheses": {
+  "forgotten": "Тест, возвращающий упавший IO или ZIO, в обычном ScalaTest и MUnit зелёный: эффект никто не запускает; munit-cats-effect, Weaver и zio-test показывают тот же провал красным.",
+  "properties": "Встроенная ошибка резерва при повторе SKU не видна на примере и находится свойством; одно зерно даёт один контрпример; шринк выводит значение из отображённого генератора, forAllNoShrink — нет; редкий suchThat исчерпывает попытки.",
+  "virtual_time": "TestControl прогоняет сутки ожидания и дедлайн за доли секунды и распознаёт зависание; без него тест падает по таймауту. TestClock.adjust делает то же в ZIO, без adjust — падение по таймауту.",
+  "parallel": "40 тестов по 50 мс: munit-cats-effect последователен, Weaver и zio-test параллельны; общее состояние ломает Weaver, а maxParallelism = 1 чинит.",
+  "doubles": "Мок с any() падает на рефакторинге (незаглушённый метод) и пропускает потерянное состояние; фейк на Ref — наоборот; незаглушённый мок эффекта даёт NullPointerException.",
+  "real_db": "На настоящем Postgres analysis Doobie отвергает неверный тип и опечатку в столбце, Option на NOT NULL пропускает; откат транзакции изолирует тесты, без него вторая вставка падает.",
+  "spark": "На local[2] проверяются результат и план: BroadcastHashJoin по умолчанию, SortMergeJoin без broadcast; контроль показывает, что проверка плана умеет падать."
+ },
+ "checks": {
+  "forgotten": {
+   "scalatest_failing_effect_green": true,
+   "munit_failing_effect_green": true,
+   "effect_aware_red": true
+  },
+  "properties": {
+   "correct_passes": true,
+   "example_misses_bug": true,
+   "property_finds_bug": true,
+   "seed_reproduces": true,
+   "shrink_leaves_generator": true,
+   "no_shrink_stays_in_generator": true,
+   "rare_filter_exhausts": true
+  },
+  "virtual_time": {
+   "ce_day_runs_virtually": true,
+   "ce_non_termination_detected": true,
+   "ce_real_sleep_red": true,
+   "zio_adjust_runs": true,
+   "zio_no_adjust_red": true
+  },
+  "parallel": {
+   "munit_sequential": true,
+   "weaver_parallel": true,
+   "zio_parallel": true,
+   "shared_state_breaks_in_parallel": true,
+   "max_parallelism_1_fixes": true
+  },
+  "doubles": {
+   "controls_pass": true,
+   "mock_false_alarm_on_refactor": true,
+   "mock_misses_lost_state": true,
+   "unstubbed_mock_red": true
+  },
+  "real_db": {
+   "analysis_passes_good": true,
+   "analysis_rejects_type": true,
+   "analysis_rejects_column": true,
+   "analysis_allows_option_on_not_null": true,
+   "rollback_isolates": true,
+   "without_rollback_collides": true
+  },
+  "spark": {
+   "result_checked": true,
+   "plan_broadcast": true,
+   "plan_sort_merge": true,
+   "plan_assertion_can_fail": true
+  }
+ },
+ "revision_stage1_review": {
+  "written": "2026-11-08, после рецензии, до новых сессий; разведка новых проб вручную, её числа не публикуются.",
+  "reason": "Рецензия: (1) JUnit читался как ok/не ok — пропуск считался успехом, посторонняя ошибка — ожидаемым провалом; теперь статусы passed, skipped, failure, error различаются, а у намеренно красных проверяется причина; в опыте с забытым эффектом во всех фреймворках одна названная ошибка PlantedFailure, отрицательная проверка в успешном эффекте — отдельный тест. (2) Свойство неотрицательности пропускает реализацию «всегда Left»: добавлено свойство приёма покрытого заказа с точным уменьшением остатка, «всегда Left» — отрицательный контроль. (3) Мок и фейк проверяли разные контракты: состояние и порядок проверяются раздельно, добавлены вариант «сохранение раньше списания» и мок с проверкой значения. (4) Контроль отката зависел от порядка тестов: сценарии объединены, проверяются SQLSTATE 23505 и отсутствие строки с нового соединения. (5) Spark: проверка до запуска названа выбором планировщика; результат и финальный план берутся от одного DataFrame после выполнения.",
+  "hypotheses": {
+   "forgotten": "Как раньше на одной названной ошибке.",
+   "properties": "Как раньше; покрытый заказ принимается, остаток уменьшается по SKU; «всегда Left» проходит неотрицательность и падает на приёме.",
+   "doubles": "Контракты разделены: потерянное состояние ловят проверка значения и фейк-состояние, порядок — проверка порядка.",
+   "real_db": "Как раньше; сценарии независимы от порядка, SQLSTATE 23505.",
+   "spark": "Результат и финальный план одного DataFrame после выполнения совпадают с ожиданием."
+  },
+  "checks": {
+   "forgotten": {
+    "scalatest_failing_effect_green": true,
+    "munit_failing_effect_green": true,
+    "effect_aware_red_on_named_error": true,
+    "controls_pass": true,
+    "failed_check_in_successful_effect_red": true
+   },
+   "properties": {
+    "correct_passes": true,
+    "example_misses_bug": true,
+    "correct_accepts_covered_orders": true,
+    "always_left_passes_non_negative": true,
+    "always_left_fails_acceptance": true,
+    "property_finds_bug": true,
+    "seed_reproduces": true,
+    "shrink_leaves_generator": true,
+    "no_shrink_stays_in_generator": true,
+    "rare_filter_exhausts": true
+   },
+   "doubles": {
+    "controls_pass": true,
+    "mock_red_on_refactor_fakes_green": true,
+    "lost_state_needs_value_check": true,
+    "save_first_needs_order_check": true,
+    "unstubbed_mock_red": true
+   },
+   "real_db": {
+    "analysis_passes_good": true,
+    "analysis_rejects_type": true,
+    "analysis_rejects_column": true,
+    "analysis_allows_option_on_not_null": true,
+    "rollback_leaves_no_row": true,
+    "no_rollback_collides_23505": true
+   },
+   "spark": {
+    "planner_choice_before_run": true,
+    "result_and_final_plan_broadcast": true,
+    "result_and_final_plan_sort_merge": true,
+    "plan_assertion_can_fail": true
+   }
+  }
+ },
+ "revision_stage2_review2": {
+  "written": "2026-11-08, после второй рецензии, до новых сессий.",
+  "reason": "Рецензия показала ещё пути к ложному match. (1) Старые отчёты JUnit могли выдать несостоявшийся запуск за результат: каталоги отчётов и отметок удаляются до запуска, код выхода Docker отделён от ожидаемых красных тестов. (2) Spark: подстрока могла найти оператор в начальной секции адаптивного плана; теперь читается дерево финального плана по классам операторов, с заходом в стадии запроса. Попытка получить живой контрпример с переключением соединения AQE на этом наборе не удалась, тест удалён. (3) Таблица дублёров сверяется целиком, все 16 ячеек с ожидаемой причиной красных. (4) Замер параллельности требует, чтобы все 40 тестов каждого набора прошли и в контролях выполнились все 20. Наборы тестов сверяются поимённо.",
+  "hypotheses": {
+   "spark": "Как раньше; результат и дерево финального плана от одного DataFrame.",
+   "doubles": "Как раньше, все 16 ячеек.",
+   "parallel": "Как раньше; наборы полные."
+  },
+  "checks": {
+   "spark": {
+    "planner_choice_before_run": true,
+    "result_and_final_plan_broadcast": true,
+    "result_and_final_plan_sort_merge": true,
+    "plan_assertion_can_fail": true
+   },
+   "doubles": {
+    "all_16_cells_as_expected": true,
+    "controls_pass": true,
+    "mock_red_on_refactor_fakes_green": true,
+    "lost_state_needs_value_check": true,
+    "save_first_needs_order_check": true,
+    "unstubbed_mock_red": true
+   },
+   "parallel": {
+    "speed_suites_complete": true,
+    "munit_sequential": true,
+    "weaver_parallel": true,
+    "zio_parallel": true,
+    "shared_state_breaks_in_parallel": true,
+    "max_parallelism_1_fixes": true
+   }
+  }
+ }
+}
