@@ -1,0 +1,562 @@
+{
+ "session": "20261020T071048Z",
+ "published": {
+  "checks": {
+   "control": {
+    "actual": {
+     "probe_statements": {
+      "go-pgx": 2,
+      "go-gorm": 2,
+      "java-jdbc": 2,
+      "java-hibernate": 2,
+      "cs-dapper": 2,
+      "cs-efcore": 2,
+      "py-psycopg": 2,
+      "py-sqlalchemy": 2,
+      "node-pg": 2,
+      "node-prisma": 2
+     },
+     "list_authors": {
+      "go-pgx": 7,
+      "go-gorm": 7,
+      "java-jdbc": 7,
+      "java-hibernate": 7,
+      "cs-dapper": 7,
+      "cs-efcore": 7,
+      "py-psycopg": 7,
+      "py-sqlalchemy": 7,
+      "node-pg": 7,
+      "node-prisma": 7
+     },
+     "list_books_total": {
+      "go-pgx": 18,
+      "go-gorm": 18,
+      "java-jdbc": 18,
+      "java-hibernate": 18,
+      "cs-dapper": 18,
+      "cs-efcore": 18,
+      "py-psycopg": 18,
+      "py-sqlalchemy": 18,
+      "node-pg": 18,
+      "node-prisma": 18
+     },
+     "list_digest_matches_seed": true
+    },
+    "outcome": "match"
+   },
+   "list": {
+    "actual": {
+     "statements": {
+      "go-pgx": 1,
+      "go-gorm": 2,
+      "java-jdbc": 1,
+      "java-hibernate": 1,
+      "cs-dapper": 1,
+      "cs-efcore": 1,
+      "py-psycopg": 1,
+      "py-sqlalchemy": 2,
+      "node-pg": 1,
+      "node-prisma": 2
+     },
+     "hibernate_inner_join_fetch_authors": 6
+    },
+    "outcome": "match",
+    "sql": {
+     "go-pgx": [
+      "SELECT a.id, a.name, b.id, b.title FROM author a LEFT JOIN book b ON b.author_id = a.id ORDER BY a.id, b.id"
+     ],
+     "go-gorm": [
+      "SELECT * FROM \"author\" ORDER BY id",
+      "SELECT * FROM \"book\" WHERE \"book\".\"author_id\" IN ($1,$2,$3,$4,$5,$6,$7)"
+     ],
+     "java-jdbc": [
+      "SELECT a.id, a.name, b.id, b.title FROM author a LEFT JOIN book b ON b.author_id = a.id ORDER BY a.id, b.id"
+     ],
+     "java-hibernate": [
+      "select a1_0.id,a1_0.bio,b1_0.author_id,b1_0.id,b1_0.title,a1_0.name from author a1_0 left join book b1_0 on a1_0.id=b1_0.author_id order by a1_0.id"
+     ],
+     "cs-dapper": [
+      "SELECT a.id, a.name, b.id, b.title FROM author a LEFT JOIN book b ON b.author_id = a.id ORDER BY a.id, b.id"
+     ],
+     "cs-efcore": [
+      "SELECT a.id, a.bio, a.name, b.id, b.author_id, b.title FROM author AS a LEFT JOIN book AS b ON a.id = b.author_id ORDER BY a.id"
+     ],
+     "py-psycopg": [
+      "SELECT a.id, a.name, b.id, b.title FROM author a LEFT JOIN book b ON b.author_id = a.id ORDER BY a.id, b.id"
+     ],
+     "py-sqlalchemy": [
+      "SELECT author.id, author.name, author.bio FROM author ORDER BY author.id",
+      "SELECT book.author_id, book.id, book.title FROM book WHERE book.author_id IN ($1::BIGINT, $2::BIGINT, $3::BIGINT, $4::BIGINT, $5::BIGINT, $6::BIGINT, $7::BIGINT)"
+     ],
+     "node-pg": [
+      "SELECT a.id AS aid, a.name, b.id AS bid, b.title FROM author a LEFT JOIN book b ON b.author_id = a.id ORDER BY a.id, b.id"
+     ],
+     "node-prisma": [
+      "SELECT \"public\".\"author\".\"id\", \"public\".\"author\".\"name\", \"public\".\"author\".\"bio\" FROM \"public\".\"author\" WHERE 1=1 ORDER BY \"public\".\"author\".\"id\" ASC OFFSET $1",
+      "SELECT \"public\".\"book\".\"id\", \"public\".\"book\".\"author_id\", \"public\".\"book\".\"title\" FROM \"public\".\"book\" WHERE \"public\".\"book\".\"author_id\" IN ($1,$2,$3,$4,$5,$6,$7) OFFSET $8"
+     ]
+    },
+    "sql_hibernate_inner": [
+     "select a1_0.id,a1_0.bio,b1_0.author_id,b1_0.id,b1_0.title,a1_0.name from author a1_0 join book b1_0 on a1_0.id=b1_0.author_id order by a1_0.id"
+    ]
+   },
+   "naive": {
+    "actual": {
+     "statements": {
+      "go-gorm": 1,
+      "java-hibernate": 8,
+      "cs-efcore": 1,
+      "py-sqlalchemy": 8,
+      "node-prisma": 1
+     },
+     "books_total": {
+      "go-gorm": 0,
+      "java-hibernate": 18,
+      "cs-efcore": 0,
+      "py-sqlalchemy": 18,
+      "node-prisma": null
+     },
+     "prisma_compile_error": "TS2339",
+     "prisma_runtime_error": "TypeError"
+    },
+    "outcome": "match",
+    "sql": {
+     "go-gorm": [
+      "SELECT * FROM \"author\" ORDER BY id"
+     ],
+     "java-hibernate": [
+      "select a1_0.id,a1_0.bio,a1_0.name from author a1_0 order by a1_0.id",
+      "select b1_0.author_id,b1_0.id,b1_0.title from book b1_0 where b1_0.author_id=$1",
+      "select b1_0.author_id,b1_0.id,b1_0.title from book b1_0 where b1_0.author_id=$1",
+      "select b1_0.author_id,b1_0.id,b1_0.title from book b1_0 where b1_0.author_id=$1",
+      "select b1_0.author_id,b1_0.id,b1_0.title from book b1_0 where b1_0.author_id=$1",
+      "select b1_0.author_id,b1_0.id,b1_0.title from book b1_0 where b1_0.author_id=$1",
+      "select b1_0.author_id,b1_0.id,b1_0.title from book b1_0 where b1_0.author_id=$1",
+      "select b1_0.author_id,b1_0.id,b1_0.title from book b1_0 where b1_0.author_id=$1"
+     ],
+     "cs-efcore": [
+      "SELECT a.id, a.bio, a.name FROM author AS a ORDER BY a.id"
+     ],
+     "py-sqlalchemy": [
+      "SELECT author.id, author.name, author.bio FROM author ORDER BY author.id",
+      "SELECT book.id, book.author_id, book.title FROM book WHERE $1::BIGINT = book.author_id",
+      "SELECT book.id, book.author_id, book.title FROM book WHERE $1::BIGINT = book.author_id",
+      "SELECT book.id, book.author_id, book.title FROM book WHERE $1::BIGINT = book.author_id",
+      "SELECT book.id, book.author_id, book.title FROM book WHERE $1::BIGINT = book.author_id",
+      "SELECT book.id, book.author_id, book.title FROM book WHERE $1::BIGINT = book.author_id",
+      "SELECT book.id, book.author_id, book.title FROM book WHERE $1::BIGINT = book.author_id",
+      "SELECT book.id, book.author_id, book.title FROM book WHERE $1::BIGINT = book.author_id"
+     ],
+     "node-prisma": [
+      "SELECT \"public\".\"author\".\"id\", \"public\".\"author\".\"name\", \"public\".\"author\".\"bio\" FROM \"public\".\"author\" WHERE 1=1 ORDER BY \"public\".\"author\".\"id\" ASC OFFSET $1"
+     ]
+    }
+   },
+   "update": {
+    "actual": {
+     "statements": {
+      "go-gorm": 2,
+      "java-hibernate": 2,
+      "cs-efcore": 2,
+      "py-sqlalchemy": 2,
+      "node-prisma": 1
+     },
+     "set_columns": {
+      "go-gorm": 2,
+      "java-hibernate": 2,
+      "cs-efcore": 1,
+      "py-sqlalchemy": 1,
+      "node-prisma": 1
+     },
+     "after_ok": {
+      "go-gorm": true,
+      "java-hibernate": true,
+      "cs-efcore": true,
+      "py-sqlalchemy": true,
+      "node-prisma": true
+     },
+     "gorm_update_column_set_columns": 1,
+     "gorm_update_column_after_ok": true
+    },
+    "outcome": "match",
+    "sql": {
+     "go-gorm": [
+      "SELECT * FROM \"author\" WHERE \"author\".\"id\" = $1 ORDER BY \"author\".\"id\" LIMIT $2",
+      "UPDATE \"author\" SET \"name\"=$1,\"bio\"=$2 WHERE \"id\" = $3"
+     ],
+     "java-hibernate": [
+      "select a1_0.id,a1_0.bio,a1_0.name from author a1_0 where a1_0.id=$1",
+      "update author set bio=$1,name=$2 where id=$3"
+     ],
+     "cs-efcore": [
+      "SELECT a.id, a.bio, a.name FROM author AS a WHERE a.id = $1 LIMIT 1",
+      "UPDATE author SET name = $1 WHERE id = $2"
+     ],
+     "py-sqlalchemy": [
+      "SELECT author.id, author.name, author.bio FROM author WHERE author.id = $1::BIGINT",
+      "UPDATE author SET name=$1::VARCHAR WHERE author.id = $2::BIGINT"
+     ],
+     "node-prisma": [
+      "UPDATE \"public\".\"author\" SET \"name\" = $1 WHERE (\"public\".\"author\".\"id\" = $2 AND 1=1) RETURNING \"public\".\"author\".\"id\", \"public\".\"author\".\"name\", \"public\".\"author\".\"bio\""
+     ]
+    },
+    "sql_gorm_update_column": [
+     "UPDATE \"author\" SET \"name\"=$1 WHERE \"id\" = $2"
+    ]
+   },
+   "batch": {
+    "actual": {
+     "persisted": {
+      "go-pgx": 2,
+      "go-gorm": 0,
+      "java-jdbc": 2,
+      "java-hibernate": 0,
+      "cs-dapper": 2,
+      "cs-efcore": 0,
+      "py-psycopg": 0,
+      "py-sqlalchemy": 0,
+      "node-pg": 2,
+      "node-prisma": 0
+     },
+     "error_code": {
+      "go-pgx": "23505",
+      "go-gorm": "23505",
+      "java-jdbc": "23505",
+      "java-hibernate": "23505",
+      "cs-dapper": "23505",
+      "cs-efcore": "23505",
+      "py-psycopg": "23505",
+      "py-sqlalchemy": "23505",
+      "node-pg": "23505",
+      "node-prisma": "P2002"
+     },
+     "insert_statements": {
+      "go-pgx": 3,
+      "go-gorm": 1,
+      "java-jdbc": 3,
+      "java-hibernate": 3,
+      "cs-dapper": 3,
+      "cs-efcore": 3,
+      "py-psycopg": 3,
+      "py-sqlalchemy": 1,
+      "node-pg": 3,
+      "node-prisma": 1
+     },
+     "explicit_begin": {
+      "go-pgx": false,
+      "go-gorm": true,
+      "java-jdbc": false,
+      "java-hibernate": true,
+      "cs-dapper": false,
+      "cs-efcore": true,
+      "py-psycopg": true,
+      "py-sqlalchemy": true,
+      "node-pg": false,
+      "node-prisma": false
+     },
+     "ok_persisted": {
+      "go-pgx": 3,
+      "go-gorm": 3,
+      "java-jdbc": 3,
+      "java-hibernate": 3,
+      "cs-dapper": 3,
+      "cs-efcore": 3,
+      "py-psycopg": 3,
+      "py-sqlalchemy": 3,
+      "node-pg": 3,
+      "node-prisma": 3
+     },
+     "batch_tx": {
+      "go-pgx": {
+       "persisted": 0,
+       "error_code": "23505",
+       "insert_statements": 3,
+       "explicit_begin": true
+      },
+      "java-jdbc": {
+       "persisted": 0,
+       "error_code": "23505",
+       "insert_statements": 3,
+       "explicit_begin": true
+      },
+      "cs-dapper": {
+       "persisted": 0,
+       "error_code": "23505",
+       "insert_statements": 3,
+       "explicit_begin": true
+      },
+      "py-psycopg": {
+       "persisted": 0,
+       "error_code": "23505",
+       "insert_statements": 3,
+       "explicit_begin": true
+      },
+      "node-pg": {
+       "persisted": 0,
+       "error_code": "23505",
+       "insert_statements": 3,
+       "explicit_begin": true
+      }
+     },
+     "batch_multirow": {
+      "go-pgx": {
+       "persisted": 0,
+       "error_code": "23505",
+       "insert_statements": 1,
+       "explicit_begin": false
+      },
+      "java-jdbc": {
+       "persisted": 0,
+       "error_code": "23505",
+       "insert_statements": 1,
+       "explicit_begin": false
+      },
+      "cs-dapper": {
+       "persisted": 0,
+       "error_code": "23505",
+       "insert_statements": 1,
+       "explicit_begin": false
+      },
+      "py-psycopg": {
+       "persisted": 0,
+       "error_code": "23505",
+       "insert_statements": 1,
+       "explicit_begin": false
+      },
+      "node-pg": {
+       "persisted": 0,
+       "error_code": "23505",
+       "insert_statements": 1,
+       "explicit_begin": false
+      }
+     },
+     "begin_controls": {
+      "batch_foreign_begin": false,
+      "batch_tx_before_marker": true
+     }
+    },
+    "outcome": "match",
+    "sql": {
+     "go-pgx": [
+      "INSERT INTO tag (name) VALUES ($1)",
+      "INSERT INTO tag (name) VALUES ($1)",
+      "INSERT INTO tag (name) VALUES ($1)"
+     ],
+     "go-gorm": [
+      "INSERT INTO \"tag\" (\"name\") VALUES ($1),($2),($3) RETURNING \"id\""
+     ],
+     "java-jdbc": [
+      "INSERT INTO tag (name) VALUES ($1)",
+      "INSERT INTO tag (name) VALUES ($1)",
+      "INSERT INTO tag (name) VALUES ($1)"
+     ],
+     "java-hibernate": [
+      "insert into tag (name) values ($1) RETURNING *",
+      "insert into tag (name) values ($1) RETURNING *",
+      "insert into tag (name) values ($1) RETURNING *"
+     ],
+     "cs-dapper": [
+      "INSERT INTO tag (name) VALUES ($1)",
+      "INSERT INTO tag (name) VALUES ($1)",
+      "INSERT INTO tag (name) VALUES ($1)"
+     ],
+     "cs-efcore": [
+      "INSERT INTO tag (name) VALUES ($1) RETURNING id",
+      "INSERT INTO tag (name) VALUES ($1) RETURNING id",
+      "INSERT INTO tag (name) VALUES ($1) RETURNING id"
+     ],
+     "py-psycopg": [
+      "INSERT INTO tag (name) VALUES ($1)",
+      "INSERT INTO tag (name) VALUES ($1)",
+      "INSERT INTO tag (name) VALUES ($1)"
+     ],
+     "py-sqlalchemy": [
+      "INSERT INTO tag (name) SELECT p0::VARCHAR FROM (VALUES ($1::VARCHAR, 0), ($2::VARCHAR, 1), ($3::VARCHAR, 2)) AS imp_sen(p0, sen_counter) ORDER BY sen_counter RETURNING tag.id, tag.id AS id__1"
+     ],
+     "node-pg": [
+      "INSERT INTO tag (name) VALUES ($1)",
+      "INSERT INTO tag (name) VALUES ($1)",
+      "INSERT INTO tag (name) VALUES ($1)"
+     ],
+     "node-prisma": [
+      "INSERT INTO \"public\".\"tag\" (\"name\") VALUES ($1), ($2), ($3)"
+     ]
+    }
+   },
+   "untyped": {
+    "actual": {
+     "big_type": {
+      "go-pgx": "int64",
+      "go-gorm": "int64",
+      "java-jdbc": "java.lang.Long",
+      "java-hibernate": "java.lang.Long",
+      "cs-dapper": "System.Int64",
+      "cs-efcore": null,
+      "py-psycopg": "builtins.int",
+      "py-sqlalchemy": "builtins.int",
+      "node-pg": "string",
+      "node-prisma": "bigint"
+     },
+     "big_exact": {
+      "go-pgx": true,
+      "go-gorm": true,
+      "java-jdbc": true,
+      "java-hibernate": true,
+      "cs-dapper": true,
+      "cs-efcore": null,
+      "py-psycopg": true,
+      "py-sqlalchemy": true,
+      "node-pg": true,
+      "node-prisma": true
+     },
+     "amount_type": {
+      "go-pgx": "pgtype.Numeric",
+      "go-gorm": "float64",
+      "java-jdbc": "java.math.BigDecimal",
+      "java-hibernate": "java.math.BigDecimal",
+      "cs-dapper": "System.Decimal",
+      "cs-efcore": null,
+      "py-psycopg": "decimal.Decimal",
+      "py-sqlalchemy": "decimal.Decimal",
+      "node-pg": "string",
+      "node-prisma": "Prisma.Decimal"
+     }
+    },
+    "outcome": "match",
+    "big_text": {
+     "go-pgx": "9007199254740993",
+     "go-gorm": "9007199254740993",
+     "java-jdbc": "9007199254740993",
+     "java-hibernate": "9007199254740993",
+     "cs-dapper": "9007199254740993",
+     "cs-efcore": null,
+     "py-psycopg": "9007199254740993",
+     "py-sqlalchemy": "9007199254740993",
+     "node-pg": "9007199254740993",
+     "node-prisma": "9007199254740993"
+    }
+   },
+   "concurrency": {
+    "actual": {
+     "lost_update_name_kept": {
+      "go-gorm": false,
+      "java-hibernate": false,
+      "cs-efcore": true,
+      "py-sqlalchemy": true,
+      "node-prisma": true
+     },
+     "lost_update_bio_kept": {
+      "go-gorm": true,
+      "java-hibernate": true,
+      "cs-efcore": true,
+      "py-sqlalchemy": true,
+      "node-prisma": true
+     },
+     "version_supported": {
+      "go-gorm": false,
+      "java-hibernate": true,
+      "cs-efcore": true,
+      "py-sqlalchemy": true,
+      "node-prisma": false
+     },
+     "version_conflict_detected": {
+      "go-gorm": null,
+      "java-hibernate": true,
+      "cs-efcore": true,
+      "py-sqlalchemy": true,
+      "node-prisma": null
+     },
+     "version_first_kept_second_rejected": {
+      "go-gorm": null,
+      "java-hibernate": true,
+      "cs-efcore": true,
+      "py-sqlalchemy": true,
+      "node-prisma": null
+     },
+     "connection_error_not_conflict": {
+      "go-gorm": null,
+      "java-hibernate": true,
+      "cs-efcore": true,
+      "py-sqlalchemy": true,
+      "node-prisma": null
+     },
+     "classifier_controls_ok": true
+    },
+    "outcome": "match",
+    "conflict_chain": {
+     "go-gorm": null,
+     "java-hibernate": [
+      "RollbackException",
+      "OptimisticLockException",
+      "StaleObjectStateException",
+      "StaleStateException"
+     ],
+     "cs-efcore": [
+      "DbUpdateConcurrencyException"
+     ],
+     "py-sqlalchemy": [
+      "StaleDataError"
+     ],
+     "node-prisma": null
+    },
+    "negative_chain": {
+     "go-gorm": null,
+     "java-hibernate": [
+      "ServiceException",
+      "JDBCConnectionException",
+      "PSQLException",
+      "ConnectException"
+     ],
+     "cs-efcore": [
+      "InvalidOperationException",
+      "NpgsqlException",
+      "SocketException"
+     ],
+     "py-sqlalchemy": [
+      "OperationalError",
+      "OperationalError"
+     ],
+     "node-prisma": null
+    },
+    "sql": {
+     "go-gorm": [
+      "UPDATE \"author\" SET \"name\"=$1,\"bio\"=$2 WHERE \"id\" = $3",
+      "UPDATE \"author\" SET \"name\"=$1,\"bio\"=$2 WHERE \"id\" = $3"
+     ],
+     "java-hibernate": [
+      "update author set bio=$1,name=$2 where id=$3",
+      "update author set bio=$1,name=$2 where id=$3"
+     ],
+     "cs-efcore": [
+      "UPDATE author SET name = $1 WHERE id = $2",
+      "UPDATE author SET bio = $1 WHERE id = $2"
+     ],
+     "py-sqlalchemy": [
+      "UPDATE author SET name=$1::VARCHAR WHERE author.id = $2::BIGINT",
+      "UPDATE author SET bio=$1::VARCHAR WHERE author.id = $2::BIGINT"
+     ],
+     "node-prisma": [
+      "UPDATE \"public\".\"author\" SET \"name\" = $1 WHERE (\"public\".\"author\".\"id\" = $2 AND 1=1) RETURNING \"public\".\"author\".\"id\", \"public\".\"author\".\"name\", \"public\".\"author\".\"bio\"",
+      "UPDATE \"public\".\"author\" SET \"bio\" = $1 WHERE (\"public\".\"author\".\"id\" = $2 AND 1=1) RETURNING \"public\".\"author\".\"id\", \"public\".\"author\".\"name\", \"public\".\"author\".\"bio\""
+     ]
+    },
+    "sql_version": {
+     "go-gorm": [],
+     "java-hibernate": [
+      "update doc set body=$1,title=$2,version=$3 where id=$4 and version=$5",
+      "update doc set body=$1,title=$2,version=$3 where id=$4 and version=$5"
+     ],
+     "cs-efcore": [
+      "UPDATE doc SET title = $1 WHERE id = $2 AND xmin = $3 RETURNING xmin",
+      "UPDATE doc SET body = $1 WHERE id = $2 AND xmin = $3 RETURNING xmin"
+     ],
+     "py-sqlalchemy": [
+      "UPDATE doc SET title=$1::VARCHAR, version=$2::INTEGER WHERE doc.id = $3::BIGINT AND doc.version = $4::INTEGER",
+      "UPDATE doc SET body=$1::VARCHAR, version=$2::INTEGER WHERE doc.id = $3::BIGINT AND doc.version = $4::INTEGER"
+     ],
+     "node-prisma": []
+    }
+   }
+  }
+ }
+}

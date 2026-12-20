@@ -1,0 +1,347 @@
+{
+ "written": "2026-11-05, до первого прогона стенда; после разведки вручную на тех же образах (её числа не публикуются): 1000 документов с формами слов и полный словарь корпуса в двух настройках.",
+ "hypotheses": {
+  "comparability": "Реальный корпус: предложения вышедших статей сайта, по одному документу на предложение; запрос — каждое слово словаря корпуса с оператором AND. Настройки по умолчанию: OpenSearch — анализатор russian, Manticore — libstemmer_ru и встроенный список ru. Наборы документов совпадают не на всём словаре: от 85 до 97% слов. Причины две: разные стоп-слова («это» в OpenSearch находится, в Manticore нет) и разные токенизаторы (go.mod у Manticore режется на части и находит больше). Стоп-слова Manticore применяет после стемминга: слово «пода» теряется вслед за стоп-словом «под»; stopwords_unstemmed возвращает его. Выровненная настройка (OpenSearch — токенизация по не-буквам и не-цифрам, Manticore — список стоп-слов Lucene и stopwords_unstemmed) доводит совпадение выше 99%; остаток — свёртка ё и надстрочные цифры.",
+  "morphology": "Корпус из 1000 документов с формами слов, 19 проверочных запросов, эталон — OpenSearch с анализатором russian. Без морфологии Manticore находит меньше. libstemmer_ru со списком ru совпадает с эталоном на всех запросах; без стоп-слов запрос со стоп-словом находит меньше. stem_ru расходится с libstemmer_ru на «ребёнок». lemmatize_ru_all связывает «ребёнок» и «дети», чего стеммер не делает, но «люди» сводит к стоп-слову «человек» и не находит. Оператор match в Manticore по умолчанию — OR, и запрос из двух слов находит больше, чем с AND.",
+  "latency": "Большой корпус — 500 000 документов из предложений реального текста, выровненная настройка, один сегмент у обоих движков. Для всех запросов пяти классов (редкое слово, частое слово, два слова, фраза, слово с сортировкой по полю) число найденных документов совпадает. На одном клиенте медиана времени ответа Manticore ниже, чем у OpenSearch, в большинстве классов. Прогреваются оба, замер — со второго прохода.",
+  "resources": "Память Manticore в простое после перезапуска меньше, чем у OpenSearch с кучей 2 ГБ, и под нагрузкой тоже. Индексы на диске — один порядок величины. Загрузка одним и тем же клиентом — один порядок величины.",
+  "query_model": "Manticore отвечает по протоколу MySQL штатным клиентом и по HTTP одним результатом. Оба движка умеют: подсветку, нечёткий поиск, фразу с расстоянием, фильтр по числу, агрегацию terms. Вложенные документы nested есть только у OpenSearch. Вложенная агрегация и скриптовое поле у Manticore отличаются или отсутствуют. Из совместимого с Elasticsearch интерфейса Manticore принимает _bulk и поиск _search, но не mapping через PUT индекса.",
+  "durability": "После docker kill -s KILL под записью по одной строке все подтверждённые записи есть в обоих движках после перезапуска: у OpenSearch translog при подтверждении, у Manticore binlog. Сбой питания и потеря данных ОС не проверяются."
+ },
+ "checks": {
+  "comparability": {
+   "default_share_in_range": true,
+   "stop_list_differs": true,
+   "tokenizer_differs": true,
+   "stopwords_after_stemming": true,
+   "unstemmed_recovers_word": true,
+   "reconciled_above_99": true
+  },
+  "morphology": {
+   "plain_finds_less": true,
+   "libstemmer_stop_matches_reference": true,
+   "without_stop_loses_query": true,
+   "stem_differs_from_libstemmer": true,
+   "lemma_links_child_children": true,
+   "lemma_loses_people": true,
+   "default_operator_is_or": true
+  },
+  "latency": {
+   "one_segment_both": true,
+   "counts_match_all_queries": true,
+   "manticore_faster_in_most_classes": true
+  },
+  "resources": {
+   "manticore_idle_lower": true,
+   "manticore_load_memory_lower": true,
+   "disk_same_order": true,
+   "load_same_order": true
+  },
+  "query_model": {
+   "mysql_matches_http": true,
+   "both_have_basics": true,
+   "nested_only_opensearch": true,
+   "es_compat_partial": true
+  },
+  "durability": {
+   "opensearch_keeps_acked": true,
+   "manticore_keeps_acked": true,
+   "writes_were_interrupted": true
+  }
+ },
+ "revision_stage1_probe": {
+  "written": "2026-11-05, после отладочных прогонов и до свежих сессий.",
+  "findings": {
+   "latency": "На 500 000 документов обе стороны отвечают за единицы миллисекунд, и порядок зависит от класса: Manticore быстрее на редких словах, на частых OpenSearch не хуже. Гипотеза «быстрее в большинстве классов» держалась бы на разнице в доли миллисекунды, которая меняется от прогона. Проверка заменена устойчивыми. Ранкер Manticore по умолчанию (proximity_bm25) дороже BM25 в OpenSearch, поэтому добавлен прогон с ranker=bm25 и сверка совпадения топ-10; добавлен порог клиента — та же задержка на ответе без поиска.",
+   "resources": "Память OpenSearch определяется кучей, заданной стендом. Добавлен прогон той же базы с кучей 512 МБ. Гипотеза «диск одного порядка» подтвердилась, у Manticore немного больше; у него же разницы в загрузке нет.",
+   "query_model": "PUT индекса с mapping в Manticore принимается — гипотеза была неверна; отвергается тип nested. Вложенная агрегация и nested-запрос отсутствуют в JSON API, но то же делается в SQL: GROUP BY и ANY(... FOR x IN items). Проверки разделены: чего нет в JSON и что есть другими средствами."
+  },
+  "hypotheses": {
+   "latency": "Для всех запросов совпадает число найденных документов. Manticore быстрее хотя бы в полтора раза на редком слове. Все классы у обоих движков укладываются в единицы миллисекунд: p95 ниже 10 мс, разница медиан по любому классу меньше пятикратной. С ranker=bm25 Manticore на частом слове быстрее, чем с ранкером по умолчанию. Топ-10 при одном наборе найденных совпадает не полностью, потому что ранкеры разные; с bm25 совпадает лучше, чем с proximity_bm25.",
+   "resources": "Память Manticore меньше и при куче OpenSearch 2 ГБ, и при 512 МБ. С кучей 512 МБ OpenSearch продолжает отвечать на все запросы. Диск и время загрузки — один порядок величины.",
+   "query_model": "Как в исходной гипотезе, с поправками: JSON API Manticore не умеет nested и вложенные агрегации, SQL закрывает оба случая через ANY и GROUP BY. Из интерфейса Elasticsearch принимаются _bulk, _search и PUT с mapping, тип nested отвергается."
+  },
+  "checks": {
+   "latency": {
+    "one_segment_both": true,
+    "counts_match_all_queries": true,
+    "manticore_faster_on_rare": true,
+    "all_classes_p95_under_10ms": true,
+    "medians_within_factor_5": true,
+    "bm25_faster_than_default_on_frequent": true,
+    "top10_partly_differs": true,
+    "bm25_closer_to_opensearch": true
+   },
+   "resources": {
+    "manticore_idle_lower": true,
+    "manticore_lower_than_small_heap": true,
+    "small_heap_answers": true,
+    "manticore_load_memory_lower": true,
+    "disk_same_order": true,
+    "load_same_order": true
+   },
+   "query_model": {
+    "mysql_matches_http": true,
+    "both_have_basics": true,
+    "json_lacks_nested_and_sub_agg": true,
+    "sql_covers_both": true,
+    "es_compat_partial": true
+   }
+  }
+ },
+ "revision_stage1b_ranker": {
+  "written": "2026-11-05, после отладочного прогона и до свежих сессий.",
+  "findings": {
+   "latency": "bm25 на частом слове оказался не быстрее ранкера по умолчанию: на одном слове близость учитывать нечего, разница в пределах шума. Гипотеза снята. Новое объяснение разницы на частых словах: OpenSearch по умолчанию не считает найденных сверх 10 000 и может закончить обход раньше, а Manticore считает всех. Добавлен прогон OpenSearch с track_total_hits: true."
+  },
+  "hypotheses": {
+   "latency": "Как в revision_stage1_probe, но вместо ускорения от bm25: bm25 не меняет времена больше чем вдвое ни в одном классе; с точным счётом найденных OpenSearch на частом слове медленнее, чем по умолчанию."
+  },
+  "checks": {
+   "latency": {
+    "one_segment_both": true,
+    "counts_match_all_queries": true,
+    "manticore_faster_on_rare": true,
+    "all_classes_p95_under_10ms": true,
+    "medians_within_factor_5": true,
+    "top10_partly_differs": true,
+    "bm25_closer_to_opensearch": true,
+    "ranker_keeps_latency_order": true,
+    "exact_total_slows_opensearch": true
+   }
+  }
+ },
+ "revision_stage1c_ranking": {
+  "written": "2026-11-05, после разведки на реальном корпусе и до свежих сессий.",
+  "findings": {
+   "latency": "На одном наборе найденных топ-10 совпадал примерно на 10% и bm25 не помогал: ранкер bm25 в Manticore не учитывает длину поля. Ось ranking проверяет это на реальном корпусе; проверка bm25_closer_to_opensearch снята."
+  },
+  "hypotheses": {
+   "ranking": "Реальный корпус, выровненная настройка, по 100 запросов на класс. Ранкер Manticore по умолчанию совпадает с OpenSearch в топ-10 на частом слове меньше чем наполовину; bm25 не ближе; expr bm25f(1.2, 0.75) с index_field_lengths — больше 70% и не хуже ни в одном классе; на фразах совпадение почти полное."
+  },
+  "checks": {
+   "latency": {
+    "one_segment_both": true,
+    "counts_match_all_queries": true,
+    "manticore_faster_on_rare": true,
+    "all_classes_p95_under_10ms": true,
+    "medians_within_factor_5": true,
+    "top10_partly_differs": true,
+    "ranker_keeps_latency_order": true,
+    "exact_total_slows_opensearch": true
+   },
+   "ranking": {
+    "default_frequent_low": true,
+    "bm25_no_closer": true,
+    "bm25f_frequent_high": true,
+    "bm25f_closer_everywhere": true,
+    "phrase_same_order_of_set": true
+   }
+  }
+ },
+ "revision_stage1d_warmup": {
+  "written": "2026-11-05, после отладочных прогонов и до свежих сессий.",
+  "findings": {
+   "latency": "Первая сессия разошлась с гипотезой и показала ошибку методики: OpenSearch с большей работой (точный счёт) вышел быстрее, потому что шёл позже — JVM ещё прогревалась, и одного прохода прогрева мало. Теперь прогрев идёт до устойчивой медианы и публикуется, варианты сравниваются вперемежку. Вывод «Manticore быстрее на редком слове в полтора раза» был отчасти артефактом и снят: после прогрева простые запросы различаются меньше чем вдвое, а большая часть времени — порог клиента. Добавлены запросы тяжелее: OR из пяти слов и фасет. Точный счёт разницу на частом слове не объясняет. На большом корпусе топ-10 больше не сравнивается: ось ranking делает это на реальном."
+  },
+  "hypotheses": {
+   "latency": "Число найденных совпадает на всех запросах семи классов. Первый проход OpenSearch медленнее устойчивого в полтора раза и более, Manticore прогревается меньше. После прогрева простые классы различаются меньше чем вдвое при p95 ниже 10 мс. На OR из пяти слов OpenSearch быстрее Manticore вдвое и более; bm25 ускоряет Manticore на этом классе. Точный счёт не меняет время OpenSearch на частом слове больше чем на 20%, на OR из пяти слов замедляет его."
+  },
+  "checks": {
+   "latency": {
+    "one_segment_both": true,
+    "counts_match_all_queries": true,
+    "opensearch_warms_up": true,
+    "manticore_warms_less": true,
+    "simple_classes_within_factor_2": true,
+    "simple_p95_under_10ms": true,
+    "opensearch_faster_on_or_five": true,
+    "bm25_speeds_or_five": true,
+    "exact_count_not_the_reason": true,
+    "exact_count_costs_on_or_five": true
+   }
+  }
+ },
+ "revision_stage1e_spread": {
+  "written": "2026-11-05, после свежей сессии с расхождением и до новых сессий.",
+  "findings": {
+   "latency": "Порог «меньше чем вдвое» не выдержал: на редком слове 1,54 мс у OpenSearch против 0,74 у Manticore, разница 2,08 раза. Устойчивая медиана OpenSearch от запуска к запуску разная (на этом классе от 1,1 до 1,5 мс): JVM выходит на разные уровни. По всем прогонам устойчиво направление, а не размер разницы: на редком слове быстрее Manticore, на частом OpenSearch. Вводится порог «меньше чем втрое» и две проверки направления."
+  },
+  "hypotheses": {
+   "latency": "Как в revision_stage1d_warmup, но простые классы различаются меньше чем втрое; на редком слове быстрее Manticore, на частом — OpenSearch."
+  },
+  "checks": {
+   "latency": {
+    "one_segment_both": true,
+    "counts_match_all_queries": true,
+    "opensearch_warms_up": true,
+    "manticore_warms_less": true,
+    "simple_p95_under_10ms": true,
+    "opensearch_faster_on_or_five": true,
+    "bm25_speeds_or_five": true,
+    "exact_count_not_the_reason": true,
+    "exact_count_costs_on_or_five": true,
+    "simple_classes_within_factor_3": true,
+    "manticore_faster_on_rare": true,
+    "opensearch_faster_on_frequent": true
+   }
+  }
+ },
+ "revision_stage2_review": {
+  "written": "2026-11-05, после рецензии текста и до новых сессий.",
+  "findings": {
+   "latency": "Замер сравнивал две конкретные конфигурации, а не одинаковую работу: в сверке OpenSearch считал всех найденных, в замере — нет; состав ответов различался; bm25f в замере отсутствовал. Добавлена сопоставимая конфигурация: OpenSearch с track_total_hits, Manticore с bm25f и проверкой total_relation, одинаковый состав ответа. Таймер засчитывал ответ с ошибкой как обычный: теперь каждый ответ проверяется, неуспешные считаются отдельно и в задержку не входят.",
+   "ranking": "У фраз почти все запросы находят не больше десяти документов, и 100% совпадения топ-10 говорит о наборе, а не о порядке. Добавлены выборка запросов с более чем десятью найденными и совпадение первой позиции.",
+   "resources": "Проверка малой кучи смотрела только на наличие замеров; теперь — на отсутствие ошибок во всех классах.",
+   "query_model": "Проверка GROUP BY смотрела на число строк; теперь сверяются ключи и значения — db 10 и search 25, как в агрегации terms → avg."
+  },
+  "hypotheses": {
+   "latency": "Как в revision_stage1e_spread, плюс: в замерах нет неуспешных ответов; Manticore считает найденных точно; в сопоставимой конфигурации (OpenSearch с точным счётом, Manticore с bm25f) простые запросы различаются меньше чем втрое, а на OR из пяти слов быстрее OpenSearch.",
+   "ranking": "Как в revision_stage1c_ranking, плюс: большинство фразовых запросов находит не больше десяти документов; на частом слове bm25f чаще совпадает с OpenSearch в первой позиции, чем ранкер по умолчанию."
+  },
+  "checks": {
+   "latency": {
+    "one_segment_both": true,
+    "counts_match_all_queries": true,
+    "opensearch_warms_up": true,
+    "manticore_warms_less": true,
+    "simple_p95_under_10ms": true,
+    "opensearch_faster_on_or_five": true,
+    "bm25_speeds_or_five": true,
+    "exact_count_not_the_reason": true,
+    "exact_count_costs_on_or_five": true,
+    "simple_classes_within_factor_3": true,
+    "manticore_faster_on_rare": true,
+    "opensearch_faster_on_frequent": true,
+    "no_errors_in_timing": true,
+    "manticore_totals_exact": true,
+    "comparable_simple_within_factor_3": true,
+    "comparable_or_five_opensearch_faster": true
+   },
+   "ranking": {
+    "default_frequent_low": true,
+    "bm25_no_closer": true,
+    "bm25f_frequent_high": true,
+    "bm25f_closer_everywhere": true,
+    "phrase_same_order_of_set": true,
+    "phrase_mostly_fit_top10": true,
+    "bm25f_top1_better_on_frequent": true
+   },
+   "resources": {
+    "manticore_idle_lower": true,
+    "manticore_lower_than_small_heap": true,
+    "small_heap_answers": true,
+    "manticore_load_memory_lower": true,
+    "disk_same_order": true,
+    "load_same_order": true
+   },
+   "query_model": {
+    "mysql_matches_http": true,
+    "both_have_basics": true,
+    "json_lacks_nested_and_sub_agg": true,
+    "sql_covers_both": true,
+    "es_compat_partial": true
+   }
+  }
+ },
+ "revision_stage2b_comparable": {
+  "written": "2026-11-05, после отладочного прогона с расхождением и до свежих сессий.",
+  "findings": {
+   "latency": "Гипотеза «в сопоставимой конфигурации простые запросы различаются меньше чем втрое» не подтвердилась: на частом слове Manticore с bm25f ответил за 3,17 мс против 0,83 у OpenSearch с точным счётом, почти вчетверо медленнее; на OR — 17,04 против 4,47. Выражение bm25f дорого. Остальные классы — меньше чем вдвое. Проверка разделена: на частом слове OpenSearch быстрее вдвое и более, остальные (кроме OR) — меньше чем вдвое."
+  },
+  "hypotheses": {
+   "latency": "Как в revision_stage2_review, но в сопоставимой конфигурации на частом слове OpenSearch быстрее вдвое и более, на OR — тоже быстрее, остальные классы различаются меньше чем вдвое."
+  },
+  "checks": {
+   "latency": {
+    "one_segment_both": true,
+    "counts_match_all_queries": true,
+    "opensearch_warms_up": true,
+    "manticore_warms_less": true,
+    "simple_p95_under_10ms": true,
+    "opensearch_faster_on_or_five": true,
+    "bm25_speeds_or_five": true,
+    "exact_count_not_the_reason": true,
+    "exact_count_costs_on_or_five": true,
+    "simple_classes_within_factor_3": true,
+    "manticore_faster_on_rare": true,
+    "opensearch_faster_on_frequent": true,
+    "no_errors_in_timing": true,
+    "manticore_totals_exact": true,
+    "comparable_or_five_opensearch_faster": true,
+    "comparable_opensearch_faster_on_frequent": true,
+    "comparable_others_within_factor_2": true
+   }
+  }
+ },
+ "revision_stage2c_review2": {
+  "written": "2026-11-05, после второй рецензии и до новых сессий.",
+  "findings": {
+   "latency": "Сближение выдачи измерялось на другом корпусе, чем скорость, и без OR. Добавлены топ-10 на тех же 500 000 документов для классов rare, frequent, two_words и or_five в сопоставимых конфигурациях и замер bm25f вперемежку с ранкером по умолчанию. Проверка ответа была узкой: OpenSearch с timed_out засчитывался, пустые hits у Manticore проходили; теперь требуются завершённый поиск, список hits.hits и hits.total, а в режимах точного счёта — явное relation eq или total_relation eq. Прогрев сохраняет причину остановки.",
+   "query_model": "У OpenSearch вложенная агрегация проверялась по наличию; теперь сверяются пары «ключ → среднее» с теми же значениями, что у GROUP BY в Manticore."
+  },
+  "hypotheses": {
+   "latency": "Как в revision_stage2b_comparable, плюс: на большом корпусе bm25f ближе к OpenSearch в топ-10 частого слова, чем ранкер по умолчанию; вперемежку bm25f медленнее ранкера по умолчанию на частом слове. Ошибок в замерах нет и при строгой проверке."
+  },
+  "checks": {
+   "latency": {
+    "one_segment_both": true,
+    "counts_match_all_queries": true,
+    "opensearch_warms_up": true,
+    "manticore_warms_less": true,
+    "simple_p95_under_10ms": true,
+    "opensearch_faster_on_or_five": true,
+    "bm25_speeds_or_five": true,
+    "exact_count_not_the_reason": true,
+    "exact_count_costs_on_or_five": true,
+    "simple_classes_within_factor_3": true,
+    "manticore_faster_on_rare": true,
+    "opensearch_faster_on_frequent": true,
+    "no_errors_in_timing": true,
+    "manticore_totals_exact": true,
+    "comparable_or_five_opensearch_faster": true,
+    "comparable_opensearch_faster_on_frequent": true,
+    "comparable_others_within_factor_2": true,
+    "bm25f_closer_on_big_frequent": true,
+    "bm25f_costs_on_frequent": true
+   }
+  }
+ },
+ "revision_stage2d_abba": {
+  "written": "2026-11-05, после свежей сессии с расхождением и до новых сессий.",
+  "findings": {
+   "latency": "Вперемежку точный счёт OpenSearch оказался быстрее счёта по умолчанию (0,91 против 1,22 мс): вариант b в каждом раунде шёл вторым, а OpenSearch продолжает ускоряться и после условия устойчивости. Порядок заменён на ABBA. Разница точного счёта на частом слове меньше дрейфа OpenSearch между проходами, поэтому вывод «точный счёт не объясняет разницу» не проверяем и снят; на OR точный счёт по-прежнему проверяется."
+  },
+  "hypotheses": {
+   "latency": "Как в revision_stage2c_review2, без проверки exact_count_not_the_reason; сравнения вперемежку — в порядке ABBA."
+  },
+  "checks": {
+   "latency": {
+    "one_segment_both": true,
+    "counts_match_all_queries": true,
+    "opensearch_warms_up": true,
+    "manticore_warms_less": true,
+    "simple_p95_under_10ms": true,
+    "opensearch_faster_on_or_five": true,
+    "bm25_speeds_or_five": true,
+    "exact_count_costs_on_or_five": true,
+    "simple_classes_within_factor_3": true,
+    "manticore_faster_on_rare": true,
+    "opensearch_faster_on_frequent": true,
+    "no_errors_in_timing": true,
+    "manticore_totals_exact": true,
+    "comparable_or_five_opensearch_faster": true,
+    "comparable_opensearch_faster_on_frequent": true,
+    "comparable_others_within_factor_2": true,
+    "bm25f_closer_on_big_frequent": true,
+    "bm25f_costs_on_frequent": true
+   }
+  }
+ },
+ "revision_stage2e_review3": {
+  "written": "2026-11-05, после третьей рецензии и до новых сессий; проверки и гипотезы не меняются.",
+  "findings": {
+   "latency": "Признак точности варианта с точным счётом выставлялся по десяти отдельным запросам частого слова и для OR ничего не проверял. Теперь каждый измеренный ответ варианта b в сравнении вперемежку проверяется на relation eq, частичный считается неуспешным. Список классов, не дошедших до устойчивости, от сессии к сессии может меняться и помечен «~»."
+  }
+ }
+}

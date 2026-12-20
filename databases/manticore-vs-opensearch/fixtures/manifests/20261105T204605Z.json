@@ -1,0 +1,819 @@
+{
+ "session": "20261105T204605Z",
+ "published": {
+  "checks": {
+   "comparability": {
+    "actual": {
+     "default_share_in_range": true,
+     "stop_list_differs": true,
+     "tokenizer_differs": true,
+     "stopwords_after_stemming": true,
+     "unstemmed_recovers_word": true,
+     "reconciled_above_99": true
+    },
+    "outcome": "match",
+    "documents": 43598,
+    "vocabulary": 62431,
+    "default_same": 57260,
+    "reconciled_same": 62202,
+    "default_classes": {
+     "кириллица": 341,
+     "латиница": 1149,
+     "с цифрами": 298,
+     "со знаками": 2774,
+     "смешанные": 609
+    },
+    "reconciled_differs": 229,
+    "lucene_stop": 152,
+    "examples": {
+     "это": [
+      6763,
+      0
+     ],
+     "всё": [
+      1261,
+      0
+     ],
+     "go.mod": [
+      52,
+      69
+     ],
+     "3.5.0": [
+      31,
+      67
+     ],
+     "пода": [
+      247,
+      0
+     ]
+    },
+    "word_pod": {
+     "default": 0,
+     "unstemmed": 247,
+     "opensearch": 247
+    },
+    "residual": {
+     "всё": [
+      1261,
+      0
+     ],
+     "неё": [
+      262,
+      0
+     ]
+    }
+   },
+   "morphology": {
+    "actual": {
+     "plain_finds_less": true,
+     "libstemmer_stop_matches_reference": true,
+     "without_stop_loses_query": true,
+     "stem_differs_from_libstemmer": true,
+     "lemma_links_child_children": true,
+     "lemma_loses_people": true,
+     "default_operator_is_or": true
+    },
+    "outcome": "match",
+    "queries": 19,
+    "differs": {
+     "plain": 16,
+     "stem": 1,
+     "libstem": 2,
+     "libstem_stop": 0,
+     "lemma": 5
+    },
+    "counts": {
+     "базы": [
+      191,
+      41,
+      191,
+      191,
+      191
+     ],
+     "ребёнок": [
+      57,
+      57,
+      108,
+      57,
+      198
+     ],
+     "дети": [
+      93,
+      46,
+      93,
+      93,
+      198
+     ],
+     "люди": [
+      84,
+      47,
+      84,
+      84,
+      0
+     ],
+     "для базы данных": [
+      191,
+      1,
+      191,
+      191,
+      191
+     ]
+    },
+    "or_and": [
+     320,
+     18
+    ]
+   },
+   "latency": {
+    "actual": {
+     "one_segment_both": true,
+     "counts_match_all_queries": true,
+     "opensearch_warms_up": true,
+     "manticore_warms_less": true,
+     "simple_classes_within_factor_3": true,
+     "manticore_faster_on_rare": true,
+     "opensearch_faster_on_frequent": true,
+     "simple_p95_under_10ms": true,
+     "opensearch_faster_on_or_five": true,
+     "bm25_speeds_or_five": true,
+     "exact_count_costs_on_or_five": true,
+     "no_errors_in_timing": true,
+     "bm25f_closer_on_big_frequent": true,
+     "bm25f_costs_on_frequent": true,
+     "manticore_totals_exact": true,
+     "comparable_opensearch_faster_on_frequent": true,
+     "comparable_others_within_factor_2": true,
+     "comparable_or_five_opensearch_faster": true
+    },
+    "outcome": "match",
+    "documents": 500000,
+    "queries_per_class": 100,
+    "found_total": {
+     "rare": 732235,
+     "frequent": 11657701,
+     "two_words": 758850,
+     "phrase": 12326,
+     "sorted": 11657701,
+     "or_five": 35290820,
+     "facet": 11657701
+    },
+    "rare_over_10000": 16,
+    "errors": {
+     "opensearch": 0,
+     "manticore": 0
+    },
+    "comparable~": {
+     "opensearch_exact_count": {
+      "rare": {
+       "50": 0.82,
+       "95": 0.98,
+       "99": 1.02
+      },
+      "frequent": {
+       "50": 0.83,
+       "95": 1.0,
+       "99": 2.05
+      },
+      "two_words": {
+       "50": 1.05,
+       "95": 1.82,
+       "99": 2.14
+      },
+      "phrase": {
+       "50": 1.11,
+       "95": 2.19,
+       "99": 6.4
+      },
+      "sorted": {
+       "50": 1.12,
+       "95": 1.47,
+       "99": 1.98
+      },
+      "or_five": {
+       "50": 4.37,
+       "95": 5.45,
+       "99": 6.03
+      },
+      "facet": {
+       "50": 3.37,
+       "95": 7.01,
+       "99": 11.86
+      }
+     },
+     "manticore_bm25f": {
+      "rare": {
+       "50": 0.83,
+       "95": 1.58,
+       "99": 3.06
+      },
+      "frequent": {
+       "50": 3.07,
+       "95": 7.8,
+       "99": 8.49
+      },
+      "two_words": {
+       "50": 1.17,
+       "95": 3.75,
+       "99": 11.14
+      },
+      "phrase": {
+       "50": 1.08,
+       "95": 2.35,
+       "99": 3.07
+      },
+      "sorted": {
+       "50": 1.87,
+       "95": 3.79,
+       "99": 4.09
+      },
+      "or_five": {
+       "50": 16.97,
+       "95": 22.85,
+       "99": 24.14
+      },
+      "facet": {
+       "50": 4.07,
+       "95": 9.3,
+       "99": 9.94
+      }
+     }
+    },
+    "single~": {
+     "opensearch": {
+      "rare": {
+       "50": 1.03,
+       "95": 1.35,
+       "99": 3.19
+      },
+      "frequent": {
+       "50": 1.21,
+       "95": 3.31,
+       "99": 4.74
+      },
+      "two_words": {
+       "50": 1.17,
+       "95": 1.63,
+       "99": 3.19
+      },
+      "phrase": {
+       "50": 1.29,
+       "95": 2.59,
+       "99": 3.27
+      },
+      "sorted": {
+       "50": 1.31,
+       "95": 1.66,
+       "99": 5.02
+      },
+      "or_five": {
+       "50": 3.64,
+       "95": 4.92,
+       "99": 6.66
+      },
+      "facet": {
+       "50": 3.5,
+       "95": 7.19,
+       "99": 7.62
+      }
+     },
+     "manticore": {
+      "rare": {
+       "50": 0.72,
+       "95": 1.24,
+       "99": 1.9
+      },
+      "frequent": {
+       "50": 1.67,
+       "95": 3.74,
+       "99": 3.92
+      },
+      "two_words": {
+       "50": 1.01,
+       "95": 2.8,
+       "99": 5.13
+      },
+      "phrase": {
+       "50": 1.01,
+       "95": 2.05,
+       "99": 3.0
+      },
+      "sorted": {
+       "50": 1.65,
+       "95": 3.35,
+       "99": 3.71
+      },
+      "or_five": {
+       "50": 10.96,
+       "95": 15.05,
+       "99": 21.34
+      },
+      "facet": {
+       "50": 2.72,
+       "95": 4.81,
+       "99": 4.99
+      }
+     },
+     "manticore_bm25": {
+      "rare": {
+       "50": 0.72,
+       "95": 1.55,
+       "99": 2.35
+      },
+      "frequent": {
+       "50": 1.78,
+       "95": 3.92,
+       "99": 4.26
+      },
+      "two_words": {
+       "50": 0.94,
+       "95": 2.25,
+       "99": 3.49
+      },
+      "phrase": {
+       "50": 1.04,
+       "95": 2.5,
+       "99": 3.09
+      },
+      "sorted": {
+       "50": 1.74,
+       "95": 3.5,
+       "99": 3.72
+      },
+      "or_five": {
+       "50": 6.41,
+       "95": 8.33,
+       "99": 10.04
+      },
+      "facet": {
+       "50": 2.84,
+       "95": 4.96,
+       "99": 5.71
+      }
+     },
+     "opensearch_small_heap": {
+      "rare": {
+       "50": 1.34,
+       "95": 2.21,
+       "99": 8.11
+      },
+      "frequent": {
+       "50": 1.04,
+       "95": 1.42,
+       "99": 1.75
+      },
+      "two_words": {
+       "50": 1.39,
+       "95": 2.17,
+       "99": 6.55
+      },
+      "phrase": {
+       "50": 1.23,
+       "95": 2.15,
+       "99": 2.93
+      },
+      "sorted": {
+       "50": 1.31,
+       "95": 1.88,
+       "99": 5.68
+      },
+      "or_five": {
+       "50": 3.21,
+       "95": 4.19,
+       "99": 4.58
+      },
+      "facet": {
+       "50": 3.42,
+       "95": 7.2,
+       "99": 7.27
+      }
+     }
+    },
+    "clients8~": {
+     "opensearch": {
+      "50": 3.7,
+      "95": 8.67,
+      "99": 11.61,
+      "mean": 4.34,
+      "rps": 1820
+     },
+     "manticore": {
+      "50": 7.26,
+      "95": 34.98,
+      "99": 60.05,
+      "mean": 10.98,
+      "rps": 725
+     },
+     "manticore_bm25": {
+      "50": 6.27,
+      "95": 17.15,
+      "99": 26.18,
+      "mean": 8.14,
+      "rps": 876
+     },
+     "opensearch_small_heap": {
+      "50": 3.55,
+      "95": 8.48,
+      "99": 12.36,
+      "mean": 4.12,
+      "rps": 1925
+     }
+    },
+    "floor~": {
+     "opensearch": {
+      "50": 0.78,
+      "95": 1.54,
+      "99": 6.92
+     },
+     "manticore": {
+      "50": 0.47,
+      "95": 1.0,
+      "99": 1.79
+     }
+    },
+    "warmup~": {
+     "opensearch": {
+      "rare": [
+       2.97,
+       1.05,
+       20,
+       true
+      ],
+      "frequent": [
+       1.37,
+       1.15,
+       4,
+       true
+      ],
+      "two_words": [
+       1.61,
+       1.22,
+       6,
+       true
+      ],
+      "phrase": [
+       1.78,
+       1.32,
+       4,
+       true
+      ],
+      "sorted": [
+       1.64,
+       1.31,
+       4,
+       true
+      ],
+      "or_five": [
+       3.81,
+       3.65,
+       4,
+       true
+      ],
+      "facet": [
+       3.86,
+       3.46,
+       5,
+       true
+      ]
+     },
+     "manticore": {
+      "rare": [
+       0.86,
+       0.69,
+       4,
+       true
+      ],
+      "frequent": [
+       1.81,
+       1.69,
+       4,
+       true
+      ],
+      "two_words": [
+       1.12,
+       1.03,
+       4,
+       true
+      ],
+      "phrase": [
+       1.19,
+       1.07,
+       4,
+       true
+      ],
+      "sorted": [
+       1.75,
+       1.77,
+       6,
+       true
+      ],
+      "or_five": [
+       10.98,
+       10.83,
+       3,
+       true
+      ],
+      "facet": [
+       2.75,
+       2.65,
+       3,
+       true
+      ]
+     }
+    },
+    "exact_total_abab~": {
+     "frequent": {
+      "a": {
+       "50": 0.9,
+       "95": 1.84,
+       "99": 4.3
+      },
+      "b": {
+       "50": 0.99,
+       "95": 1.68,
+       "99": 3.57
+      },
+      "errors": 0
+     },
+     "or_five": {
+      "a": {
+       "50": 3.49,
+       "95": 4.57,
+       "99": 5.1
+      },
+      "b": {
+       "50": 4.39,
+       "95": 5.54,
+       "99": 6.45
+      },
+      "errors": 0
+     }
+    },
+    "ranker_abab~": {
+     "frequent": {
+      "a": {
+       "50": 1.81,
+       "95": 3.95,
+       "99": 4.85
+      },
+      "b": {
+       "50": 1.83,
+       "95": 3.93,
+       "99": 4.76
+      },
+      "errors": 0
+     },
+     "or_five": {
+      "a": {
+       "50": 11.46,
+       "95": 15.52,
+       "99": 16.77
+      },
+      "b": {
+       "50": 6.46,
+       "95": 8.66,
+       "99": 10.79
+      },
+      "errors": 0
+     }
+    },
+    "bm25f_abab~": {
+     "frequent": {
+      "a": {
+       "50": 1.79,
+       "95": 3.84,
+       "99": 4.11
+      },
+      "b": {
+       "50": 3.16,
+       "95": 7.89,
+       "99": 8.56
+      },
+      "errors": 0
+     },
+     "or_five": {
+      "a": {
+       "50": 11.45,
+       "95": 15.41,
+       "99": 16.07
+      },
+      "b": {
+       "50": 16.89,
+       "95": 22.06,
+       "99": 24.62
+      },
+      "errors": 0
+     }
+    },
+    "top10_big~": {
+     "default": {
+      "rare": 0.1,
+      "frequent": 0.09,
+      "two_words": 0.1,
+      "or_five": 0.05
+     },
+     "bm25f": {
+      "rare": 0.94,
+      "frequent": 0.81,
+      "two_words": 0.89,
+      "or_five": 0.62
+     }
+    },
+    "not_stable~": {
+     "opensearch": [],
+     "opensearch_exact": [],
+     "manticore": [],
+     "manticore_bm25f": []
+    }
+   },
+   "resources": {
+    "actual": {
+     "manticore_idle_lower": true,
+     "manticore_lower_than_small_heap": true,
+     "small_heap_answers": true,
+     "manticore_load_memory_lower": true,
+     "disk_same_order": true,
+     "load_same_order": true
+    },
+    "outcome": "match",
+    "memory~": {
+     "opensearch_2g": [
+      2485,
+      2603
+     ],
+     "opensearch_512m": [
+      904,
+      1029
+     ],
+     "manticore": [
+      34,
+      135
+     ]
+    },
+    "build~": {
+     "opensearch": {
+      "load_s": 42,
+      "merge_s": 3,
+      "peak_mib": 2799,
+      "disk_mib": 754,
+      "restart_s": 7
+     },
+     "manticore": {
+      "load_s": 44,
+      "merge_s": 18,
+      "peak_mib": 561,
+      "disk_mib": 883,
+      "restart_s": 2
+     }
+    },
+    "images_mib": {
+     "manticore": 820,
+     "opensearch": 2177
+    }
+   },
+   "query_model": {
+    "actual": {
+     "mysql_matches_http": true,
+     "both_have_basics": true,
+     "json_lacks_nested_and_sub_agg": true,
+     "sql_covers_both": true,
+     "es_compat_partial": true
+    },
+    "outcome": "match",
+    "opensearch": {
+     "highlight": true,
+     "fuzzy": true,
+     "phrase_slop": true,
+     "range_filter": true,
+     "terms_agg": true,
+     "sub_agg": true,
+     "nested_docs": true,
+     "computed_field": true
+    },
+    "manticore": {
+     "highlight": true,
+     "fuzzy": true,
+     "phrase_slop": true,
+     "range_filter": true,
+     "terms_agg": true,
+     "sub_agg": false,
+     "nested_docs": false,
+     "computed_field": true,
+     "nested_via_any": true,
+     "group_by_avg": {
+      "search": 25.0,
+      "db": 10.0
+     }
+    },
+    "es": {
+     "bulk": true,
+     "search": true,
+     "put_mapping": true,
+     "nested_mapping": false
+    },
+    "listings~": {
+     "docker compose exec manticore mysql -h0 -P9306 -N -B -e \"SELECT id FROM m WHERE MATCH('кластер') ORDER BY id ASC\"": [
+      "+------+",
+      "| 1    |",
+      "| 2    |",
+      "+------+"
+     ]
+    }
+   },
+   "durability": {
+    "actual": {
+     "opensearch_keeps_acked": true,
+     "manticore_keeps_acked": true,
+     "writes_were_interrupted": true
+    },
+    "outcome": "match",
+    "acked~": {
+     "opensearch": 374,
+     "manticore": 391
+    },
+    "lost": {
+     "opensearch": 0,
+     "manticore": 0
+    }
+   },
+   "ranking": {
+    "actual": {
+     "default_frequent_low": true,
+     "bm25_no_closer": true,
+     "bm25f_frequent_high": true,
+     "bm25f_closer_everywhere": true,
+     "phrase_same_order_of_set": true,
+     "phrase_mostly_fit_top10": true,
+     "bm25f_top1_better_on_frequent": true
+    },
+    "outcome": "match",
+    "share~": {
+     "default": {
+      "rare": 0.58,
+      "frequent": 0.13,
+      "two_words": 0.87,
+      "phrase": 1.0
+     },
+     "bm25": {
+      "rare": 0.58,
+      "frequent": 0.15,
+      "two_words": 0.87,
+      "phrase": 1.0
+     },
+     "bm25f": {
+      "rare": 0.99,
+      "frequent": 0.92,
+      "two_words": 1.0,
+      "phrase": 1.0
+     }
+    },
+    "over_10~": {
+     "default": {
+      "rare": 0.37,
+      "frequent": 0.13,
+      "two_words": 0.47,
+      "phrase": null
+     },
+     "bm25": {
+      "rare": 0.37,
+      "frequent": 0.15,
+      "two_words": 0.46,
+      "phrase": null
+     },
+     "bm25f": {
+      "rare": 0.99,
+      "frequent": 0.92,
+      "two_words": 1.0,
+      "phrase": null
+     }
+    },
+    "first~": {
+     "default": {
+      "rare": 0.06,
+      "frequent": 0.04,
+      "two_words": 0.17,
+      "phrase": null
+     },
+     "bm25": {
+      "rare": 0.08,
+      "frequent": 0.04,
+      "two_words": 0.17,
+      "phrase": null
+     },
+     "bm25f": {
+      "rare": 0.95,
+      "frequent": 0.86,
+      "two_words": 0.96,
+      "phrase": null
+     }
+    },
+    "over_10_queries": {
+     "rare": 66,
+     "frequent": 100,
+     "two_words": 24,
+     "phrase": 0
+    },
+    "queries_per_class": 100
+   }
+  }
+ }
+}

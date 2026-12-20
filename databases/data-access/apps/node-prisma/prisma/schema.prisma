@@ -1,0 +1,34 @@
+// Модели Prisma — источник типов клиента: prisma generate пишет TypeScript-клиент в src/generated.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Author {
+  id    BigInt @id
+  name  String
+  bio   String
+  books Book[]
+
+  @@map("author")
+}
+
+model Book {
+  id       BigInt @id
+  authorId BigInt @map("author_id")
+  title    String
+  author   Author @relation(fields: [authorId], references: [id])
+
+  @@map("book")
+}
+
+model Tag {
+  id   BigInt @id @default(autoincrement())
+  name String @unique
+
+  @@map("tag")
+}

@@ -161,6 +161,9 @@
       "databases/cockroachdb-operations-pg-migration.md",
       "databases/cockroachdb-sql-layer-optimizer.md"
     ],
+    "databases/data-access": [
+      "databases/data-access-across-languages.md"
+    ],
     "databases/db-indexes": [
       "databases/db-indexes-across-databases.md",
       "databases/db-indexes-and-languages-orm.md",
@@ -177,6 +180,9 @@
     "databases/identifiers": [
       "architecture/identifiers-across-languages.md",
       "databases/identifiers-index-locality-bloat.md"
+    ],
+    "databases/manticore-vs-opensearch": [
+      "databases/manticore-search-vs-opensearch.md"
     ],
     "databases/mongodb": [
       "databases/mongodb-aggregation-pipeline-deep.md",

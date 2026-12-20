@@ -1,0 +1,26 @@
+# Manticore Search и OpenSearch на одном корпусе. Движки запускаются по одному (профили), чтобы замеры не мешали друг другу.
+# Тег manticore:29.9.0 пересобран 05.11.2026 — закреплён 29.0.2 (собран 14.08.2026).
+name: manticore-vs-os
+
+services:
+  manticore:
+    image: manticoresearch/manticore:29.0.2@sha256:647ff5da4de6361eb043417a8f19b9e05041d3cfa1c3566665c07bc872cd15c3
+    profiles: [manticore]
+    environment: [EXTRA=1]            # лемматизаторы и прочие дополнения образа
+    ports: ["127.0.0.1:19306:9306", "127.0.0.1:19308:9308"]
+    volumes: ["manticore-data:/var/lib/manticore"]
+
+  opensearch:
+    image: opensearchproject/opensearch:3.5.0      # как в остальных стендах проекта
+    profiles: [opensearch]
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms${OS_HEAP:-2g} -Xmx${OS_HEAP:-2g}"
+    ports: ["127.0.0.1:19200:9200"]
+    volumes: ["opensearch-data:/usr/share/opensearch/data"]
+
+volumes:
+  manticore-data:
+  opensearch-data:

@@ -1,0 +1,661 @@
+{
+ "written": "2026-10-19, до первого запуска приложений: собраны только образы. Предсказания — по документации и опыту, без прогона.",
+ "checks": {
+  "control": {
+   "probe_statements": {
+    "go-pgx": 2,
+    "go-gorm": 2,
+    "java-jdbc": 2,
+    "java-hibernate": 2,
+    "cs-dapper": 2,
+    "cs-efcore": 2,
+    "py-psycopg": 2,
+    "py-sqlalchemy": 2,
+    "node-pg": 2,
+    "node-prisma": 2
+   },
+   "list_books_total": {
+    "go-pgx": 15,
+    "go-gorm": 15,
+    "java-jdbc": 15,
+    "java-hibernate": 15,
+    "cs-dapper": 15,
+    "cs-efcore": 15,
+    "py-psycopg": 15,
+    "py-sqlalchemy": 15,
+    "node-pg": 15,
+    "node-prisma": 15
+   },
+   "list_digest_matches_seed": true
+  },
+  "list": {
+   "statements": {
+    "go-pgx": 1,
+    "go-gorm": 2,
+    "java-jdbc": 1,
+    "java-hibernate": 1,
+    "cs-dapper": 1,
+    "cs-efcore": 1,
+    "py-psycopg": 1,
+    "py-sqlalchemy": 2,
+    "node-pg": 1,
+    "node-prisma": 2
+   }
+  },
+  "naive": {
+   "statements": {
+    "go-gorm": 1,
+    "java-hibernate": 6,
+    "cs-efcore": 1,
+    "py-sqlalchemy": 6,
+    "node-prisma": 1
+   },
+   "books_total": {
+    "go-gorm": 0,
+    "java-hibernate": 15,
+    "cs-efcore": 0,
+    "py-sqlalchemy": 15,
+    "node-prisma": null
+   },
+   "prisma_compile_error": "TS2339",
+   "prisma_runtime_error": "TypeError"
+  },
+  "update": {
+   "statements": {
+    "go-gorm": 2,
+    "java-hibernate": 2,
+    "cs-efcore": 2,
+    "py-sqlalchemy": 2,
+    "node-prisma": 1
+   },
+   "set_columns": {
+    "go-gorm": 2,
+    "java-hibernate": 2,
+    "cs-efcore": 1,
+    "py-sqlalchemy": 1,
+    "node-prisma": 1
+   }
+  },
+  "batch": {
+   "persisted": {
+    "go-pgx": 2,
+    "go-gorm": 0,
+    "java-jdbc": 2,
+    "java-hibernate": 0,
+    "cs-dapper": 2,
+    "cs-efcore": 0,
+    "py-psycopg": 0,
+    "py-sqlalchemy": 0,
+    "node-pg": 2,
+    "node-prisma": 0
+   },
+   "error_code": {
+    "go-pgx": "23505",
+    "go-gorm": "23505",
+    "java-jdbc": "23505",
+    "java-hibernate": "23505",
+    "cs-dapper": "23505",
+    "cs-efcore": "23505",
+    "py-psycopg": "23505",
+    "py-sqlalchemy": "23505",
+    "node-pg": "23505",
+    "node-prisma": "P2002"
+   },
+   "insert_statements": {
+    "go-pgx": 3,
+    "go-gorm": 1,
+    "java-jdbc": 3,
+    "java-hibernate": 3,
+    "cs-dapper": 3,
+    "cs-efcore": 3,
+    "py-psycopg": 3,
+    "py-sqlalchemy": 1,
+    "node-pg": 3,
+    "node-prisma": 1
+   }
+  },
+  "untyped": {
+   "big_type": {
+    "go-pgx": "int64",
+    "go-gorm": "int64",
+    "java-jdbc": "java.lang.Long",
+    "java-hibernate": "java.lang.Long",
+    "cs-dapper": "System.Int64",
+    "cs-efcore": null,
+    "py-psycopg": "builtins.int",
+    "py-sqlalchemy": "builtins.int",
+    "node-pg": "string",
+    "node-prisma": "bigint"
+   },
+   "big_exact": {
+    "go-pgx": true,
+    "go-gorm": true,
+    "java-jdbc": true,
+    "java-hibernate": true,
+    "cs-dapper": true,
+    "cs-efcore": null,
+    "py-psycopg": true,
+    "py-sqlalchemy": true,
+    "node-pg": true,
+    "node-prisma": true
+   },
+   "amount_type": {
+    "go-pgx": "pgtype.Numeric",
+    "go-gorm": "string",
+    "java-jdbc": "java.math.BigDecimal",
+    "java-hibernate": "java.math.BigDecimal",
+    "cs-dapper": "System.Decimal",
+    "cs-efcore": null,
+    "py-psycopg": "decimal.Decimal",
+    "py-sqlalchemy": "decimal.Decimal",
+    "node-pg": "string",
+    "node-prisma": "Decimal"
+   }
+  }
+ },
+ "revision_stage1_probe": {
+  "written": "2026-10-19, после первого прогона, до сессий.",
+  "reason": [
+   "batch: у Prisma стенд насчитал 0 операторов INSERT — ошибка классификатора, а не гипотезы: Prisma пишет INSERT INTO \"public\".\"tag\", регулярное выражение ждало tag без схемы. Исправлено (схема допускается); в журнале один многострочный INSERT ... VALUES ($1), ($2), ($3), как и предполагалось — гипотеза 1 не меняется.",
+   "untyped: GORM при Raw(...).Scan(&map[string]any) отдаёт numeric как float64, а не string — гипотеза была неверна: точная десятичная дробь молча становится двоичной.",
+   "untyped: у Prisma имя класса Decimal в сборке минифицировано (Decimal2); приложение теперь узнаёт его через Prisma.Decimal.isDecimal и пишет Prisma.Decimal."
+  ],
+  "checks": {
+   "untyped": {
+    "big_type": {
+     "go-pgx": "int64",
+     "go-gorm": "int64",
+     "java-jdbc": "java.lang.Long",
+     "java-hibernate": "java.lang.Long",
+     "cs-dapper": "System.Int64",
+     "cs-efcore": null,
+     "py-psycopg": "builtins.int",
+     "py-sqlalchemy": "builtins.int",
+     "node-pg": "string",
+     "node-prisma": "bigint"
+    },
+    "big_exact": {
+     "go-pgx": true,
+     "go-gorm": true,
+     "java-jdbc": true,
+     "java-hibernate": true,
+     "cs-dapper": true,
+     "cs-efcore": null,
+     "py-psycopg": true,
+     "py-sqlalchemy": true,
+     "node-pg": true,
+     "node-prisma": true
+    },
+    "amount_type": {
+     "go-pgx": "pgtype.Numeric",
+     "go-gorm": "float64",
+     "java-jdbc": "java.math.BigDecimal",
+     "java-hibernate": "java.math.BigDecimal",
+     "cs-dapper": "System.Decimal",
+     "cs-efcore": null,
+     "py-psycopg": "decimal.Decimal",
+     "py-sqlalchemy": "decimal.Decimal",
+     "node-pg": "string",
+     "node-prisma": "Prisma.Decimal"
+    }
+   }
+  }
+ },
+ "revision_stage2_review": {
+  "written": "2026-10-20, после рецензии, до первого запуска переписанных приложений.",
+  "reason": [
+   "Рецензия: сырой SQL группировал книги по имени автора, а имя не уникально — два тёзки слились бы в одного, и контроль это пропустил бы на данных с уникальными именами. В схему добавлены тёзка пятого автора (id 6, своя тройка книг) и автор без книг (id 7); все приложения группируют по id, эталон сравнения содержит id автора и книг. Сырой SQL — LEFT JOIN, Hibernate — left join fetch; отдельный сценарий list_inner показывает, что join fetch — внутреннее соединение и теряет автора без книг.",
+   "Рецензия: атомарность была приписана ORM целиком, хотя механизмов три — отдельные операторы в autocommit, операторы в общей транзакции, один многострочный INSERT. Граница теперь определяется по журналу базы: был ли BEGIN между маркерами сценария (transaction); для сырого SQL добавлены контрольные варианты batch_tx (три вставки в явной транзакции) и batch_multirow (один многострочный INSERT без транзакции); batch_ok — успешная запись без дубликата.",
+   "Рецензия: Updates в GORM пишет все ненулевые поля структуры и не устраняет перезапись. Добавлен сценарий update_column — Model(...).Update(\"name\", ...); у update проверяются итоговые значения строки (after_ok).",
+   "Рецензия: потерянное обновление было объяснено логически. Новая ось concurrency: два писателя (два EntityManager, DbContext, Session, две структуры GORM) загрузили одного автора, первый меняет имя, второй — биографию; затем то же с версией строки — @Version в Hibernate, [Timestamp] (xmin) в EF Core, version_id_col в SQLAlchemy; у GORM (только отдельный плагин) и Prisma встроенной версии нет.",
+   "Число авторов теперь 7, книг 18: N+1 у Hibernate и SQLAlchemy — 1 + 7 = 8 запросов. Сводки сессий 1–2 сняты при прежнем наборе и удаляются; нужны две новые сессии."
+  ],
+  "checks": {
+   "control": {
+    "probe_statements": {
+     "go-pgx": 2,
+     "go-gorm": 2,
+     "java-jdbc": 2,
+     "java-hibernate": 2,
+     "cs-dapper": 2,
+     "cs-efcore": 2,
+     "py-psycopg": 2,
+     "py-sqlalchemy": 2,
+     "node-pg": 2,
+     "node-prisma": 2
+    },
+    "list_authors": {
+     "go-pgx": 7,
+     "go-gorm": 7,
+     "java-jdbc": 7,
+     "java-hibernate": 7,
+     "cs-dapper": 7,
+     "cs-efcore": 7,
+     "py-psycopg": 7,
+     "py-sqlalchemy": 7,
+     "node-pg": 7,
+     "node-prisma": 7
+    },
+    "list_books_total": {
+     "go-pgx": 18,
+     "go-gorm": 18,
+     "java-jdbc": 18,
+     "java-hibernate": 18,
+     "cs-dapper": 18,
+     "cs-efcore": 18,
+     "py-psycopg": 18,
+     "py-sqlalchemy": 18,
+     "node-pg": 18,
+     "node-prisma": 18
+    },
+    "list_digest_matches_seed": true
+   },
+   "list": {
+    "statements": {
+     "go-pgx": 1,
+     "go-gorm": 2,
+     "java-jdbc": 1,
+     "java-hibernate": 1,
+     "cs-dapper": 1,
+     "cs-efcore": 1,
+     "py-psycopg": 1,
+     "py-sqlalchemy": 2,
+     "node-pg": 1,
+     "node-prisma": 2
+    },
+    "hibernate_inner_join_fetch_authors": 6
+   },
+   "naive": {
+    "statements": {
+     "go-gorm": 1,
+     "java-hibernate": 8,
+     "cs-efcore": 1,
+     "py-sqlalchemy": 8,
+     "node-prisma": 1
+    },
+    "books_total": {
+     "go-gorm": 0,
+     "java-hibernate": 18,
+     "cs-efcore": 0,
+     "py-sqlalchemy": 18,
+     "node-prisma": null
+    },
+    "prisma_compile_error": "TS2339",
+    "prisma_runtime_error": "TypeError"
+   },
+   "update": {
+    "statements": {
+     "go-gorm": 2,
+     "java-hibernate": 2,
+     "cs-efcore": 2,
+     "py-sqlalchemy": 2,
+     "node-prisma": 1
+    },
+    "set_columns": {
+     "go-gorm": 2,
+     "java-hibernate": 2,
+     "cs-efcore": 1,
+     "py-sqlalchemy": 1,
+     "node-prisma": 1
+    },
+    "after_ok": {
+     "go-gorm": true,
+     "java-hibernate": true,
+     "cs-efcore": true,
+     "py-sqlalchemy": true,
+     "node-prisma": true
+    },
+    "gorm_update_column_set_columns": 1,
+    "gorm_update_column_after_ok": true
+   },
+   "concurrency": {
+    "lost_update_name_kept": {
+     "go-gorm": false,
+     "java-hibernate": false,
+     "cs-efcore": true,
+     "py-sqlalchemy": true,
+     "node-prisma": true
+    },
+    "lost_update_bio_kept": {
+     "go-gorm": true,
+     "java-hibernate": true,
+     "cs-efcore": true,
+     "py-sqlalchemy": true,
+     "node-prisma": true
+    },
+    "version_supported": {
+     "go-gorm": false,
+     "java-hibernate": true,
+     "cs-efcore": true,
+     "py-sqlalchemy": true,
+     "node-prisma": false
+    },
+    "version_conflict_detected": {
+     "go-gorm": null,
+     "java-hibernate": true,
+     "cs-efcore": true,
+     "py-sqlalchemy": true,
+     "node-prisma": null
+    },
+    "version_first_kept_second_rejected": {
+     "go-gorm": null,
+     "java-hibernate": true,
+     "cs-efcore": true,
+     "py-sqlalchemy": true,
+     "node-prisma": null
+    }
+   },
+   "batch": {
+    "persisted": {
+     "go-pgx": 2,
+     "go-gorm": 0,
+     "java-jdbc": 2,
+     "java-hibernate": 0,
+     "cs-dapper": 2,
+     "cs-efcore": 0,
+     "py-psycopg": 0,
+     "py-sqlalchemy": 0,
+     "node-pg": 2,
+     "node-prisma": 0
+    },
+    "error_code": {
+     "go-pgx": "23505",
+     "go-gorm": "23505",
+     "java-jdbc": "23505",
+     "java-hibernate": "23505",
+     "cs-dapper": "23505",
+     "cs-efcore": "23505",
+     "py-psycopg": "23505",
+     "py-sqlalchemy": "23505",
+     "node-pg": "23505",
+     "node-prisma": "P2002"
+    },
+    "insert_statements": {
+     "go-pgx": 3,
+     "go-gorm": 1,
+     "java-jdbc": 3,
+     "java-hibernate": 3,
+     "cs-dapper": 3,
+     "cs-efcore": 3,
+     "py-psycopg": 3,
+     "py-sqlalchemy": 1,
+     "node-pg": 3,
+     "node-prisma": 1
+    },
+    "transaction": {
+     "go-pgx": false,
+     "go-gorm": true,
+     "java-jdbc": false,
+     "java-hibernate": true,
+     "cs-dapper": false,
+     "cs-efcore": true,
+     "py-psycopg": true,
+     "py-sqlalchemy": true,
+     "node-pg": false,
+     "node-prisma": false
+    },
+    "ok_persisted": {
+     "go-pgx": 3,
+     "go-gorm": 3,
+     "java-jdbc": 3,
+     "java-hibernate": 3,
+     "cs-dapper": 3,
+     "cs-efcore": 3,
+     "py-psycopg": 3,
+     "py-sqlalchemy": 3,
+     "node-pg": 3,
+     "node-prisma": 3
+    },
+    "batch_tx": {
+     "go-pgx": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 3,
+      "transaction": true
+     },
+     "java-jdbc": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 3,
+      "transaction": true
+     },
+     "cs-dapper": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 3,
+      "transaction": true
+     },
+     "py-psycopg": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 3,
+      "transaction": true
+     },
+     "node-pg": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 3,
+      "transaction": true
+     }
+    },
+    "batch_multirow": {
+     "go-pgx": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 1,
+      "transaction": false
+     },
+     "java-jdbc": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 1,
+      "transaction": false
+     },
+     "cs-dapper": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 1,
+      "transaction": false
+     },
+     "py-psycopg": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 1,
+      "transaction": false
+     },
+     "node-pg": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 1,
+      "transaction": false
+     }
+    }
+   }
+  }
+ },
+ "revision_stage3_review2": {
+  "written": "2026-10-20, после второй рецензии, до прогона нового набора.",
+  "reason": [
+   "Рецензия: проверка конфликта версии засчитывала любое исключение второго писателя. Теперь приложения отдают цепочку классов исключения и причин, стенд узнаёт механизм — OptimisticLockException или StaleObjectStateException в цепочке Hibernate (на коммите сверху RollbackException), DbUpdateConcurrencyException у EF Core, StaleDataError у SQLAlchemy; посторонняя ошибка останавливает прогон. Отрицательный контроль: та же запись через соединение к закрытому порту — ошибка должна быть, но не конфликт версии (connection_error_not_conflict); контроли классификатора на подставных цепочках (classifier_controls_ok).",
+   "Рецензия: BEGIN засчитывался по временному окну, без соединения: служебное соединение (маркеры SQLAlchemy, aux у psycopg) могло дать ложное «транзакция есть». Теперь состояние явного блока ведётся по PID через весь журнал (BEGIN/START TRANSACTION открывает, COMMIT/ROLLBACK/END закрывает), и для каждого INSERT берётся состояние его соединения; ключ переименован в explicit_begin — «явный BEGIN у соединения записи», а не «есть ли транзакция». Контроли разбора в pgx: BEGIN только у служебного соединения внутри окна — False; блок открыт соединением записи до начального маркера — True.",
+   "Предсказания для прежних сценариев не меняются: при разборе по соединению ожидаются те же значения. Сводки сессий сняты при прежнем наборе и удаляются."
+  ],
+  "checks": {
+   "concurrency": {
+    "lost_update_name_kept": {
+     "go-gorm": false,
+     "java-hibernate": false,
+     "cs-efcore": true,
+     "py-sqlalchemy": true,
+     "node-prisma": true
+    },
+    "lost_update_bio_kept": {
+     "go-gorm": true,
+     "java-hibernate": true,
+     "cs-efcore": true,
+     "py-sqlalchemy": true,
+     "node-prisma": true
+    },
+    "version_supported": {
+     "go-gorm": false,
+     "java-hibernate": true,
+     "cs-efcore": true,
+     "py-sqlalchemy": true,
+     "node-prisma": false
+    },
+    "version_conflict_detected": {
+     "go-gorm": null,
+     "java-hibernate": true,
+     "cs-efcore": true,
+     "py-sqlalchemy": true,
+     "node-prisma": null
+    },
+    "version_first_kept_second_rejected": {
+     "go-gorm": null,
+     "java-hibernate": true,
+     "cs-efcore": true,
+     "py-sqlalchemy": true,
+     "node-prisma": null
+    },
+    "connection_error_not_conflict": {
+     "go-gorm": null,
+     "java-hibernate": true,
+     "cs-efcore": true,
+     "py-sqlalchemy": true,
+     "node-prisma": null
+    },
+    "classifier_controls_ok": true
+   },
+   "batch": {
+    "persisted": {
+     "go-pgx": 2,
+     "go-gorm": 0,
+     "java-jdbc": 2,
+     "java-hibernate": 0,
+     "cs-dapper": 2,
+     "cs-efcore": 0,
+     "py-psycopg": 0,
+     "py-sqlalchemy": 0,
+     "node-pg": 2,
+     "node-prisma": 0
+    },
+    "error_code": {
+     "go-pgx": "23505",
+     "go-gorm": "23505",
+     "java-jdbc": "23505",
+     "java-hibernate": "23505",
+     "cs-dapper": "23505",
+     "cs-efcore": "23505",
+     "py-psycopg": "23505",
+     "py-sqlalchemy": "23505",
+     "node-pg": "23505",
+     "node-prisma": "P2002"
+    },
+    "insert_statements": {
+     "go-pgx": 3,
+     "go-gorm": 1,
+     "java-jdbc": 3,
+     "java-hibernate": 3,
+     "cs-dapper": 3,
+     "cs-efcore": 3,
+     "py-psycopg": 3,
+     "py-sqlalchemy": 1,
+     "node-pg": 3,
+     "node-prisma": 1
+    },
+    "ok_persisted": {
+     "go-pgx": 3,
+     "go-gorm": 3,
+     "java-jdbc": 3,
+     "java-hibernate": 3,
+     "cs-dapper": 3,
+     "cs-efcore": 3,
+     "py-psycopg": 3,
+     "py-sqlalchemy": 3,
+     "node-pg": 3,
+     "node-prisma": 3
+    },
+    "batch_tx": {
+     "go-pgx": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 3,
+      "explicit_begin": true
+     },
+     "java-jdbc": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 3,
+      "explicit_begin": true
+     },
+     "cs-dapper": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 3,
+      "explicit_begin": true
+     },
+     "py-psycopg": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 3,
+      "explicit_begin": true
+     },
+     "node-pg": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 3,
+      "explicit_begin": true
+     }
+    },
+    "batch_multirow": {
+     "go-pgx": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 1,
+      "explicit_begin": false
+     },
+     "java-jdbc": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 1,
+      "explicit_begin": false
+     },
+     "cs-dapper": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 1,
+      "explicit_begin": false
+     },
+     "py-psycopg": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 1,
+      "explicit_begin": false
+     },
+     "node-pg": {
+      "persisted": 0,
+      "error_code": "23505",
+      "insert_statements": 1,
+      "explicit_begin": false
+     }
+    },
+    "explicit_begin": {
+     "go-pgx": false,
+     "go-gorm": true,
+     "java-jdbc": false,
+     "java-hibernate": true,
+     "cs-dapper": false,
+     "cs-efcore": true,
+     "py-psycopg": true,
+     "py-sqlalchemy": true,
+     "node-pg": false,
+     "node-prisma": false
+    },
+    "begin_controls": {
+     "batch_foreign_begin": false,
+     "batch_tx_before_marker": true
+    }
+   }
+  }
+ }
+}
