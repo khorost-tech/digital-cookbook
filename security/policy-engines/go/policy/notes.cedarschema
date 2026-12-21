@@ -1,0 +1,15 @@
+entity Role;
+entity User in [Role] {
+	tenant: String,
+	dept: String,
+};
+entity Note {
+	owner: User,
+	tenant: String,
+	dept: String,
+};
+action "read", "edit", "delete" appliesTo {
+	principal: User,
+	resource: Note,
+	context: { hour: Long },
+};

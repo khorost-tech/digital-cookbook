@@ -1,0 +1,158 @@
+{
+ "session": "20261014T091420Z",
+ "published": {
+  "checks": {
+   "controls": {
+    "actual": {
+     "bundle_loaded": true,
+     "corpus": 160,
+     "opa_server_up": true,
+     "reference_allow": 20
+    },
+    "outcome": "match"
+   },
+   "equivalence": {
+    "actual": {
+     "casbin": {
+      "agree": 160,
+      "of": 160
+     },
+     "cedar": {
+      "agree": 160,
+      "of": 160
+     },
+     "opa_sdk": {
+      "agree": 160,
+      "of": 160
+     },
+     "opa_server": {
+      "agree": 160,
+      "of": 160
+     }
+    },
+    "outcome": "match"
+   },
+   "latency": {
+    "actual": {
+     "libraries_p50_under_200us": true,
+     "library_faster_than_http": true
+    },
+    "outcome": "match",
+    "p50_us~": {
+     "casbin": 5,
+     "cedar": 0.959,
+     "opa_sdk": 8.959,
+     "opa_server": 205
+    },
+    "p99_us~": {
+     "casbin": 20.708,
+     "cedar": 5.458,
+     "opa_sdk": 149.542,
+     "opa_server": 1258.583
+    }
+   },
+   "freshness": {
+    "actual": {
+     "bundle_flip_within_poll": true,
+     "bundle_plus_cache_adds_up": true,
+     "cache_flip_at_ttl": true,
+     "push_flip_within_200ms": true,
+     "recovers_after_source_back": true,
+     "source_down_serves_stale": true
+    },
+    "outcome": "match",
+    "flip_ms~": {
+     "after_source_back": 1203,
+     "bundle": 2150,
+     "bundle_direct": 2249,
+     "bundle_with_cache": 3032,
+     "cache": 3050,
+     "push": 0
+    }
+   },
+   "failure": {
+    "actual": {
+     "closed": {
+      "allowed": 0,
+      "errors": 160,
+      "legit_denied": 20
+     },
+     "hang_bounded_by_timeout": true,
+     "open": {
+      "allowed": 160,
+      "errors": 160,
+      "forbidden_allowed": 140
+     }
+    },
+    "outcome": "match",
+    "decide_ms~": [
+     201,
+     204,
+     201,
+     201,
+     204,
+     204,
+     201,
+     202,
+     200,
+     200,
+     202,
+     203,
+     200,
+     201,
+     203,
+     204,
+     200,
+     200,
+     204,
+     204
+    ]
+   },
+   "authoring": {
+    "actual": {
+     "casbin_typo": {
+      "allowed": 0,
+      "errors": 160
+     },
+     "cedar_typo": {
+      "cross_tenant_allowed": 12,
+      "mismatches": 12,
+      "requests_with_errors": 160
+     },
+     "cedar_typo_validated": {
+      "rejected": true
+     },
+     "cedar_validated_control": {
+      "rejected": false
+     },
+     "rego_schema_control": {
+      "compiled": true
+     },
+     "rego_typo": {
+      "compiled": true,
+      "cross_tenant_allowed": 12,
+      "mismatches": 12
+     },
+     "rego_typo_schema": {
+      "compiled": false
+     }
+    },
+    "outcome": "match",
+    "cedar_typo_validated_error~": "for policy `policy5`, attribute `tenat` on entity type `User` not found",
+    "rego_typo_schema_error~": "bundle activation failed: 1 error occurred: notes.rego:9: rego_type_error: undefined ref: input.subject.tenat\n\tinput.subject.tenat\n\t              ^\n\t              have: \"tenat\"\n\t              want (one of): [\"dept\" \"id\" \"tenant\"]"
+   },
+   "input_contract": {
+    "actual": {
+     "casbin_allowed": 0,
+     "cases": 2,
+     "cedar_allowed": 2,
+     "cedar_errors_fail_closed_allowed": 0,
+     "cedar_requests_with_errors": 2,
+     "opa_schema_compiled_allowed": 2,
+     "pep_validated_allowed": 0
+    },
+    "outcome": "match"
+   }
+  }
+ }
+}

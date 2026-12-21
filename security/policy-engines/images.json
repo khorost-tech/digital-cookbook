@@ -1,0 +1,14 @@
+{
+  "golang": {
+    "ref": "golang:1.27",
+    "digest": "sha256:e432b43af23a9328d56a7c499be0476810aa344acbcf65fc7c455d4ff5a40602"
+  },
+  "busybox": {
+    "ref": "busybox:1.37.0",
+    "digest": "sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e"
+  },
+  "opa": {
+    "ref": "openpolicyagent/opa:1.21.1-static",
+    "digest": "sha256:4675ab04ad1627f74741d2d9c5142698c79e18b7b09f192587d31d6dba20838e"
+  }
+}

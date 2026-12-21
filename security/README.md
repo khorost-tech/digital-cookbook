@@ -12,6 +12,7 @@
 | [`vault/`](vault/) | Vault 2.1 на практике: где остаётся секрет из env и слоя образа, версии KV, креды PostgreSQL с lease и отзывом при открытом соединении, transit с ротацией ключа, AppRole, Kubernetes auth против JWT auth при удалённом ServiceAccount, Vault Agent и приложение, которое не перечитывает креды | [статья](https://khorost.tech/security/backend-secrets-vault/) |
 | [`untrusted-input/`](untrusted-input/) | Недоверенный ввод: инвентаризация источников, обнаружение тихого повреждения данных и трёхролевой конвейер обработки файлов с изоляцией | [статья](https://khorost.tech/security/vendored-dependencies-blind-spot/) |
 | [`authz-models/`](authz-models/) | RBAC, ABAC и ReBAC на одних сценариях, забытая проверка против RLS, изоляция арендаторов в PostgreSQL и настройка сессии в пуле | [статья](https://khorost.tech/security/authz-models-rbac-abac-rebac/) |
+| [`policy-engines/`](policy-engines/) | Одна политика на OPA, Casbin и Cedar: совпадение с эталоном, задержка библиотеки и сервера, свежесть при bundle, push и кеше, отказ PDP, опечатка в политике со схемой и без | 🔜 скоро |
 
 ---
 

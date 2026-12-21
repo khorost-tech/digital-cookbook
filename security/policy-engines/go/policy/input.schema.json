@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subject",
+    "resource",
+    "action",
+    "hour"
+  ],
+  "properties": {
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "tenant": {
+          "type": "string"
+        },
+        "dept": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "tenant",
+        "dept"
+      ]
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "tenant": {
+          "type": "string"
+        },
+        "dept": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "owner",
+        "tenant",
+        "dept"
+      ]
+    },
+    "action": {
+      "type": "string"
+    },
+    "hour": {
+      "type": "integer"
+    }
+  }
+}

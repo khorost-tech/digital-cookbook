@@ -1,0 +1,144 @@
+{
+  "written": "2026-10-13, до первого прогона",
+  "scope": "Одна политика доступа к заметкам (роль из данных движка, атрибуты субъекта и ресурса, час запроса) на OPA/Rego, Casbin и Cedar: совпадение решений с эталоном, задержка библиотеки и сервера рядом, свежесть данных при bundle, push и кеше решений, поведение PEP при недоступном PDP, опечатка в политике со схемой и без. Только защитные правила.",
+  "versions": "OPA 1.21.1 (Go SDK и сервер), Casbin v3.10.0, cedar-go v1.8.0 (валидатор — экспериментальный пакет x/exp/schema/validate)",
+  "corpus": "4 пользователя × 5 заметок × 4 действия (read, edit, delete, export_all) × 2 часа (12, 23) = 160 запросов; эталон — бизнес-правило из стенда security/authz-models: другой арендатор — запрет, правка вне 9–19 — запрет, читать — владелец или admin, править — владелец или editor своего отдела, удалять — admin. Разрешено эталоном 20 запросов.",
+  "checks": {
+    "controls": {
+      "corpus": 160,
+      "reference_allow": 20,
+      "opa_server_up": true,
+      "bundle_loaded": true
+    },
+    "equivalence": {
+      "opa_sdk": {"agree": 160, "of": 160},
+      "opa_server": {"agree": 160, "of": 160},
+      "casbin": {"agree": 160, "of": 160},
+      "cedar": {"agree": 160, "of": 160}
+    },
+    "latency": {
+      "libraries_p50_under_200us": true,
+      "library_faster_than_http": true
+    },
+    "freshness": {
+      "bundle_flip_within_poll": true,
+      "push_flip_within_200ms": true,
+      "cache_flip_at_ttl": true
+    },
+    "failure": {
+      "closed": {"allowed": 0, "legit_denied": 20, "errors": 160},
+      "open": {"allowed": 160, "forbidden_allowed": 140, "errors": 160},
+      "hang_bounded_by_timeout": true
+    },
+    "authoring": {
+      "rego_typo": {"compiled": true, "mismatches": 12, "cross_tenant_allowed": 12},
+      "rego_typo_schema": {"compiled": false},
+      "cedar_typo": {"mismatches": 12, "cross_tenant_allowed": 12, "requests_with_errors": 160},
+      "cedar_typo_validated": {"rejected": true},
+      "casbin_typo": {"errors": 160, "allowed": 0}
+    }
+  },
+  "hypothesis": {
+    "equivalence": "правильно записанная политика на всех четырёх путях (OPA SDK, OPA-сервер, Casbin, Cedar) решает 160 из 160 как эталон",
+    "latency": "решение библиотекой в процессе — p50 меньше 200 мкс у всех трёх; запрос к OPA-серверу по HTTP в той же сети Docker медленнее самой медленной библиотеки по p50",
+    "freshness": "отзыв роли admin у carol: при bundle с опросом 2–4 с решение меняется позже нуля и не позже 5 с; при push данных в OPA-сервер — не позже 200 мс; PEP с кешем решений на 3 с, заполненным перед отзывом, отдаёт старое «можно» от 2 до 3,3 с",
+    "failure": "PDP недоступен (порт закрыт): fail-closed отклоняет все 160, в том числе 20 разрешённых эталоном; fail-open пропускает все 160, в том числе 140 запрещённых; PDP принимает соединение и молчит — с тайм-аутом клиента 200 мс каждое решение занимает от 200 до 400 мс",
+    "authoring": "опечатка tenat вместо tenant в запрещающем правиле: Rego без схемы компилируется, правило молча не срабатывает — 12 запросов к чужому арендатору разрешены; с JSON-схемой input та же политика не компилируется; Cedar без валидации — ошибка вычисления пропускает forbid, те же 12 разрешены, ошибки в диагностике всех 160 запросов; валидатор по схеме отклоняет политику; Casbin — ошибка Enforce на всех 160, ни одного разрешения"
+  },
+  "nondeterministic": [
+    "p50_us~",
+    "p99_us~",
+    "flip_ms~",
+    "decide_ms~"
+  ],
+  "sessions": "две FRESH=1; Go-кеши общие, рабочие каталоги и контейнеры OPA новые",
+  "revision_after_probe": {
+    "written": "2026-10-13, после пробы, до сессии 1",
+    "observed": "проба: все проверки совпали, кроме rego_typo_schema — политика с опечаткой компилировалась. Причина в обвязке, не в OPA: схема лежала под schema.input с аннотацией METADATA, а глобальную схему input компилятор берёт под корнем schema (ast.SchemaRootRef), как opa check --schema с одним файлом; opa check 1.21.1 ту же опечатку отклонил (undefined ref: input.subject.tenat). После исправления обвязки — не компилируется, как в гипотезе.",
+    "change": "к проверкам схемы добавлены контроли: правильная политика компилируется с той же схемой Rego и проходит валидатор Cedar",
+    "checks": {
+      "authoring": {
+        "rego_typo": {
+          "compiled": true,
+          "mismatches": 12,
+          "cross_tenant_allowed": 12
+        },
+        "rego_typo_schema": {
+          "compiled": false
+        },
+        "cedar_typo": {
+          "mismatches": 12,
+          "cross_tenant_allowed": 12,
+          "requests_with_errors": 160
+        },
+        "cedar_typo_validated": {
+          "rejected": true
+        },
+        "casbin_typo": {
+          "errors": 160,
+          "allowed": 0
+        },
+        "rego_schema_control": {
+          "compiled": true
+        },
+        "cedar_validated_control": {
+          "rejected": false
+        }
+      }
+    }
+  },
+  "revision_review": {
+    "written": "2026-10-14, до прогона",
+    "reason": "Рецензия: опыт показывал только успешную доставку bundle; при недоступном источнике PDP продолжает отвечать по старым данным, и транспортный fail-closed этого не замечает; задержки bundle и кеша решений складываются — кеш может заново сохранить старое разрешение перед обновлением PDP.",
+    "change": "в freshness: источник bundle отвечает 503 после отзыва — через 6 с (больше максимального интервала опроса 4 с) решение OPA всё ещё старое; после возврата источника — меняется в пределах интервала опроса; кеш решений на 3 с перед opa-bundle — отзыв виден позже, чем у самого OPA, но не позже чем на TTL",
+    "checks": {
+      "freshness": {
+        "bundle_flip_within_poll": true,
+        "push_flip_within_200ms": true,
+        "cache_flip_at_ttl": true,
+        "source_down_serves_stale": true,
+        "recovers_after_source_back": true,
+        "bundle_plus_cache_adds_up": true
+      }
+    }
+  },
+  "revision_review2": {
+    "written": "2026-10-14, до прогона",
+    "reason": "Рецензия: правильная политика и проверка по схеме не защищают от неполного запроса. carol (admin t2) читает n1 из t1 без атрибута tenant у субъекта: OPA с политикой, скомпилированной по схеме, разрешает (сравнение с отсутствующим полем — undefined, deny не срабатывает), Cedar — Allow с ошибкой в диагностике (forbid с ошибкой пропускается); обвязка Cedar возвращала nil вместо ошибки, и fail-closed её не видел. В JSON-схеме не было required у вложенных полей — но схема проверяет политику, а не фактический вход.",
+    "change": "в схеме input — required у subject и resource; новая проверка input_contract: два запроса без tenant (у субъекта и у ресурса) — решение каждого движка как есть, PEP с проверкой обязательных атрибутов до решения, Cedar с ошибкой диагностики как отказом (обвязка Cedar теперь возвращает ошибку, если в диагностике есть ошибки)",
+    "checks": {
+      "input_contract": {
+        "cases": 2,
+        "opa_schema_compiled_allowed": 2,
+        "cedar_allowed": 2,
+        "cedar_requests_with_errors": 2,
+        "casbin_allowed": 0,
+        "pep_validated_allowed": 0,
+        "cedar_errors_fail_closed_allowed": 0
+      }
+    },
+    "hypothesis": "без tenant OPA (политика скомпилирована по схеме с required) разрешает оба запроса — схема не проверяет вход; Cedar разрешает оба и сообщает ошибку в диагностике каждого; Casbin отказывает в обоих — у структуры поле есть и пусто, пустая строка не равна t1; PEP, который проверяет обязательные атрибуты до решения, отклоняет оба; Cedar с ошибкой диагностики как отказом — тоже оба"
+  },
+  "revision_review3": {
+    "written": "2026-10-14, до прогона",
+    "reason": "Рецензия: счётчик cedar_errors_fail_closed_allowed брал err от предыдущего прямого вызова Cedar, поэтому PEP, ошибочно разрешающий при ошибке, не был бы замечен (проверено рецензентом подменой: показатель остался 0). pep_validated_allowed считался не через PEP, а условием в коде оси. Нет положительного контроля — «отказывать всем» тоже прошло бы. Текст обещал отказ без каждого обязательного атрибута, а стенд удалял только tenant.",
+    "change": "разрешения через PEP считаются только по возвращённому решению; проверка входа — функция PEP (проверка, затем решение OPA), прогон по семи запросам без одного из обязательных атрибутов (id, tenant, dept у субъекта; id, owner, tenant, dept у ресурса) на основе разрешённого эталоном запроса carol читает n4; положительный контроль — тот же полный запрос проходит PEP с проверкой входа (OPA) и PEP поверх Cedar",
+    "checks": {
+      "input_contract": {
+        "cases": 2,
+        "opa_schema_compiled_allowed": 2,
+        "cedar_allowed": 2,
+        "cedar_requests_with_errors": 2,
+        "casbin_allowed": 0,
+        "pep_validated_allowed": 0,
+        "cedar_errors_fail_closed_allowed": 0,
+        "missing_attribute_cases": 7,
+        "complete_request_allowed": {
+          "opa_validated_pep": true,
+          "cedar_pep": true
+        }
+      }
+    },
+    "hypothesis": "PEP с проверкой входа отклоняет все 7 неполных запросов, хотя полный разрешён; Cedar через PEP при ошибке диагностики не разрешает ни один из двух неполных; полный разрешённый запрос проходит оба PEP; поля по tenant — как в revision_review2"
+  }
+}

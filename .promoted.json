@@ -548,6 +548,9 @@
     "security/pixelsmash": [
       "security/pixelsmash-ffmpeg.md"
     ],
+    "security/policy-engines": [
+      "security/authz-policy-engines-opa-casbin-cedar.md"
+    ],
     "security/tls-fundamentals": [
       "security/tls-fundamentals.md"
     ],

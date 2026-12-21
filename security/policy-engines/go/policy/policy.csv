@@ -1,0 +1,6 @@
+p, admin, read
+p, admin, delete
+p, editor, edit
+g, alice, editor
+g, bob, viewer
+g, carol, admin
