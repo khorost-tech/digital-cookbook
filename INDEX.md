@@ -126,7 +126,7 @@
 
 | Пример | Описание | Статья |
 |---|---|---|
-| [`scala/deep-dive`](scala/deep-dive) | Scala 3.9: сервис заказов на JDK-сервере, Cats Effect + http4s и ZIO + ZIO-HTTP; близнецы на Java и Kotlin — что ловит компилятор, размер рантайма, время компиляции, старт и память | 🔜 скоро |
+| [`scala/deep-dive`](scala/deep-dive) | Scala 3.9: сервис заказов на JDK-сервере, Cats Effect + http4s и ZIO + ZIO-HTTP; близнецы на Java и Kotlin — что ловит компилятор, размер рантайма, время компиляции, старт и память | [статья](https://khorost.tech/scala/scala-jvm-and-functional-backend/) |
 
 ## Performance
 

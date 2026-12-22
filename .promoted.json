@@ -519,6 +519,7 @@
       "rust/rust-web-frameworks.md"
     ],
     "scala/deep-dive": [
+      "scala/scala-functional-foundations.md",
       "scala/scala-jvm-and-functional-backend.md"
     ],
     "security/auth": [
