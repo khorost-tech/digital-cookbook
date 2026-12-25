@@ -1,0 +1,10 @@
+# Локальный registry стенда (HTTP, только на этой машине): сюда пушатся
+# образы для подписи; инструменты ходят к нему как registry:5000, docker
+# хоста — как localhost:5005.
+services:
+  registry:
+    image: registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+    ports: ["127.0.0.1:5005:5000"]
+    volumes: [regdata:/var/lib/registry]
+volumes:
+  regdata:

@@ -552,6 +552,9 @@
     "security/policy-engines": [
       "security/authz-policy-engines-opa-casbin-cedar.md"
     ],
+    "security/supply-chain": [
+      "security/backend-supply-chain-sbom-cosign.md"
+    ],
     "security/tls-fundamentals": [
       "security/tls-fundamentals.md"
     ],

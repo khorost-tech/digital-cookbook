@@ -1,0 +1,12 @@
+{
+ "fixtures": {
+  "sbom.jsonl": "5fdd0b1bdddd16464a1ee8a138c9491e49ace42d0f5af3591e7f6d07eebdb904",
+  "scan.jsonl": "a2eb4bc7527a4916ea46ecd4c75badd05352dde2fd4a34ff8e8befcf63c43a74",
+  "sign.jsonl": "c4b685cc791340dd949b4ef251dc747a3e5d441368b470ed077294680adae1af",
+  "pinning.jsonl": "bdcb69ddbcb170d83502e5b53c7f632ea37948c7bfce4073a2ba9172c935f2e2",
+  "provenance.jsonl": "3c24f25a3497b65e4d75effd688903499b20260c5d96a9d953f42bcf58d0aace",
+  "admission.jsonl": "490a697c79e11c4982d5b8e151e458de8c8b81ea3a1f73d458aa3a279c0e3aa8"
+ },
+ "tests": 27,
+ "sabotages": 28
+}

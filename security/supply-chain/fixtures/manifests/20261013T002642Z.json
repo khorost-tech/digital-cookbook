@@ -1,0 +1,318 @@
+{
+ "session": "20261013T002642Z",
+ "published": {
+  "sbom": {
+   "distroless": {
+    "syft_components": 12,
+    "trivy_components": 12,
+    "syft_file_components": 951,
+    "syft_kinds": {
+     "deb": 5,
+     "golang": 7
+    },
+    "trivy_kinds": {
+     "deb": 5,
+     "golang": 7
+    },
+    "go_modules_syft": [
+     "github.com/google/uuid@v1.6.0",
+     "github.com/jackc/pgpassfile@v1.0.0",
+     "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+     "github.com/jackc/pgx/v5@v5.11.0",
+     "golang.org/x/text@v0.29.0"
+    ],
+    "go_modules_trivy": [
+     "github.com/google/uuid@v1.6.0",
+     "github.com/jackc/pgpassfile@v1.0.0",
+     "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+     "github.com/jackc/pgx/v5@v5.11.0",
+     "golang.org/x/text@v0.29.0"
+    ],
+    "go_modules_equal": true,
+    "syft_cdx_equals_spdx": true,
+    "counts_equal": true,
+    "python_generic_only_in_syft": 0,
+    "go_modules_match_gomod": true,
+    "go_modules_gomod": [
+     "github.com/google/uuid@v1.6.0",
+     "github.com/jackc/pgpassfile@v1.0.0",
+     "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+     "github.com/jackc/pgx/v5@v5.11.0",
+     "golang.org/x/text@v0.29.0"
+    ],
+    "outcome": "match"
+   },
+   "debian": {
+    "syft_components": 95,
+    "trivy_components": 95,
+    "syft_file_components": 2989,
+    "syft_kinds": {
+     "deb": 88,
+     "golang": 7
+    },
+    "trivy_kinds": {
+     "deb": 88,
+     "golang": 7
+    },
+    "go_modules_syft": [
+     "github.com/google/uuid@v1.6.0",
+     "github.com/jackc/pgpassfile@v1.0.0",
+     "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+     "github.com/jackc/pgx/v5@v5.11.0",
+     "golang.org/x/text@v0.29.0"
+    ],
+    "go_modules_trivy": [
+     "github.com/google/uuid@v1.6.0",
+     "github.com/jackc/pgpassfile@v1.0.0",
+     "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+     "github.com/jackc/pgx/v5@v5.11.0",
+     "golang.org/x/text@v0.29.0"
+    ],
+    "go_modules_equal": true,
+    "syft_cdx_equals_spdx": true,
+    "counts_equal": true,
+    "python_generic_only_in_syft": 0,
+    "go_modules_match_gomod": true,
+    "go_modules_gomod": [
+     "github.com/google/uuid@v1.6.0",
+     "github.com/jackc/pgpassfile@v1.0.0",
+     "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+     "github.com/jackc/pgx/v5@v5.11.0",
+     "golang.org/x/text@v0.29.0"
+    ],
+    "outcome": "match"
+   },
+   "python": {
+    "syft_components": 126,
+    "trivy_components": 125,
+    "syft_file_components": 3306,
+    "syft_kinds": {
+     "deb": 105,
+     "pypi": 20,
+     "generic": 1
+    },
+    "trivy_kinds": {
+     "deb": 105,
+     "pypi": 20
+    },
+    "go_modules_syft": [],
+    "go_modules_trivy": [],
+    "go_modules_equal": true,
+    "syft_cdx_equals_spdx": true,
+    "counts_equal": false,
+    "python_generic_only_in_syft": 1,
+    "outcome": "match"
+   }
+  },
+  "scan": {
+   "distroless": {
+    "trivy~": 3,
+    "grype~": 2,
+    "both~": 2,
+    "only_trivy~": 1,
+    "only_grype~": 0,
+    "jaccard~": 0.667,
+    "grype_sbom~": 2,
+    "grype_db_built~": "2026-10-12T06:45:22Z",
+    "sets_differ": true,
+    "jaccard_at_least_min": false,
+    "grype_sbom_equals_image": true,
+    "many_findings": false,
+    "examples_only_trivy~": [
+     [
+      "DLA-4792-1",
+      "tzdata"
+     ]
+    ],
+    "examples_only_grype~": [],
+    "outcome": "match"
+   },
+   "debian": {
+    "trivy~": 243,
+    "grype~": 237,
+    "both~": 237,
+    "only_trivy~": 6,
+    "only_grype~": 0,
+    "jaccard~": 0.975,
+    "grype_sbom~": 237,
+    "grype_db_built~": "2026-10-12T06:45:22Z",
+    "sets_differ": true,
+    "jaccard_at_least_min": true,
+    "grype_sbom_equals_image": true,
+    "many_findings": true,
+    "examples_only_trivy~": [
+     [
+      "CVE-2023-45853",
+      "zlib1g"
+     ],
+     [
+      "TEMP-0290435-0B57B5",
+      "tar"
+     ],
+     [
+      "TEMP-0517018-A83CE6",
+      "sysvinit-utils"
+     ],
+     [
+      "TEMP-0628843-DBAD28",
+      "login"
+     ],
+     [
+      "TEMP-0628843-DBAD28",
+      "passwd"
+     ]
+    ],
+    "examples_only_grype~": [],
+    "outcome": "match"
+   },
+   "python": {
+    "trivy~": 287,
+    "grype~": 288,
+    "both~": 280,
+    "only_trivy~": 7,
+    "only_grype~": 8,
+    "jaccard~": 0.949,
+    "grype_sbom~": 288,
+    "grype_db_built~": "2026-10-12T06:45:22Z",
+    "sets_differ": true,
+    "jaccard_at_least_min": true,
+    "grype_sbom_equals_image": true,
+    "many_findings": true,
+    "examples_only_trivy~": [
+     [
+      "CVE-2023-45853",
+      "zlib1g"
+     ],
+     [
+      "CVE-2026-23949",
+      "jaraco.context"
+     ],
+     [
+      "TEMP-0290435-0B57B5",
+      "tar"
+     ],
+     [
+      "TEMP-0517018-A83CE6",
+      "sysvinit-utils"
+     ],
+     [
+      "TEMP-0628843-DBAD28",
+      "login"
+     ]
+    ],
+    "examples_only_grype~": [
+     [
+      "CVE-2025-12781",
+      "python"
+     ],
+     [
+      "CVE-2025-15366",
+      "python"
+     ],
+     [
+      "CVE-2025-15367",
+      "python"
+     ],
+     [
+      "CVE-2026-12345",
+      "python"
+     ],
+     [
+      "CVE-2026-23949",
+      "jaraco-context"
+     ]
+    ],
+    "outcome": "match"
+   }
+  },
+  "sign": {
+   "key": {
+    "by_digest": true,
+    "by_tag": true,
+    "other_key": false,
+    "tag_moved": true,
+    "tag_after_move": false,
+    "digest_after_move": true,
+    "unsigned": false,
+    "errors~": {
+     "other_key": "error during command execution: no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1",
+     "tag_after_move": "error during command execution: no signatures found",
+     "unsigned": "error during command execution: no signatures found"
+    },
+    "outcome": "match"
+   },
+   "keyless": {
+    "right_identity_ok": true,
+    "wrong_identity_rejected": true,
+    "wrong_identity_error~": "failed to verify certificate identity: no matching CertificateIdentity found, last error: expected SAN value to match regex \"^https://github.com/sigstore/cosign/\", got \"keyless@projectsigstore.iam.gserviceaccount.com\"",
+    "outcome": "match"
+   }
+  },
+  "pinning": {
+   "readonly": {
+    "readonly_fails": true,
+    "readonly_error": "main.go:12:2: cannot find module providing package github.com/google/uuid: import lookup disabled by -mod=readonly",
+    "mod_builds": true,
+    "mod_rewrote_gomod": true,
+    "outcome": "match"
+   },
+   "checksum": {
+    "build_fails": true,
+    "checksum_mismatch": true,
+    "error": "verifying github.com/jackc/pgx/v5@v5.11.0: checksum mismatch",
+    "outcome": "match"
+   },
+   "tag": {
+    "tag_digest_changed": true,
+    "old_digest_still_resolves": true,
+    "outcome": "match"
+   }
+  },
+  "provenance": {
+   "buildx": {
+    "predicate_types": [
+     "https://slsa.dev/provenance/v1",
+     "https://spdx.dev/Document"
+    ],
+    "provenance_v1": true,
+    "sbom_spdx": true,
+    "base_digest_in_provenance": true,
+    "builder_digest_in_provenance": true,
+    "sbom_go_modules_match_gomod": true,
+    "sbom_scanner_pinned": false,
+    "sbom_scanner~": [
+     "pkg:docker/docker/buildkit-syft-scanner@stable-1?platform=linux%2Farm64"
+    ],
+    "resolved_dependencies~": [
+     "pkg:docker/docker/buildkit-syft-scanner@stable-1?platform=linux%2Farm64",
+     "pkg:docker/golang@1.27?digest=sha256:e432b43af23a9328d56a7c499be0476810aa344acbcf65fc7c455d4ff5a40602&platform=linux%2Farm64",
+     "pkg:docker/gcr.io/distroless/static-debian12@nonroot?digest=sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab&platform=linux%2Farm64"
+    ],
+    "build_type~": "https://github.com/moby/buildkit/blob/master/docs/attestations/slsa-definitions.md",
+    "outcome": "match"
+   }
+  },
+  "admission": {
+   "volga": {
+    "admitted_signed": true,
+    "admitted_signed_v3": false,
+    "admitted_unsigned": false,
+    "admitted_unsigned_off": true,
+    "admitted_moved_tag": false,
+    "admitted_signed_digest_after_move": true,
+    "signed_rewritten_to_digest": true,
+    "v3_no_sig_tag": true,
+    "v3_rejected_no_signatures": true,
+    "messages~": {
+     "signed": "ttl.sh/cookbook-sec-supply-9b8e11ec-signed:1h@sha256:57587b50d121a4fd6fccac9d2b09abb3662cdbe645ca5d67e33ab47b2982e5d2",
+     "signed_v3": "alidation failed: failed policy: cookbook-sec-supply: spec.containers[0].image\nttl.sh/cookbook-sec-supply-9b8e11ec-signed-v3:1h@sha256:57587b50d121a4fd6fccac9d2b09abb3662cdbe645ca5d67e33ab47b2982e5d2 signature key validation failed for authority authority-0 for ttl.sh/cookbook-sec-supply-9b8e11ec-signed-v3@sha256:57587b50d121a4fd6fccac9d2b09abb3662cdbe645ca5d67e33ab47b2982e5d2: no signatures found",
+     "unsigned": " validation failed: failed policy: cookbook-sec-supply: spec.containers[0].image\nttl.sh/cookbook-sec-supply-9b8e11ec-unsigned:1h@sha256:6b5643e8c17ece946fb45afd07f81c8e6a963b71eac82005db4d18d1ab7ca12b signature key validation failed for authority authority-0 for ttl.sh/cookbook-sec-supply-9b8e11ec-unsigned@sha256:6b5643e8c17ece946fb45afd07f81c8e6a963b71eac82005db4d18d1ab7ca12b: no signatures found",
+     "unsigned_off": "ttl.sh/cookbook-sec-supply-9b8e11ec-unsigned:1h",
+     "moved_tag": "est: validation failed: failed policy: cookbook-sec-supply: spec.containers[0].image\nttl.sh/cookbook-sec-supply-9b8e11ec-signed:1h@sha256:6b5643e8c17ece946fb45afd07f81c8e6a963b71eac82005db4d18d1ab7ca12b signature key validation failed for authority authority-0 for ttl.sh/cookbook-sec-supply-9b8e11ec-signed@sha256:6b5643e8c17ece946fb45afd07f81c8e6a963b71eac82005db4d18d1ab7ca12b: no signatures found",
+     "signed_digest_after_move": "ttl.sh/cookbook-sec-supply-9b8e11ec-signed@sha256:57587b50d121a4fd6fccac9d2b09abb3662cdbe645ca5d67e33ab47b2982e5d2"
+    },
+    "outcome": "match"
+   }
+  }
+ }
+}

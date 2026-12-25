@@ -1,0 +1,14 @@
+# Политика стенда: образы из репозиториев прогона в ttl.sh допускаются, только
+# если подписаны ключом стенда. Проверяются лишь namespace с меткой
+# policy.sigstore.dev/include=true (namespaceSelector chart'а policy-controller).
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: cookbook-sec-supply
+spec:
+  images:
+  - glob: "{GLOB}"
+  authorities:
+  - key:
+      data: |
+{KEY}
