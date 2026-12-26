@@ -519,6 +519,7 @@
       "rust/rust-web-frameworks.md"
     ],
     "scala/deep-dive": [
+      "scala/scala-effect-systems-cats-zio.md",
       "scala/scala-functional-foundations.md",
       "scala/scala-jvm-and-functional-backend.md"
     ],
