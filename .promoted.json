@@ -259,7 +259,8 @@
     ],
     "databases/ydb": [
       "databases/ydb-architecture-tablets-storage.md",
-      "databases/ydb-calvin-transactions.md"
+      "databases/ydb-calvin-transactions.md",
+      "databases/ydb-yql-query-processing.md"
     ],
     "docker/rootless": [
       "docker/rootless-docker.md"
