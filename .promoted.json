@@ -568,6 +568,9 @@
     "security/vault": [
       "security/backend-secrets-vault.md"
     ],
+    "security/zanzibar": [
+      "security/authz-fine-grained-zanzibar-spicedb.md"
+    ],
     "vector-databases/ann": [
       "databases/vector-ann-algorithms-deep.md"
     ],

@@ -1,0 +1,89 @@
+{
+ "session": "20261014T081946Z",
+ "published": {
+  "checks": {
+   "controls": {
+    "actual": {
+     "checks": 30,
+     "openfga_up": true,
+     "reference_allow": 12,
+     "spicedb_up": true
+    },
+    "outcome": "match"
+   },
+   "model": {
+    "actual": {
+     "openfga": {
+      "agree": 30,
+      "of": 30
+     },
+     "spicedb": {
+      "agree": 30,
+      "of": 30
+     }
+    },
+    "outcome": "match"
+   },
+   "lookup": {
+    "actual": {
+     "check_all_allowed": 200,
+     "lookup_faster_than_check_all": true,
+     "openfga_list_objects": 200,
+     "same_set": true,
+     "spicedb_lookup": 200,
+     "tuples": 2162
+    },
+    "outcome": "match",
+    "check_all_ms~": 1052,
+    "lookup_ms~": 4,
+    "openfga_list_ms~": 1
+   },
+   "consistency": {
+    "actual": {
+     "at_least_as_fresh_stale": 0,
+     "fully_consistent_stale": 0,
+     "minimize_latency_stale_at_least_half": true,
+     "new_content_leaked_minimize_at_least_half": true,
+     "new_content_leaked_with_stored_token": 0,
+     "openfga_minimize_latency_stale": 0,
+     "trials": 10
+    },
+    "outcome": "match",
+    "new_content_leaked~": {
+     "minimize_latency": 10,
+     "stored_token": 0
+    },
+    "stale_counts~": {
+     "at_least_as_fresh": 0,
+     "fully_consistent": 0,
+     "minimize_latency": 10,
+     "openfga_minimize_latency": 0
+    }
+   },
+   "materialization": {
+    "actual": {
+     "add_member_tuples": 1,
+     "add_member_view_entries": 2000,
+     "materialized_view_entries": 102200,
+     "new_member_lookup": 2000,
+     "tuples": 2162
+    },
+    "outcome": "match"
+   },
+   "group_removal": {
+    "actual": {
+     "documents_before": 2000,
+     "minimize_latency_stale_at_least_two": true,
+     "trials": 3,
+     "with_token_documents": 0
+    },
+    "outcome": "match",
+    "minimize_latency_counts~": [
+     2000,
+     2000,
+     2000
+    ]
+   }
+  }
+ }
+}

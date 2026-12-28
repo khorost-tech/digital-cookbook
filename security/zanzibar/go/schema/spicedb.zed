@@ -1,0 +1,25 @@
+definition user {}
+
+definition group {
+	relation member: user
+}
+
+definition folder {
+	relation parent: folder
+	relation owner: user
+	relation editor: user | group#member
+	relation viewer: user | group#member
+
+	permission edit = owner + editor + parent->edit
+	permission view = viewer + edit + parent->view
+}
+
+definition document {
+	relation parent: folder
+	relation owner: user
+	relation editor: user | group#member
+	relation viewer: user | group#member
+
+	permission edit = owner + editor + parent->edit
+	permission view = viewer + edit + parent->view
+}

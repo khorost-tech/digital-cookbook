@@ -1,0 +1,91 @@
+{
+  "written": "2026-10-13, до первого прогона",
+  "scope": "Права как граф отношений по модели Zanzibar на SpiceDB и OpenFGA: проверка на эталонной матрице, обратный индекс (LookupResources, ListObjects) против перебора Check, согласованность после отзыва (new enemy problem) при квантовании ревизий и с ZedToken, сравнение кортежей с материализованным списком доступа. Только защитные правила.",
+  "versions": "SpiceDB v1.56.2 на PostgreSQL 18.6, OpenFGA v1.21.0 (хранилище в памяти), authzed-go v1.11.0, openfga go-sdk v0.8.3",
+  "model": "user; group#member; folder и document с отношениями owner, editor, viewer (user или group#member) и parent: edit = owner + editor + parent->edit, view = viewer + edit + parent->view",
+  "data": {
+    "small": "group:eng — bob, erin; folder:root — owner alice; folder:sub — parent root, editor group:eng#member; document:d1 — parent sub; document:d2 — parent root, viewer dave; document:d3 — owner carol, viewer erin. Проверок 5 пользователей × 3 документа × 2 права = 30, эталон разрешает 12",
+    "scaled": "folder:big — owner alice, editor group:staff#member; group:staff — 50 участников; 100 папок под big по 20 документов, 2000 документов; luke — editor 10 папок, то есть 200 документов. Кортежей 2162"
+  },
+  "checks": {
+    "controls": {
+      "spicedb_up": true,
+      "openfga_up": true,
+      "checks": 30,
+      "reference_allow": 12
+    },
+    "model": {
+      "spicedb": {"agree": 30, "of": 30},
+      "openfga": {"agree": 30, "of": 30}
+    },
+    "lookup": {
+      "tuples": 2162,
+      "spicedb_lookup": 200,
+      "openfga_list_objects": 200,
+      "check_all_allowed": 200,
+      "same_set": true,
+      "lookup_faster_than_check_all": true
+    },
+    "consistency": {
+      "trials": 10,
+      "minimize_latency_stale_at_least_half": true,
+      "at_least_as_fresh_stale": 0,
+      "fully_consistent_stale": 0,
+      "openfga_minimize_latency_stale": 0
+    },
+    "materialization": {
+      "tuples": 2162,
+      "materialized_view_entries": 102200,
+      "add_member_tuples": 1,
+      "add_member_view_entries": 2000,
+      "new_member_lookup": 2000
+    }
+  },
+  "hypothesis": {
+    "model": "SpiceDB и OpenFGA на одной модели и одних кортежах решают 30 проверок как эталон, который обходит те же отношения обычным кодом: 12 разрешено, 18 запрещено",
+    "lookup": "LookupResources SpiceDB и ListObjects OpenFGA для luke возвращают те же 200 документов, что перебор 2000 проверок Check, и быстрее перебора",
+    "consistency": "SpiceDB с квантованием ревизий 5 с: сразу после удаления кортежа viewer проверка с minimize_latency в большинстве попыток (не меньше 5 из 10) ещё разрешает — читает квантованную ревизию до удаления; с at_least_as_fresh от ZedToken удаления и с fully_consistent — 0 устаревших ответов из 10; OpenFGA без кеша проверок (по умолчанию выключен) и с MINIMIZE_LATENCY устаревших ответов не даёт",
+    "materialization": "2162 кортежа выражают 102200 пар «документ — кто может читать», если расписать их списком доступа; добавить участника в группу — один кортеж против 2000 новых строк списка, и новый участник сразу видит 2000 документов"
+  },
+  "nondeterministic": [
+    "lookup_ms~",
+    "check_all_ms~",
+    "openfga_list_ms~",
+    "stale_counts~"
+  ],
+  "sessions": "две FRESH=1; Go-кеши общие, PostgreSQL, SpiceDB и OpenFGA новые",
+  "revision_after_probe": {
+    "written": "2026-10-13, после пробы, до сессии 1",
+    "observed": "проба: model, lookup и consistency совпали (minimize_latency устарел в 10 из 10). Две проверки разошлись из-за обвязки: ожидание старта SpiceDB сравнивало текст ошибки ReadSchema до схемы, а сервер формулирует его иначе, — spicedb_up false при работающем сервере; масштабные данные переиспользовали folder:root и group:eng из малых, и новый участник группы через root получил ещё d1 и d2 малой модели — 2002 вместо 2000.",
+    "change": "старт SpiceDB — по коду gRPC (не Unavailable); масштабные данные — folder:big и group:staff. Значения гипотезы не меняются.",
+    "checks": {}
+  },
+  "revision_review": {
+    "written": "2026-10-14, до прогона",
+    "reason": "Рецензия: проверено чтение отношений после удаления кортежа, а new enemy problem целиком — отзыв, новое содержимое, чтение другим клиентом с токеном при содержимом — только описано; не проверено удаление из группы, которое затрагивает множество документов.",
+    "change": "в consistency каждая попытка ещё и пишет новую версию d2 после отзыва и хранит с ней ZedToken отзыва; читатель dave получает версию, если проверка с minimize_latency или с токеном из содержимого разрешает. Новая проверка group_removal: из группы staff по одному удаляют трёх участников, сразу после удаления LookupResources для них — с minimize_latency и с at_least_as_fresh от токена удаления.",
+    "checks": {
+      "consistency": {
+        "trials": 10,
+        "minimize_latency_stale_at_least_half": true,
+        "at_least_as_fresh_stale": 0,
+        "fully_consistent_stale": 0,
+        "openfga_minimize_latency_stale": 0,
+        "new_content_leaked_minimize_at_least_half": true,
+        "new_content_leaked_with_stored_token": 0
+      },
+      "group_removal": {
+        "trials": 3,
+        "documents_before": 2000,
+        "minimize_latency_stale_at_least_two": true,
+        "with_token_documents": 0
+      }
+    },
+    "hypothesis": "новое содержимое d2 после отзыва попадает к dave при minimize_latency в большинстве попыток (не меньше 5 из 10), при проверке с токеном из содержимого — ни разу; у удалённого из группы LookupResources с minimize_latency в двух из трёх попыток и чаще ещё возвращает все 2000 документов, с токеном удаления — 0",
+    "observed_after_probe": {
+      "written": "2026-10-14, после пробы, до сессий",
+      "observed": "проба: все проверки совпали, но в group_removal первая попытка дала 0 документов с minimize_latency, две следующие — 2000. В consistency перед отзывом всегда шла проверка с minimize_latency, и квантованная ревизия вычислялась до записи; в первой попытке group_removal такого запроса не было, и ревизия вычислилась уже после удаления. Устаревание видно, когда квантованная ревизия выбрана до записи — как в сервисе под непрерывным потоком запросов.",
+      "change": "в group_removal перед каждым удалением — LookupResources с minimize_latency (как в consistency проверка перед отзывом); гипотеза не меняется"
+    }
+  }
+}
