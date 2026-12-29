@@ -522,7 +522,8 @@
     "scala/deep-dive": [
       "scala/scala-effect-systems-cats-zio.md",
       "scala/scala-functional-foundations.md",
-      "scala/scala-jvm-and-functional-backend.md"
+      "scala/scala-jvm-and-functional-backend.md",
+      "scala/scala-typesafe-web-http4s-ziohttp.md"
     ],
     "security/auth": [
       "security/auth-client-refresh-multi-device-tabs.md",
