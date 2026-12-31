@@ -227,7 +227,7 @@
 | [`security/untrusted-input`](security/untrusted-input) | Недоверенный ввод: инвентаризация источников, обнаружение тихого повреждения данных и трёхролевой конвейер обработки файлов с изоляцией | [статья](https://khorost.tech/security/vendored-dependencies-blind-spot/) |
 | [`security/authz-models`](security/authz-models) | RBAC, ABAC и ReBAC на одних сценариях, забытая проверка против RLS, изоляция арендаторов в PostgreSQL и настройка сессии в пуле | [статья](https://khorost.tech/security/authz-models-rbac-abac-rebac/) |
 | [`security/policy-engines`](security/policy-engines) | Одна политика на OPA, Casbin и Cedar: совпадение с эталоном, задержка библиотеки и сервера, свежесть при bundle, push и кеше, отказ PDP, опечатка в политике со схемой и без | [статья](https://khorost.tech/security/authz-policy-engines-opa-casbin-cedar/) |
-| [`security/zanzibar`](security/zanzibar) | SpiceDB и OpenFGA на одной модели: проверка против эталона, обратный индекс, new enemy при квантовании ревизий и с ZedToken, кортежи против материализованного списка доступа | 🔜 скоро |
+| [`security/zanzibar`](security/zanzibar) | SpiceDB и OpenFGA на одной модели: проверка против эталона, обратный индекс, new enemy при квантовании ревизий и с ZedToken, кортежи против материализованного списка доступа | [статья](https://khorost.tech/security/authz-fine-grained-zanzibar-spicedb/) |
 
 ## Languages
 
