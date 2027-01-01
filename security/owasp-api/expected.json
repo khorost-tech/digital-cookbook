@@ -1,0 +1,63 @@
+{
+  "written": "2026-10-13, до первого прогона",
+  "scope": "Контракт защищённого API: матрица субъект–объект–метод, входные и выходные DTO, пределы тела и страницы, взаимная сверка роутера и OpenAPI. Аутентификация задана тестовым субъектом, токенов нет.",
+  "checks": {
+    "controls": {
+      "own": 200,
+      "foreign": 404,
+      "anonymous": 401
+    },
+    "authorization_matrix": {
+      "cases": 18,
+      "mismatches": 0,
+      "foreign_changes": 0
+    },
+    "input_allowlist": {
+      "extra_fields": 400,
+      "second_document": 400,
+      "valid": 200,
+      "owner_unchanged": true
+    },
+    "output_allowlist": [
+      "id",
+      "title"
+    ],
+    "pagination": {
+      "zero": 400,
+      "negative": 400,
+      "over": 400,
+      "valid": 200,
+      "returned": 2
+    },
+    "body_limit": {
+      "large": 413,
+      "small": 200
+    },
+    "inventory": {
+      "missing_in_spec": [],
+      "missing_in_router": [],
+      "operations": 4
+    }
+  },
+  "nondeterministic": [
+    "elapsed_us~",
+    "fuzz_execs~"
+  ],
+  "sessions": "две FRESH=1; Go-кеши общие, БД и рабочие каталоги новые",
+  "revision_review": {
+    "written": "2026-10-13, до прогона",
+    "reason": "Вычитка: перед проверкой пагинации у Alice ровно две заметки (a и c), поэтому страница с пределом 2 возвращала их все — предел не проверялся; из ответа не было видно, что в него попадают только свои заметки.",
+    "change": "перед проверкой у Alice три заметки (a, c, d), у Bob одна (b); в измерение добавлены owned — сколько заметок у Alice — и only_own — все ли объекты страницы принадлежат Alice",
+    "checks": {
+      "pagination": {
+        "zero": 400,
+        "negative": 400,
+        "over": 400,
+        "valid": 200,
+        "owned": 3,
+        "returned": 2,
+        "only_own": true
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+ "session": "20261013T105428Z",
+ "published": {
+  "checks": {
+   "controls": {
+    "actual": {
+     "anonymous": 401,
+     "foreign": 404,
+     "own": 200
+    },
+    "outcome": "match"
+   },
+   "authorization_matrix": {
+    "actual": {
+     "cases": 18,
+     "foreign_changes": 0,
+     "mismatches": 0
+    },
+    "outcome": "match"
+   },
+   "input_allowlist": {
+    "actual": {
+     "extra_fields": 400,
+     "owner_unchanged": true,
+     "second_document": 400,
+     "valid": 200
+    },
+    "outcome": "match"
+   },
+   "output_allowlist": {
+    "actual": [
+     "id",
+     "title"
+    ],
+    "outcome": "match"
+   },
+   "pagination": {
+    "actual": {
+     "negative": 400,
+     "over": 400,
+     "returned": 2,
+     "valid": 200,
+     "zero": 400
+    },
+    "outcome": "match"
+   },
+   "body_limit": {
+    "actual": {
+     "large": 413,
+     "small": 200
+    },
+    "outcome": "match"
+   },
+   "inventory": {
+    "actual": {
+     "missing_in_router": [],
+     "missing_in_spec": [],
+     "operations": 4
+    },
+    "outcome": "match"
+   }
+  }
+ }
+}

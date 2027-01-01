@@ -549,6 +549,9 @@
     "security/mtls": [
       "security/backend-mtls-certificates.md"
     ],
+    "security/owasp-api": [
+      "security/backend-owasp-api-top10.md"
+    ],
     "security/pixelsmash": [
       "security/pixelsmash-ffmpeg.md"
     ],
