@@ -260,6 +260,7 @@
     "databases/ydb": [
       "databases/ydb-architecture-tablets-storage.md",
       "databases/ydb-calvin-transactions.md",
+      "databases/ydb-row-column-htap.md",
       "databases/ydb-yql-query-processing.md"
     ],
     "docker/rootless": [
